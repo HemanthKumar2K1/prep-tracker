@@ -236,6 +236,23 @@ dialog::backdrop{background:rgba(8,14,12,.55)}
   .sechead h2{font-size:1.4rem}
 }
 
+/* ---- classic original theme ---- */
+:root[data-theme="classic"]{
+  --bg:#F1F4F1;--surface:#FFFFFF;--sunk:#F6F8F6;--ink:#17201D;--muted:#55625D;--line:#DAE1DC;
+  --accent:#17695A;--accent-soft:#DFF0EA;--on-accent:#FFFFFF;--flag:#A84B06;--flag-soft:#FCEAD2;
+  --cv:#5438CF;--cv-soft:#ECE8FD;--danger:#B3261E;--danger-soft:#FBE9E7;--code-bg:#F4F6F5;
+  --t-k:#7C3AED;--t-s:#0F7B3E;--t-c:#6B7773;--t-n:#B45309;--t-t:#0E7490;--t-f:#1D4ED8;--t-a:#9D174D;
+  --shadow:0 12px 40px rgba(16,32,27,.18);color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root[data-theme="classic"]{
+    --bg:#0E1312;--surface:#161C1A;--sunk:#121816;--ink:#E6ECE9;--muted:#A2AFAA;--line:#29332F;
+    --accent:#63CDB2;--accent-soft:#16322C;--on-accent:#06211A;--flag:#F2B45E;--flag-soft:#3A2B12;
+    --cv:#B9A9FF;--cv-soft:#29244A;--danger:#FF8A80;--danger-soft:#3A1D1B;--code-bg:#0B100F;
+    --t-k:#C4A7FF;--t-s:#9BE29B;--t-c:#7F8C87;--t-n:#FFB86B;--t-t:#7DD3FC;--t-f:#93C5FD;--t-a:#F9A8D4;
+    --shadow:0 12px 40px rgba(0,0,0,.55);color-scheme:dark;
+  }
+}
 /* ---- switchable visual themes ---- */
 :root[data-theme="light"]{
   --bg:#F5F7FB;--surface:#FFFFFF;--sunk:#EEF2F8;--ink:#182230;--muted:#64748B;--line:#DCE3EE;
@@ -315,7 +332,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
       <h1>Preparation tracker</h1>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button"><i></i><span id="syncTxt">Saved on this device</span></button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
-      <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
+      <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="classic">Classic (Original)</option><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
     </div>
     <div class="overall" aria-label="Overall progress">
       <div class="txt"><span><b id="ovDone">0</b> of <span id="ovTotal">0</span> done</span><span id="ovFlag"></span></div>
@@ -652,8 +669,8 @@ const textOut = (title, text, note) => openDlg(
 const WIDTHS = [["narrow", "Narrow"], ["medium", "Medium"], ["wide", "Wide"], ["full", "Full screen"]];
 const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
 function applyTheme() {
-  const allowed = ["light", "algomonster", "neetcode", "tuf"];
-  const theme = allowed.includes(ui.theme) ? ui.theme : "light";
+  const allowed = ["classic", "light", "algomonster", "neetcode", "tuf"];
+  const theme = allowed.includes(ui.theme) ? ui.theme : "classic";
   document.documentElement.dataset.theme = theme;
   const select = $("#themeSelect");
   if (select) select.value = theme;
@@ -739,6 +756,12 @@ function stripHtml(cur) {
     return `<button type="button" class="sec" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}"><span class="nm">${esc(s.name)}</span><span class="mt"><span>${d}/${it.length}</span><span>${it.length ? Math.round(d * 100 / it.length) : 0}%</span></span><span class="mini"><i style="width:${it.length ? d * 100 / it.length : 0}%"></i></span></button>`;
   }).join("") + `<button type="button" class="sec addsec" data-act="addsec">+ Add section</button>`;
 }
+function topicIsOpen(t, filtering) {
+  // Explicit open/closed choice wins over automatic opening for filters or focus.
+  if (ui.openT[t.id] === 0) return false;
+  if (ui.openT[t.id] === 1) return true;
+  return !!(filtering || ui.focus || ui.showAns || (editing && t.items.some(i => i.id === editing.id)));
+}
 function renderStudy(id) {
   const s = sec(id);
   ui.last = id; saveUi();
@@ -760,7 +783,7 @@ function renderStudy(id) {
   const topics = s.topics.map((t, ti) => {
     const its = t.items.filter(matches); shown += its.length;
     if (filtering && !its.length) return "";
-    const open = filtering || ui.focus || ui.showAns || !!ui.openT[t.id] || (editing && t.items.some(i => i.id === editing.id));
+    const open = topicIsOpen(t, filtering);
     const td = t.items.filter(i => isDone(i.id)).length;
     return `<section class="topic ${open ? "open" : ""}" data-tid="${t.id}">
       <div class="th"><button type="button" class="tt" data-act="topic" aria-expanded="${open}">${CHEV}<h3>${esc(t.name)}</h3><span class="n">(${td} / ${t.items.length})</span><span class="tbar"><i style="width:${t.items.length ? td * 100 / t.items.length : 0}%"></i></span></button><button type="button" class="icon" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">⋯</button></div>
@@ -773,7 +796,7 @@ function renderStudy(id) {
     <div class="sechead"><div><h2>${esc(s.name)}</h2>${s.desc ? `<p>${esc(s.desc)}</p>` : ""}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> to revise again` : ""}</div></div>
       <div class="acts"><button type="button" class="btn pri" data-act="revsec">Revise this</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="reset">Reset</button><button type="button" class="btn" data-act="smenu" aria-label="Section options">⋯ More</button></div></div>
     <div class="filters" role="group" aria-label="Filter">${fchip("all", "All")}${fchip("todo", "To do")}${fchip("flag", "Revise again")}${tags.map(t => `<button type="button" class="chip t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t)}</button>`).join("")}<span class="gap"></span>
-      <button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show all answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => ui.openT[t.id]) ? "Collapse all" : "Expand all"}</button></div>
+      <button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show all answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse all" : "Expand all"}</button></div>
     ${topics}
     ${filtering && !shown ? `<div class="blank"><b>Nothing matches this filter.</b> <button type="button" class="link" data-act="filter" data-f="all">Show all</button></div>` : ""}
     ${!s.topics.length ? `<div class="blank"><b>This section is empty.</b> Add a topic, or paste a whole outline: a plain line becomes a topic, a line starting with “-” becomes a question.</div>` : ""}
@@ -1111,8 +1134,19 @@ document.addEventListener("click", async e => {
     case "addq": addQuestions(sid, tid); break;
     case "smenu": sectionMenu(sid); break;
     case "tmenu": topicMenu(sid, tid); break;
-    case "topic": if (ui.openT[tid]) delete ui.openT[tid]; else ui.openT[tid] = 1; saveUi(); render(); break;
-    case "expand": { const s = sec(sid), allOpen = s.topics.every(t => ui.openT[t.id]); s.topics.forEach(t => { if (allOpen) delete ui.openT[t.id]; else ui.openT[t.id] = 1; }); saveUi(); render(); break; }
+    case "topic": {
+      const s = sec(sid), filtering = ui.filter !== "all" || !!ui.tag;
+      const t = s && s.topics.find(x => x.id === tid);
+      if (!t) break;
+      ui.openT[tid] = topicIsOpen(t, filtering) ? 0 : 1;
+      saveUi(); render(); break;
+    }
+    case "expand": {
+      const s = sec(sid), filtering = ui.filter !== "all" || !!ui.tag;
+      const allOpen = s.topics.every(t => topicIsOpen(t, filtering));
+      s.topics.forEach(t => { ui.openT[t.id] = allOpen ? 0 : 1; });
+      saveUi(); render(); break;
+    }
     case "showans": ui.showAns = !ui.showAns; if (!ui.showAns) openI.clear(); saveUi(); render(); break;
     case "filter": ui.filter = b.dataset.f; if (b.dataset.f === "all") ui.tag = ""; saveUi(); render(); break;
     case "tag": ui.tag = ui.tag === b.dataset.t ? "" : b.dataset.t; saveUi(); render(); break;
@@ -1124,7 +1158,7 @@ document.addEventListener("click", async e => {
     case "display": displayDlg(); break;
     case "theme": {
       const theme = b.value;
-      if (["light", "algomonster", "neetcode", "tuf"].includes(theme)) {
+      if (["classic", "light", "algomonster", "neetcode", "tuf"].includes(theme)) {
         ui.theme = theme; saveUi(); applyTheme();
       }
       break;
@@ -1181,7 +1215,7 @@ document.addEventListener("change", e => {
   const t = e.target;
   if (t.id === "themeSelect") {
     const theme = t.value;
-    if (["light", "algomonster", "neetcode", "tuf"].includes(theme)) {
+    if (["classic", "light", "algomonster", "neetcode", "tuf"].includes(theme)) {
       ui.theme = theme; saveUi(); applyTheme();
     }
     return;
