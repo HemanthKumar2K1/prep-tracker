@@ -601,6 +601,130 @@ body.focus[data-w="full"] .wrap{max-width:none}
   body.mobile-enhanced .sec { min-width: 132px; }
 }
 
+
+/* ---- LeetCode-inspired product UI ---- */
+:root[data-theme="leetcode"]{
+  --bg:#1A1A1A;--surface:#242424;--sunk:#2D2D2D;--ink:#EFF1F3;--muted:#A1A1A1;--line:#3A3A3A;
+  --accent:#FFA116;--accent-soft:#3A2C18;--on-accent:#1A1A1A;
+  --flag:#F0B34A;--flag-soft:#3B301C;--cv:#8EA8FF;--cv-soft:#252F49;
+  --danger:#FF6B6B;--danger-soft:#422626;--code-bg:#171717;color-scheme:dark;
+  --shadow:0 16px 40px rgba(0,0,0,.38);
+}
+:root[data-theme="leetcode"] body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;letter-spacing:0}
+:root[data-theme="leetcode"] h1,:root[data-theme="leetcode"] h2,:root[data-theme="leetcode"] h3{font-family:inherit;letter-spacing:-.025em}
+:root[data-theme="leetcode"] .wrap{max-width:1240px;padding:20px 24px 88px}
+:root[data-theme="leetcode"] .top{gap:14px 22px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)}
+:root[data-theme="leetcode"] .brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:root[data-theme="leetcode"] .brand h1{font-size:1.25rem;font-weight:700;letter-spacing:-.035em}
+:root[data-theme="leetcode"] .github-refresh{min-height:36px;min-width:36px;width:38px;height:38px;padding:8px;margin:0;border-radius:8px;background:var(--sunk);border-color:var(--line)}
+:root[data-theme="leetcode"] .sync{font-size:.8rem}
+:root[data-theme="leetcode"] .theme-control{margin:0 0 0 4px}
+:root[data-theme="leetcode"] .theme-control select{background:var(--sunk);border-color:var(--line);border-radius:7px;min-height:34px}
+:root[data-theme="leetcode"] .overall{max-width:260px}
+:root[data-theme="leetcode"] .overall .txt{font-size:.78rem}
+:root[data-theme="leetcode"] .bar{height:5px;background:var(--line);border-radius:2px}
+:root[data-theme="leetcode"] .bar i{background:var(--accent);border-radius:2px}
+:root[data-theme="leetcode"] .views{position:static;display:flex;gap:4px;background:transparent;border:0;padding:0}
+:root[data-theme="leetcode"] .views button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 13px;border-radius:7px;font-size:.88rem;font-weight:600}
+:root[data-theme="leetcode"] .views button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+:root[data-theme="leetcode"] .views button svg{width:17px;height:17px}
+:root[data-theme="leetcode"] .layout{margin-top:16px}
+:root[data-theme="leetcode"] .strip{background:var(--bg);gap:5px;padding:6px 0;margin:0 0 12px;border-bottom:1px solid var(--line)}
+:root[data-theme="leetcode"] .sec{min-width:120px;padding:8px 10px;border-radius:7px;background:transparent;border-color:transparent}
+:root[data-theme="leetcode"] .sec .nm{font-size:.84rem;font-weight:600}
+:root[data-theme="leetcode"] .sec .mt{font-size:.72rem}
+:root[data-theme="leetcode"] .sec .mini{height:3px;border-radius:2px}
+:root[data-theme="leetcode"] .sec[aria-current="true"]{background:var(--surface);border-color:var(--line);color:var(--accent)}
+:root[data-theme="leetcode"] .sec[aria-current="true"] .mt{color:var(--muted);opacity:1}
+:root[data-theme="leetcode"] .search{margin-top:0;min-height:42px;padding:9px 12px;border-radius:7px;background:var(--surface);font-size:.9rem}
+:root[data-theme="leetcode"] .sechead{margin-top:18px;align-items:center}
+:root[data-theme="leetcode"] .sechead h2{font-size:1.35rem;font-weight:650}
+:root[data-theme="leetcode"] .sechead p{font-size:.84rem;line-height:1.45}
+:root[data-theme="leetcode"] .btn{min-height:36px;padding:7px 11px;border-radius:7px;font-size:.84rem;font-weight:600}
+:root[data-theme="leetcode"] .btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:root[data-theme="leetcode"] .icon{min-width:36px;min-height:36px;border-radius:7px}
+:root[data-theme="leetcode"] .filters{gap:6px;margin:12px 0 6px}
+:root[data-theme="leetcode"] .chip{min-height:32px;padding:5px 10px;border-radius:6px;font-size:.8rem;background:var(--surface)}
+:root[data-theme="leetcode"] .chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+:root[data-theme="leetcode"] .topic{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}
+:root[data-theme="leetcode"] .th{padding:0 4px}
+:root[data-theme="leetcode"] .th .tt{min-height:46px;padding:10px 9px;gap:8px}
+:root[data-theme="leetcode"] .th .tt h3{font-size:.92rem;font-weight:650}
+:root[data-theme="leetcode"] .th .tt .n{font-size:.75rem}
+:root[data-theme="leetcode"] .th .icon{min-width:34px;min-height:36px}
+:root[data-theme="leetcode"] .tbody{border-top:1px solid var(--line)}
+:root[data-theme="leetcode"] .item{border-bottom:1px solid #343434}
+:root[data-theme="leetcode"] .row{align-items:center;padding:1px 6px;gap:5px}
+:root[data-theme="leetcode"] .ck{width:34px;height:auto;min-height:44px}
+:root[data-theme="leetcode"] .ck input{width:16px;height:16px;accent-color:var(--accent)}
+:root[data-theme="leetcode"] .qb{min-height:44px;padding:9px 3px;font-size:.88rem;line-height:1.4}
+:root[data-theme="leetcode"] .qb .qt{font-weight:500}
+:root[data-theme="leetcode"] .item.done .qb .qt{color:var(--muted)}
+:root[data-theme="leetcode"] .fl{width:36px;height:40px;color:#777}
+:root[data-theme="leetcode"] .fl svg{width:17px;height:17px}
+:root[data-theme="leetcode"] .fl[aria-pressed="true"]{color:var(--flag)}
+:root[data-theme="leetcode"] .tag{border:0;border-radius:4px;font-size:.68rem;padding:2px 6px;background:var(--sunk)}
+:root[data-theme="leetcode"] .ans{padding:8px 14px 14px 45px;font-size:.9rem;line-height:1.65}
+:root[data-theme="leetcode"] .md pre{border-radius:7px}
+:root[data-theme="leetcode"] .card{padding:16px;margin-top:12px;border-radius:9px;background:var(--surface);border-color:var(--line)}
+:root[data-theme="leetcode"] .card h2{font-size:1.2rem}
+:root[data-theme="leetcode"] .ed{border-radius:8px;background:var(--sunk)}
+:root[data-theme="leetcode"] .ed input[type=text],:root[data-theme="leetcode"] .ed textarea,:root[data-theme="leetcode"] .ed select,:root[data-theme="leetcode"] .fld input,:root[data-theme="leetcode"] .fld textarea,:root[data-theme="leetcode"] .fld select{border-radius:7px;background:var(--bg);border-color:var(--line);font-size:16px}
+:root[data-theme="leetcode"] dialog{border-radius:10px}
+:root[data-theme="leetcode"] .dl{padding:16px}
+:root[data-theme="leetcode"] .dl .sheet button{border-radius:7px;background:var(--sunk)}
+:root[data-theme="leetcode"] #toast{border-radius:7px;background:#333;color:#fff;font-size:.82rem}
+:root[data-theme="leetcode"] .blank{border-radius:8px;background:var(--surface);border-style:solid}
+@media(min-width:900px){
+  :root[data-theme="leetcode"] .wrap{padding:22px 28px 40px}
+  :root[data-theme="leetcode"] .top{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:initial}
+  :root[data-theme="leetcode"] .brand{grid-column:1;grid-row:1}
+  :root[data-theme="leetcode"] .overall{grid-column:2;grid-row:1}
+  :root[data-theme="leetcode"] .views{grid-column:1/-1;grid-row:2;justify-self:start;margin-top:4px}
+  :root[data-theme="leetcode"] .layout.two{grid-template-columns:220px minmax(0,1fr);gap:24px}
+  :root[data-theme="leetcode"] .strip{border:0;padding:0 8px 0 0;gap:3px}
+  :root[data-theme="leetcode"] .sec{width:100%;min-width:0}
+  :root[data-theme="leetcode"] .sec[aria-current="true"]{border-left:2px solid var(--accent)}
+}
+@media(max-width:899px){
+  :root[data-theme="leetcode"] .wrap{padding:12px 14px calc(88px + env(safe-area-inset-bottom,0px))}
+  :root[data-theme="leetcode"] .top{gap:10px}
+  :root[data-theme="leetcode"] .brand{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px;grid-template-rows:40px auto auto;gap:7px;width:100%}
+  :root[data-theme="leetcode"] .brand h1{grid-column:1;grid-row:1;font-size:1.05rem;min-width:0}
+  :root[data-theme="leetcode"] #ghRefresh{grid-column:2;grid-row:1;width:40px;height:40px;min-width:40px;min-height:40px;padding:8px}
+  :root[data-theme="leetcode"] #ghRefresh span{display:none}
+  :root[data-theme="leetcode"] #dispBtn{grid-column:3;grid-row:1;display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;margin:0!important;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-size:0}
+  :root[data-theme="leetcode"] #dispBtn b{display:none}
+  :root[data-theme="leetcode"] #dispBtn:before{content:"☷";font-size:22px;line-height:1}
+  :root[data-theme="leetcode"] #sync{grid-column:1/-1;grid-row:2;justify-self:start;font-size:.75rem;min-height:24px;margin:0}
+  :root[data-theme="leetcode"] .theme-control{grid-column:1/-1;grid-row:3;width:100%;margin:0}
+  :root[data-theme="leetcode"] .theme-control select{flex:1;min-width:0;min-height:38px}
+  :root[data-theme="leetcode"] .overall{flex:1 1 100%;max-width:none;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+  :root[data-theme="leetcode"] .views{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));background:rgba(36,36,36,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  :root[data-theme="leetcode"] .views button{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:48px;padding:4px;border-radius:6px;font-size:.7rem}
+  :root[data-theme="leetcode"] .views button svg{width:19px;height:19px}
+  :root[data-theme="leetcode"] .views button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+  :root[data-theme="leetcode"] .layout{margin-top:8px}
+  :root[data-theme="leetcode"] .strip{margin:0 -14px 8px;padding:7px 14px;scroll-snap-type:x proximity}
+  :root[data-theme="leetcode"] .sec{min-width:128px;scroll-snap-align:start}
+  :root[data-theme="leetcode"] .sechead h2{font-size:1.18rem}
+  :root[data-theme="leetcode"] .acts{gap:6px}
+  :root[data-theme="leetcode"] .acts .btn{flex:1}
+  :root[data-theme="leetcode"] .topic{margin-top:7px}
+  :root[data-theme="leetcode"] .th .tt{min-height:46px}
+  :root[data-theme="leetcode"] .row{padding:1px 4px}
+  :root[data-theme="leetcode"] .ck{width:32px;min-height:44px}
+  :root[data-theme="leetcode"] .qb{font-size:.84rem;min-height:44px}
+  :root[data-theme="leetcode"] .fl{width:34px;height:40px}
+  :root[data-theme="leetcode"] .ans{padding:7px 10px 13px 38px}
+  :root[data-theme="leetcode"] #toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+  :root[data-theme="leetcode"] .wrap{padding-right:11px;padding-left:11px}
+  :root[data-theme="leetcode"] .strip{margin-right:-11px;margin-left:-11px;padding-right:11px;padding-left:11px}
+  :root[data-theme="leetcode"] .sec{min-width:118px}
+}
+
 </style>
 </head>
 <body>
@@ -614,7 +738,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
         <span id="ghRefreshTxt">Refresh from GitHub</span>
       </button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
-      <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="classic">Classic (Original)</option><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
+      <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="leetcode">LeetCode</option><option value="classic">Classic (Original)</option><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
     </div>
     <div class="overall" aria-label="Overall progress">
       <div class="txt"><span><b id="ovDone">0</b> of <span id="ovTotal">0</span> done</span><span id="ovFlag"></span></div>
@@ -657,7 +781,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 
 const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {} });
 let S = { meta: normMeta(null), secs: {}, dirty: {} };
-let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true }, lsGet(LSUI, {}));
+let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true, theme: "leetcode" }, lsGet(LSUI, {}));
 const openI = new Set();
 let editing = null;          // {id, draft}
 let searchQ = "";
@@ -968,7 +1092,7 @@ const textOut = (title, text, note) => openDlg(
 const WIDTHS = [["narrow", "Narrow"], ["medium", "Medium"], ["wide", "Wide"], ["full", "Full screen"]];
 const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
 function applyTheme() {
-  const allowed = ["classic", "light", "algomonster", "neetcode", "tuf"];
+  const allowed = ["leetcode", "classic", "light", "algomonster", "neetcode", "tuf"];
   const theme = allowed.includes(ui.theme) ? ui.theme : "classic";
   document.documentElement.dataset.theme = theme;
   const select = $("#themeSelect");
