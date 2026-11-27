@@ -323,6 +323,46 @@ body.focus[data-w="medium"] .wrap{max-width:780px}
 body.focus[data-w="full"] .wrap{max-width:none}
 .dl .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .dl .note{margin:10px 0 0}
+
+/* ---- optional enhanced mobile experience ---- */
+@media(max-width:700px){
+  body.mobile-enhanced .wrap{padding:10px 12px calc(104px + env(safe-area-inset-bottom,0px))}
+  body.mobile-enhanced .top{gap:8px}
+  body.mobile-enhanced .brand{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;gap:5px 10px}
+  body.mobile-enhanced .brand h1{font-size:1.25rem}
+  body.mobile-enhanced #sync{grid-column:1/-1;grid-row:2;font-size:.8rem}
+  body.mobile-enhanced #ghRefresh{width:auto;min-width:46px;margin:0;padding:8px}
+  body.mobile-enhanced #ghRefresh span{display:none}
+  body.mobile-enhanced #dispBtn{grid-column:2;grid-row:1;margin:0;min-height:42px}
+  body.mobile-enhanced .theme-control{grid-column:1/-1;margin:2px 0 0}
+  body.mobile-enhanced .overall{max-width:none;flex-basis:100%;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+  body.mobile-enhanced .views{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px}
+  body.mobile-enhanced .views button{border:1px solid var(--line);border-radius:13px;min-height:48px}
+  body.mobile-enhanced .views button[aria-current="page"]{border-color:var(--accent)}
+  body.mobile-enhanced .strip{margin:0 -12px;padding:9px 12px;scroll-snap-type:x proximity}
+  body.mobile-enhanced .sec{min-width:148px;scroll-snap-align:start}
+  body.mobile-enhanced .topic{border-radius:16px;margin-top:12px;overflow:hidden}
+  body.mobile-enhanced .th .tt{min-height:56px;padding:14px}
+  body.mobile-enhanced .th .tt h3{font-size:1.05rem}
+  body.mobile-enhanced .row{padding:5px 7px}
+  body.mobile-enhanced .ck{width:48px;height:50px}
+  body.mobile-enhanced .ck input{width:24px;height:24px}
+  body.mobile-enhanced .qb{min-height:50px;padding:12px 5px}
+  body.mobile-enhanced .fl{width:46px;height:50px}
+  body.mobile-enhanced .btn,.mobile-enhanced .chip{min-height:44px}
+}
+.mobile-setting{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.mobile-setting .copy{min-width:0}
+.mobile-setting .copy b{display:block;font-size:.95rem}
+.mobile-setting .copy span{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.switch{position:relative;display:inline-flex;align-items:center;flex:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{width:50px;height:30px;border-radius:20px;background:var(--line);border:1px solid var(--line);transition:background .18s;position:relative}
+.switch .track:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px #0003;transition:transform .18s}
+.switch input:checked+.track{background:var(--accent);border-color:var(--accent)}
+.switch input:checked+.track:after{transform:translateX(20px);background:var(--on-accent)}
+.switch input:focus-visible+.track{outline:3px solid var(--accent);outline-offset:3px}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .ghform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
 .ghform label{display:grid;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted)}
@@ -702,19 +742,31 @@ function applyTheme() {
   const select = $("#themeSelect");
   if (select) select.value = theme;
 }
-function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; applyTheme(); }
+function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; document.body.classList.toggle("mobile-enhanced", !!ui.mobileEnhanced); applyTheme(); }
 function displayDlg() {
   const row = (key, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-r="${key}:${v}" aria-pressed="${cur === v}">${l}</button>`).join("");
-  openDlg(`<h3>Display</h3>
+  openDlg(`<h3>Display & mobile</h3>
     <div class="fld"><label>Page width</label><div class="chips">${row("w", WIDTHS, ui.w || "wide")}</div></div>
     <div class="fld"><label>Text size</label><div class="chips">${row("fs", SIZES, ui.fs || "m")}</div></div>
-    <p class="note">Width changes the page on laptop and tablet screens. A phone is always full width. This is saved per device.</p>
+    <div class="mobile-setting">
+      <div class="copy"><b>Enhanced mobile layout</b><span>Compact header, cleaner bottom tabs and larger study controls on phones</span></div>
+      <label class="switch" aria-label="Enable enhanced mobile layout">
+        <input type="checkbox" data-r="mobile" ${ui.mobileEnhanced ? "checked" : ""}>
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </div>
+    <p class="note">Mobile layout is applied on phone-sized screens only. Your preference is saved on this device.</p>
     <div class="foot"><button type="button" class="btn ghost" data-r="reset">Reset</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
-    (r, fin) => {
+    (r, fin, el) => {
       if (r === "done") return fin(true);
-      if (r === "reset") { delete ui.w; delete ui.fs; } else { const [k, v] = r.split(":"); ui[k] = v; }
+      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; }
+      else if (r === "mobile") ui.mobileEnhanced = !!el.checked;
+      else { const [k, v] = r.split(":"); ui[k] = v; }
       saveUi(); applyDisplay();
-      dlg.querySelectorAll("[data-r]").forEach(b => { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); });
+      dlg.querySelectorAll("[data-r]").forEach(b => {
+        if (b.dataset.r === "mobile") b.checked = !!ui.mobileEnhanced;
+        else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); }
+      });
     });
 }
 const FLAG = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.9l-5.3 2.7 1-5.8-4.2-4.1 5.9-.9z"/></svg>`;
