@@ -1022,6 +1022,52 @@ body.focus[data-w="full"] .wrap{max-width:none}
   .theme-choice{font-size:.68rem;padding-left:3px;padding-right:3px}
 }
 
+
+/* ---- iPhone header and focus-mode corrections ---- */
+@media(max-width:700px){
+  :root[data-theme="leetcode"] body.mobile-enhanced .brand{
+    grid-template-rows:40px auto !important;
+    grid-auto-rows:0;
+    align-content:start;
+    row-gap:6px;
+  }
+  :root[data-theme="leetcode"] body.mobile-enhanced #sync{
+    grid-row:2;
+    min-height:24px;
+    padding:0;
+    align-self:center;
+  }
+  :root[data-theme="leetcode"] body.mobile-enhanced .top{
+    row-gap:8px;
+    align-content:start;
+  }
+  :root[data-theme="leetcode"] body.mobile-enhanced .overall{
+    margin-top:0;
+  }
+  :root[data-theme="leetcode"] body.mobile-enhanced .layout{
+    margin-top:8px;
+  }
+  :root[data-theme="leetcode"] body.mobile-enhanced .strip{
+    top:0;
+  }
+  body.focus .top{
+    display:none !important;
+  }
+  body.focus .wrap{
+    padding-top:8px;
+    padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
+  }
+  body.focus .focusbar{
+    top:0;
+    min-height:48px;
+    padding:7px 0;
+  }
+  body.focus .focusbar .nm{
+    flex:1;
+    font-size:.92rem;
+  }
+}
+
 </style>
 </head>
 <body>
