@@ -1179,6 +1179,13 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.id === "themeSelect") {
+    const theme = t.value;
+    if (["light", "algomonster", "neetcode", "tuf"].includes(theme)) {
+      ui.theme = theme; saveUi(); applyTheme();
+    }
+    return;
+  }
   if (t.id === "jsonfile" && t.files && t.files.length) {
     const fr = new FileReader();
     fr.onload = async () => {
