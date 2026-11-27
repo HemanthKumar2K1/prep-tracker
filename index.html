@@ -235,50 +235,40 @@ dialog::backdrop{background:rgba(8,14,12,.55)}
   .ans{padding-left:16px}
   .sechead h2{font-size:1.4rem}
 }
-/* ---- NeetCode-style theme ---- */
-:root{
-  --bg:#F4F4F5; --surface:#FFFFFF; --sunk:#F3F3F5; --ink:#1F1F1F; --muted:#5F6368; --line:#DFDFE3;
-  --accent:#15803D; --accent-soft:#E2F4E8; --on-accent:#FFFFFF;
-  --flag:#C98A00; --flag-soft:#FDF3D0; --cv:#2F5FD0; --cv-soft:#E6EDFD; --danger:#C62828; --danger-soft:#FBE9E7;
-  --code-bg:#F6F6F7;
+
+/* ---- switchable visual themes ---- */
+:root[data-theme="light"]{
+  --bg:#F5F7FB;--surface:#FFFFFF;--sunk:#EEF2F8;--ink:#182230;--muted:#64748B;--line:#DCE3EE;
+  --accent:#2563EB;--accent-soft:#E7EEFF;--on-accent:#FFFFFF;--flag:#B7791F;--flag-soft:#FFF3D6;
+  --cv:#6D4AFF;--cv-soft:#EEE9FF;--danger:#C2413A;--danger-soft:#FDEBE9;--code-bg:#F1F5F9;color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#1A1A1A; --surface:#242424; --sunk:#2C2C2C; --ink:#F2F2F2; --muted:#A8A8A8; --line:#3A3A3A;
-    --accent:#34C26B; --accent-soft:#1F3A2A; --on-accent:#0B1F12;
-    --flag:#F5C518; --flag-soft:#3B3413; --cv:#7AA2FF; --cv-soft:#1F2A44; --danger:#FF5C6C; --danger-soft:#3D1F24;
-    --code-bg:#1B1B1B;
-  }
+:root[data-theme="algomonster"]{
+  --bg:#101820;--surface:#18232E;--sunk:#202D39;--ink:#E8EEF4;--muted:#A7B5C4;--line:#304252;
+  --accent:#22C55E;--accent-soft:#153B2B;--on-accent:#062012;--flag:#FBBF24;--flag-soft:#423514;
+  --cv:#A78BFA;--cv-soft:#30264D;--danger:#FB7185;--danger-soft:#45232B;--code-bg:#111B25;color-scheme:dark;
 }
-:root[data-theme="dark"]{
-  --bg:#1A1A1A; --surface:#242424; --sunk:#2C2C2C; --ink:#F2F2F2; --muted:#A8A8A8; --line:#3A3A3A;
-  --accent:#34C26B; --accent-soft:#1F3A2A; --on-accent:#0B1F12;
-  --flag:#F5C518; --flag-soft:#3B3413; --cv:#7AA2FF; --cv-soft:#1F2A44; --danger:#FF5C6C; --danger-soft:#3D1F24;
-  --code-bg:#1B1B1B;
+:root[data-theme="neetcode"]{
+  --bg:#181818;--surface:#222222;--sunk:#2B2B2B;--ink:#F2F2F2;--muted:#A3A3A3;--line:#3A3A3A;
+  --accent:#36C76A;--accent-soft:#193B28;--on-accent:#071B0E;--flag:#F5C451;--flag-soft:#403516;
+  --cv:#86A9FF;--cv-soft:#202F4D;--danger:#FF6677;--danger-soft:#402027;--code-bg:#171717;color-scheme:dark;
 }
-body,h1,h2,h3,.stat b{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}
-.btn,.sec,.search,.add{border-radius:6px}
-.sec[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.sec[aria-current="true"] .mt{color:var(--on-accent);opacity:.85}
-.sec[aria-current="true"] .mini{background:rgba(255,255,255,.35)}
-.sec[aria-current="true"] .mini i{background:var(--on-accent)}
-.topic{border-radius:8px;overflow:hidden}
-.th{background:var(--sunk)}
-.th .tt h3{flex:0 1 auto}
-.tbar{flex:1 1 60px;max-width:260px;margin-left:auto;height:8px;background:var(--line);border-radius:6px;overflow:hidden}
-.tbar i{display:block;height:100%;background:var(--accent);border-radius:6px}
-.tbody>.item:nth-of-type(even){background:var(--sunk)}
-.row .ck{order:0}.row .fl{order:1;width:38px}.row .qb{order:2}
-.fl{color:var(--muted)}
-.fl svg{fill:none}
-.fl[aria-pressed="true"] svg{fill:currentColor}
-.tag,.tag.t-cv,.tag.t-must{background:none;border:0;padding:0 2px;font-size:.82rem}
-.tag.t-must{color:var(--danger)}
-.tag.t-cv{color:var(--cv)}
-@media (min-width:700px){
-  .tbody .qb:not(:has(.crumb)){display:flex;align-items:center;gap:12px}
-  .tbody .qb:not(:has(.crumb)) .tags{margin-left:auto;flex:none}
+:root[data-theme="tuf"]{
+  --bg:#101B22;--surface:#172832;--sunk:#203640;--ink:#E6F1F2;--muted:#A5BBC0;--line:#304B55;
+  --accent:#22B8A7;--accent-soft:#16423F;--on-accent:#06231F;--flag:#F2B84B;--flag-soft:#453719;
+  --cv:#7DB7FF;--cv-soft:#203A55;--danger:#FF7B72;--danger-soft:#452522;--code-bg:#0D171D;color-scheme:dark;
 }
+:root[data-theme="algomonster"] body,:root[data-theme="neetcode"] body,:root[data-theme="tuf"] body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0}
+:root[data-theme="algomonster"] .topic,:root[data-theme="tuf"] .topic{border-radius:10px}
+:root[data-theme="algomonster"] .th{background:linear-gradient(90deg,var(--accent-soft),transparent)}
+:root[data-theme="neetcode"] .topic{border-radius:7px;overflow:hidden}
+:root[data-theme="neetcode"] .th{background:var(--sunk)}
+:root[data-theme="neetcode"] .btn,:root[data-theme="neetcode"] .sec,:root[data-theme="neetcode"] .search{border-radius:6px}
+:root[data-theme="tuf"] .th{background:var(--sunk);box-shadow:inset 3px 0 var(--accent)}
+.theme-control{display:inline-flex;align-items:center;gap:7px;margin-left:12px;vertical-align:middle}
+.theme-control label{font-size:.82rem;color:var(--muted);font-weight:700}
+.theme-control select{max-width:175px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 9px;font-size:.84rem}
+@media(max-width:520px){.theme-control{margin:6px 0 0;display:flex}.theme-control select{flex:1;max-width:none}}
+
 /* ---- study focus ---- */
 .focusbar{display:none}
 body.focus .top,body.focus .strip,body.focus .search,body.focus .sechead,body.focus .filters,body.focus .below,body.focus .addrow,body.focus [data-act="tmenu"]{display:none}
@@ -325,6 +315,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
       <h1>Preparation tracker</h1>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button"><i></i><span id="syncTxt">Saved on this device</span></button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
+      <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
     </div>
     <div class="overall" aria-label="Overall progress">
       <div class="txt"><span><b id="ovDone">0</b> of <span id="ovTotal">0</span> done</span><span id="ovFlag"></span></div>
@@ -660,7 +651,14 @@ const textOut = (title, text, note) => openDlg(
 /* ---------- display: width + text size ---------- */
 const WIDTHS = [["narrow", "Narrow"], ["medium", "Medium"], ["wide", "Wide"], ["full", "Full screen"]];
 const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"]];
-function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; }
+function applyTheme() {
+  const allowed = ["light", "algomonster", "neetcode", "tuf"];
+  const theme = allowed.includes(ui.theme) ? ui.theme : "light";
+  document.documentElement.dataset.theme = theme;
+  const select = $("#themeSelect");
+  if (select) select.value = theme;
+}
+function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; applyTheme(); }
 function displayDlg() {
   const row = (key, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-r="${key}:${v}" aria-pressed="${cur === v}">${l}</button>`).join("");
   openDlg(`<h3>Display</h3>
@@ -1124,6 +1122,13 @@ document.addEventListener("click", async e => {
     case "flag": touchMeta(m => { if (m.rev[id]) delete m.rev[id]; else m.rev[id] = 1; }); render(); break;
     case "side": ui.sideOff = !ui.sideOff; saveUi(); render(); break;
     case "display": displayDlg(); break;
+    case "theme": {
+      const theme = b.value;
+      if (["light", "algomonster", "neetcode", "tuf"].includes(theme)) {
+        ui.theme = theme; saveUi(); applyTheme();
+      }
+      break;
+    }
     case "addfu": startEdit(id); render(); { const a = $("#e_f"); if (a) { a.scrollIntoView({ block: "center" }); a.focus({ preventScroll: true }); } } break;
     case "edit": startEdit(id); render(); { const el = $("#it-" + id); if (el) el.scrollIntoView({ block: "start" }); const a = $("#e_a"); if (a) a.focus({ preventScroll: true }); } break;
     case "save": if (saveEdit(false)) { toast("Saved"); render(); } break;
