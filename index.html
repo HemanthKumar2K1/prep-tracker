@@ -57,6 +57,12 @@ button{cursor:pointer}
 .sync[data-s="synced"] i{background:var(--accent)}
 .sync[data-s="saving"] i{background:var(--flag)}
 .sync[data-s="error"] i{background:var(--danger)}
+.github-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:8px 12px;margin-top:8px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:.9rem;font-weight:700}
+.github-refresh:active{background:var(--accent-soft)}.github-refresh:disabled{opacity:.6;cursor:wait}
+.github-refresh svg{width:18px;height:18px;flex:none}.github-refresh .spin{animation:ghspin .9s linear infinite}
+@keyframes ghspin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.github-refresh{width:100%;margin-top:8px;min-height:46px}}
+
 .overall{flex:1 1 220px;max-width:360px}
 .overall .txt{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted)}
 .overall .txt b{color:var(--ink)}
@@ -331,6 +337,10 @@ body.focus[data-w="full"] .wrap{max-width:none}
     <div class="brand">
       <h1>Preparation tracker</h1>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button"><i></i><span id="syncTxt">Saved on this device</span></button>
+      <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh tracker from GitHub" title="Refresh from GitHub">
+        <svg id="ghRefreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 17.5 6.5L20 12M4 12l2.5 5.5A7 7 0 0 0 18.4 15"/></svg>
+        <span id="ghRefreshTxt">Refresh from GitHub</span>
+      </button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
       <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="classic">Classic (Original)</option><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
     </div>
@@ -441,7 +451,7 @@ const GHK = "prep-tracker-github-v1";
 let GH = Object.assign({ owner: "", repo: "", branch: "main", path: "data.json", token: "" }, lsGet(GHK, {}));
 const ghOn = () => !!(GH.owner && GH.repo && GH.path && GH.token);
 const R = { col: null, state: "local", lastPull: 0, sha: null, missing: false, url: "", at: 0, tries: 0 };
-let flushT = null, flushing = false, flushAgain = false;
+let flushT = null, flushing = false, flushAgain = false, refreshing = false;
 const SYNC_TXT = { local: "Not connected to GitHub", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub", error: "Not saved to GitHub. Tap to fix" };
 function setSync(s) {
   R.state = s; const b = $("#sync"); b.dataset.s = s; $("#syncTxt").textContent = SYNC_TXT[s];
@@ -502,6 +512,23 @@ function ghErrText(e) {
 }
 function markAllDirty() { const t = Date.now(); S.dirty.all = t; }
 
+async function manualRefresh(button) {
+  if (refreshing) return;
+  if (!ghOn()) { toast("Connect GitHub in Storage first"); go("data"); return; }
+  refreshing = true;
+  const b = button || $("#ghRefresh"), label = $("#ghRefreshTxt"), icon = $("#ghRefreshIcon");
+  if (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
+  if (label) label.textContent = "Refreshing…";
+  if (icon) icon.classList.add("spin");
+  try { await pull(); toast("Tracker refreshed from GitHub"); }
+  catch (e) { setSync("error"); toast(ghErrText(e)); }
+  finally {
+    refreshing = false;
+    if (b) { b.disabled = false; b.removeAttribute("aria-busy"); }
+    if (label) label.textContent = "Refresh from GitHub";
+    if (icon) icon.classList.remove("spin");
+  }
+}
 async function initRemote() {
   if (!ghOn()) { R.col = null; setSync("local"); if (!DEFAULTS.length && !Object.keys(S.secs).length && route().v !== "data") go("data"); return; }
   R.col = true; setSync("connecting");
@@ -1182,6 +1209,7 @@ document.addEventListener("click", async e => {
     case "rvagain": rvNext("again"); break;
     case "rvend": rv.active = false; rv.finished = true; renderRevise(); break;
     case "rvedit": { const f = findItem(rv.queue[rv.pos]); if (!f) return; rv.active = false; rv.finished = false; rv = null; ui.openT[f.t.id] = 1; startEdit(f.i.id); searchQ = ""; go("sec-" + f.s.id); setTimeout(() => { const el = $("#it-" + f.i.id); if (el) el.scrollIntoView({ block: "start" }); }, 30); break; }
+    case "ghrefresh": await manualRefresh(b); break;
     case "ghsave": {
       GH = { owner: $("#gh_owner").value.trim(), repo: $("#gh_repo").value.trim(), branch: $("#gh_branch").value.trim() || "main", path: ($("#gh_path").value.trim() || "data.json").replace(/^\/+/, ""), token: $("#gh_token").value.trim() };
       lsSet(GHK, GH); R.sha = null; await initRemote(); if (R.state === "synced") toast("Connected to GitHub"); render(); break;
