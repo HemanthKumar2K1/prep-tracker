@@ -324,6 +324,75 @@ body.focus[data-w="full"] .wrap{max-width:none}
 .dl .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .dl .note{margin:10px 0 0}
 
+
+/* ---- LeetCode-inspired mobile app polish ---- */
+.ui-ico{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.views button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){
+  body.mobile-enhanced .wrap{padding:12px 14px calc(92px + env(safe-area-inset-bottom,0px))}
+  body.mobile-enhanced .top{gap:10px}
+  body.mobile-enhanced .brand{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;width:100%}
+  body.mobile-enhanced .brand h1{grid-column:1;font-size:1.15rem;letter-spacing:-.025em;line-height:1.2}
+  body.mobile-enhanced #ghRefresh{grid-column:2;grid-row:1;width:42px;height:42px;min-width:42px;margin:0;padding:0;border-radius:12px}
+  body.mobile-enhanced #ghRefresh span{display:none}
+  body.mobile-enhanced #dispBtn{grid-column:3;grid-row:1;width:42px;height:42px;min-height:42px;margin:0;padding:0;font-size:0;border-radius:12px}
+  body.mobile-enhanced #dispBtn:before{content:"";display:block;width:19px;height:19px;margin:auto;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E") center/contain no-repeat}
+  body.mobile-enhanced #sync{grid-column:1/-1;grid-row:2;justify-self:start;margin:0;padding:4px 0;min-height:28px;border:0;background:none;font-size:.78rem}
+  body.mobile-enhanced .theme-control{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:0}
+  body.mobile-enhanced .theme-control label{font-size:.8rem}
+  body.mobile-enhanced .theme-control select{flex:1;max-width:none;min-height:40px;border-radius:11px}
+  body.mobile-enhanced .overall{max-width:none;flex-basis:100%;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  body.mobile-enhanced .overall .txt{font-size:.82rem}
+  body.mobile-enhanced .bar{height:6px;margin-top:7px}
+  body.mobile-enhanced .views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  body.mobile-enhanced .views button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:5px 4px;border:0;border-radius:12px;font-size:.72rem;font-weight:650}
+  body.mobile-enhanced .views button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+  body.mobile-enhanced .views button svg{display:block}
+  body.mobile-enhanced .layout{margin-top:6px}
+  body.mobile-enhanced .strip{position:sticky;top:0;margin:0 -14px;padding:8px 14px;gap:8px;scroll-snap-type:x proximity}
+  body.mobile-enhanced .sec{min-width:138px;padding:9px 11px;border-radius:12px;scroll-snap-align:start}
+  body.mobile-enhanced .sec .nm{font-size:.88rem}
+  body.mobile-enhanced .sec .mt{font-size:.72rem;margin-top:2px}
+  body.mobile-enhanced .srow{gap:7px;margin-top:7px}
+  body.mobile-enhanced .srow .btn{min-width:44px;padding:8px}
+  body.mobile-enhanced .search{min-height:46px;padding:10px 13px;border-radius:12px;font-size:16px}
+  body.mobile-enhanced .sechead{margin-top:14px;gap:7px}
+  body.mobile-enhanced .sechead h2{font-size:1.35rem;letter-spacing:-.02em}
+  body.mobile-enhanced .sechead p{font-size:.86rem;line-height:1.45}
+  body.mobile-enhanced .acts{width:100%;gap:7px}
+  body.mobile-enhanced .acts .btn{flex:1}
+  body.mobile-enhanced .filters{gap:6px;padding:3px 0}
+  body.mobile-enhanced .chip{min-height:38px;padding:7px 11px;border-radius:10px;font-size:.82rem}
+  body.mobile-enhanced .topic{margin-top:9px;border-radius:14px;overflow:hidden}
+  body.mobile-enhanced .th{gap:2px;padding:2px 3px}
+  body.mobile-enhanced .th .tt{gap:8px;min-height:54px;padding:12px 8px 12px 12px}
+  body.mobile-enhanced .th .tt h3{font-size:.98rem;line-height:1.3}
+  body.mobile-enhanced .th .tt .n{font-size:.76rem}
+  body.mobile-enhanced .th .icon{min-width:40px;min-height:44px}
+  body.mobile-enhanced .row{gap:1px;padding:3px 4px}
+  body.mobile-enhanced .ck{width:42px;height:auto;min-height:54px}
+  body.mobile-enhanced .ck input{width:21px;height:21px}
+  body.mobile-enhanced .qb{min-height:54px;padding:11px 4px;font-size:.92rem;line-height:1.45}
+  body.mobile-enhanced .qb .qt{font-weight:650}
+  body.mobile-enhanced .fl{width:40px;height:48px;min-height:48px}
+  body.mobile-enhanced .fl svg{width:18px;height:18px}
+  body.mobile-enhanced .tags{margin:5px 0 0;display:flex}
+  body.mobile-enhanced .tag{font-size:.68rem;padding:2px 6px}
+  body.mobile-enhanced .ans{padding:4px 13px 14px 47px;font-size:.94rem;line-height:1.65}
+  body.mobile-enhanced .ansbar{flex-wrap:wrap}
+  body.mobile-enhanced .btn,.mobile-enhanced .add{min-height:42px}
+  body.mobile-enhanced .focusbar{gap:8px}
+  body.mobile-enhanced .focusbar .nm{font-size:.85rem}
+  body.mobile-enhanced .focusbar .btn{padding:6px 9px}
+}
+@media(max-width:380px){
+  body.mobile-enhanced .brand h1{font-size:1.05rem}
+  body.mobile-enhanced .sec{min-width:126px}
+  body.mobile-enhanced .qb{font-size:.88rem}
+  body.mobile-enhanced .ck{width:38px}
+  body.mobile-enhanced .fl{width:36px}
+}
+
 /* ---- optional enhanced mobile experience ---- */
 @media(max-width:700px){
   body.mobile-enhanced .wrap{padding:10px 12px calc(104px + env(safe-area-inset-bottom,0px))}
@@ -389,9 +458,9 @@ body.focus[data-w="full"] .wrap{max-width:none}
       <div class="bar"><i id="ovBar"></i></div>
     </div>
     <nav class="views" aria-label="Views">
-      <button type="button" data-act="view" data-v="study">Study</button>
-      <button type="button" data-act="view" data-v="revise">Revise</button>
-      <button type="button" data-act="view" data-v="data">Storage</button>
+      <button type="button" data-act="view" data-v="study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21M8 7h8M8 11h8"/></svg><span>Study</span></button>
+      <button type="button" data-act="view" data-v="revise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 0 0-12-4L4 11M4 17v-5h5"/><path d="M5 12a7 7 0 0 0 12 4l3-3"/></svg><span>Revise</span></button>
+      <button type="button" data-act="view" data-v="data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Storage</span></button>
     </nav>
   </header>
   <main id="main"></main>
@@ -425,7 +494,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 
 const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {} });
 let S = { meta: normMeta(null), secs: {}, dirty: {} };
-let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false }, lsGet(LSUI, {}));
+let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true }, lsGet(LSUI, {}));
 const openI = new Set();
 let editing = null;          // {id, draft}
 let searchQ = "";
@@ -850,7 +919,7 @@ function renderStudy(id) {
     main.innerHTML = `<div class="layout two"><nav class="strip" id="strip" aria-label="Sections"></nav><div><div class="srow"><button type="button" class="btn" id="sideBtn" data-act="side" aria-controls="strip"></button><input type="search" class="search" id="q" placeholder="Search all questions and answers" aria-label="Search all questions and answers" value="${esc(searchQ)}"></div><div id="content"></div></div></div>`;
   }
   $("#strip").innerHTML = stripHtml(id);
-  $(".layout").classList.toggle("side-off", !!ui.sideOff); { const sb = $("#sideBtn"); sb.textContent = ui.sideOff ? "☰ Show sections" : "☰ Hide sections"; sb.setAttribute("aria-expanded", String(!ui.sideOff)); }
+  $(".layout").classList.toggle("side-off", !!ui.sideOff); { const sb = $("#sideBtn"); sb.innerHTML = ui.sideOff ? '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Sections</span>' : '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Hide sections</span>'; sb.setAttribute("aria-expanded", String(!ui.sideOff)); }
   const c = $("#content");
   if (searchQ.trim()) { c.innerHTML = searchHtml(); return; }
   if (!s) { c.innerHTML = `<div class="blank"><b>No sections yet.</b> Add one to start.</div><div class="below"><button type="button" class="add" data-act="addsec">+ Add section</button></div>`; return; }
