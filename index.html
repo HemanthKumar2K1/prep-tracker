@@ -1004,6 +1004,24 @@ body.focus[data-w="full"] .wrap{max-width:none}
   }
 }
 
+
+/* ---- settings theme picker and revision mobile layout ---- */
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.theme-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:76px;padding:9px 5px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:.78rem;font-weight:600}
+.theme-choice[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent);padding:8px 4px}
+.theme-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sunk);border:1px solid var(--line);font-size:.7rem;font-weight:800;letter-spacing:-.04em}
+.theme-choice[aria-pressed="true"] .theme-icon{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+@media(max-width:700px){
+  .theme-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .theme-choice{min-height:68px;font-size:.72rem}
+  .layout > .card > .acts{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;margin-top:14px}
+  .layout > .card > .acts .btn{width:100%;min-width:0;min-height:46px;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.3;padding:9px 12px}
+}
+@media(max-width:380px){
+  .theme-grid{gap:5px}
+  .theme-choice{font-size:.68rem;padding-left:3px;padding-right:3px}
+}
+
 </style>
 </head>
 <body>
@@ -1017,7 +1035,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
         <span id="ghRefreshTxt">Refresh from GitHub</span>
       </button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
-      <div class="theme-control"><label for="themeSelect">Theme</label><select id="themeSelect" aria-label="Choose theme" data-act="theme"><option value="leetcode">LeetCode</option><option value="classic">Classic (Original)</option><option value="light">Light</option><option value="algomonster">AlgoMonster</option><option value="neetcode">NeetCode</option><option value="tuf">Take U Forward</option></select></div>
+      
     </div>
     <div class="overall" aria-label="Overall progress">
       <div class="txt"><span><b id="ovDone">0</b> of <span id="ovTotal">0</span> done</span><span id="ovFlag"></span></div>
@@ -1380,7 +1398,10 @@ function applyTheme() {
 function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; document.body.classList.toggle("mobile-enhanced", !!ui.mobileEnhanced); applyTheme(); }
 function displayDlg() {
   const row = (key, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-r="${key}:${v}" aria-pressed="${cur === v}">${l}</button>`).join("");
+  const themes = [["leetcode","LeetCode","LC"],["neetcode","NeetCode","NC"],["classic","Classic","CL"],["light","Light","LT"],["algomonster","AlgoMonster","AM"],["tuf","Take U Forward","TU"]];
+  const themeChoices = themes.map(([v,l,mark]) => `<button type="button" class="theme-choice" data-r="theme:${v}" aria-pressed="${(ui.theme || "leetcode") === v}"><span class="theme-icon" aria-hidden="true">${mark}</span><span>${l}</span></button>`).join("");
   openDlg(`<h3>Display & mobile</h3>
+    <div class="fld"><label>Color theme</label><div class="theme-grid">${themeChoices}</div></div>
     <div class="fld"><label>Page width</label><div class="chips">${row("w", WIDTHS, ui.w || "wide")}</div></div>
     <div class="fld"><label>Text size</label><div class="chips">${row("fs", SIZES, ui.fs || "m")}</div></div>
     <div class="mobile-setting">
@@ -1394,13 +1415,13 @@ function displayDlg() {
     <div class="foot"><button type="button" class="btn ghost" data-r="reset">Reset</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
     (r, fin, el) => {
       if (r === "done") return fin(true);
-      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; }
+      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; ui.theme = "leetcode"; }
       else if (r === "mobile") ui.mobileEnhanced = !!el.checked;
       else { const [k, v] = r.split(":"); ui[k] = v; }
       saveUi(); applyDisplay();
       dlg.querySelectorAll("[data-r]").forEach(b => {
         if (b.dataset.r === "mobile") b.checked = !!ui.mobileEnhanced;
-        else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); }
+        else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); else if (k === "theme") b.setAttribute("aria-pressed", String(v === (ui.theme || "leetcode"))); }
       });
     });
 }
@@ -1872,7 +1893,7 @@ document.addEventListener("click", async e => {
     case "display": displayDlg(); break;
     case "theme": {
       const theme = b.value;
-      if (["classic", "light", "algomonster", "neetcode", "tuf"].includes(theme)) {
+      if (["leetcode", "classic", "light", "algomonster", "neetcode", "tuf"].includes(theme)) {
         ui.theme = theme; saveUi(); applyTheme();
       }
       break;
