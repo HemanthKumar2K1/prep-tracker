@@ -1185,6 +1185,75 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .overall,.sec,.topic,.card,.search,.btn,.chip,.progress-segment i{transition:none!important}
 }
 
+
+/* ---- compact mobile layout: remove reserved empty rows and tighten vertical rhythm ---- */
+@media (max-width:700px) {
+  body.mobile-enhanced .wrap,
+  :root[data-theme="leetcode"] body.mobile-enhanced .wrap {
+    padding:8px 12px calc(76px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  body.mobile-enhanced .top,
+  :root[data-theme="leetcode"] body.mobile-enhanced .top {
+    gap:6px !important;
+    padding:0 !important;
+    border:0 !important;
+  }
+  body.mobile-enhanced .brand,
+  :root[data-theme="leetcode"] body.mobile-enhanced .brand {
+    grid-template-rows:40px 22px !important;
+    grid-auto-rows:min-content !important;
+    row-gap:2px !important;
+    column-gap:7px !important;
+    align-content:start !important;
+  }
+  body.mobile-enhanced .brand h1 { font-size:1.04rem !important; }
+  body.mobile-enhanced #sync { min-height:22px !important; padding:0 !important; }
+  body.mobile-enhanced .theme-control { display:none !important; }
+  body.mobile-enhanced .overall,
+  :root[data-theme="leetcode"] body.mobile-enhanced .overall {
+    margin:0 !important;
+    padding:8px 10px !important;
+    border-radius:9px !important;
+  }
+  body.mobile-enhanced .overall .txt { line-height:1.25 !important; }
+  body.mobile-enhanced .bar { margin-top:5px !important; }
+  body.mobile-enhanced .layout,
+  :root[data-theme="leetcode"] body.mobile-enhanced .layout { margin-top:5px !important; }
+  body.mobile-enhanced .strip,
+  :root[data-theme="leetcode"] body.mobile-enhanced .strip {
+    margin-top:0 !important;
+    margin-bottom:5px !important;
+    padding-top:5px !important;
+    padding-bottom:5px !important;
+    gap:6px !important;
+  }
+  body.mobile-enhanced .sec,
+  :root[data-theme="leetcode"] body.mobile-enhanced .sec {
+    min-width:124px !important;
+    padding:7px 9px !important;
+  }
+  body.mobile-enhanced .srow { margin-top:4px !important; gap:6px !important; }
+  body.mobile-enhanced .search { min-height:40px !important; }
+  body.mobile-enhanced .sechead,
+  :root[data-theme="leetcode"] body.mobile-enhanced .sechead {
+    margin-top:9px !important;
+    gap:5px !important;
+  }
+  body.mobile-enhanced .sechead p { margin-top:3px !important; line-height:1.35 !important; }
+  body.mobile-enhanced .sechead .cnt { margin-top:4px !important; }
+  body.mobile-enhanced .progress-segments { margin-top:6px !important; }
+  body.mobile-enhanced .progress-caption { margin-top:4px !important; }
+  body.mobile-enhanced .sechead .acts { gap:6px !important; margin-top:2px !important; }
+  body.mobile-enhanced .sechead .acts .btn { min-height:38px !important; }
+  body.mobile-enhanced .filters { margin-top:7px !important; margin-bottom:5px !important; }
+  body.mobile-enhanced .topic { margin-top:5px !important; }
+  body.mobile-enhanced .th .tt { min-height:43px !important; padding-top:7px !important; padding-bottom:7px !important; }
+  body.mobile-enhanced .row { min-height:42px !important; }
+  body.mobile-enhanced .qb { min-height:42px !important; padding-top:7px !important; padding-bottom:7px !important; }
+  body.mobile-enhanced .views { min-height:58px !important; padding-top:4px !important; padding-bottom:calc(4px + env(safe-area-inset-bottom,0px)) !important; }
+  body.mobile-enhanced .views button { min-height:46px !important; }
+}
+
 </style>
 </head>
 <body>
