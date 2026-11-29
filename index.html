@@ -82,6 +82,15 @@ button{cursor:pointer}
 .sec .mt{display:flex;justify-content:space-between;gap:10px;font-size:.8rem;color:var(--muted)}
 .sec .mini{display:block;height:4px;background:var(--line);border-radius:3px;margin-top:5px;overflow:hidden}
 .sec .mini i{display:block;height:100%;background:var(--accent)}
+/* segmented completion: one segment per topic; fill shows completed questions */
+.progress-segments{display:flex;gap:3px;width:100%;height:9px;margin-top:9px;overflow:hidden;border-radius:6px}
+.progress-segment{flex:var(--seg-weight,1) 1 0;min-width:3px;height:100%;overflow:hidden;background:var(--line);border-radius:3px}
+.progress-segment i{display:block;height:100%;width:var(--seg-fill,0%);background:var(--accent);border-radius:3px;transition:width .25s}
+.progress-caption{display:flex;justify-content:space-between;gap:8px;margin-top:5px;color:var(--muted);font-size:.78rem}
+.sec .mini{display:flex;gap:2px;height:5px;background:none;overflow:hidden}
+.sec .mini span{display:block;flex:var(--seg-weight,1) 1 0;min-width:2px;height:100%;overflow:hidden;background:var(--line);border-radius:3px}
+.sec .mini span i{display:block;height:100%;width:var(--seg-fill,0%);background:var(--accent);border-radius:3px}
+
 .sec[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sec[aria-current="true"] .mt{color:var(--bg);opacity:.8}
 .sec.addsec{min-width:0;border-style:dashed;background:none;color:var(--accent);font-weight:700;display:flex;align-items:center}
@@ -1531,10 +1540,24 @@ function itemHtml(f, crumb) {
       <button type="button" class="fl" data-act="flag" aria-pressed="${rvv}" title="Revise again" aria-label="Revise again: ${esc(i.q)}">${FLAG}</button>
     </div>${body}</div>`;
 }
+function segmentHtml(s, compact = false) {
+  const topics = (s.topics || []).filter(t => t.items && t.items.length);
+  if (!topics.length) return "";
+  return topics.map(t => {
+    const total = t.items.length, done = t.items.filter(i => isDone(i.id)).length;
+    const pct = total ? done * 100 / total : 0;
+    const weight = Math.max(1, total);
+    return compact
+      ? `<span style="--seg-weight:${weight};--seg-fill:${pct}%"><i></i></span>`
+      : `<span class="progress-segment" style="--seg-weight:${weight};--seg-fill:${pct}%" title="${esc(t.name)}: ${done}/${total}"><i></i></span>`;
+  }).join("");
+}
 function stripHtml(cur) {
   return sections().map(s => {
     const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length;
-    return `<button type="button" class="sec" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}"><span class="nm">${esc(s.name)}</span><span class="mt"><span>${d}/${it.length}</span><span>${it.length ? Math.round(d * 100 / it.length) : 0}%</span></span><span class="mini"><i style="width:${it.length ? d * 100 / it.length : 0}%"></i></span></button>`;
+    const pct = it.length ? Math.round(d * 100 / it.length) : 0;
+    const segments = segmentHtml(s, true);
+    return `<button type="button" class="sec" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}"><span class="nm">${esc(s.name)}</span><span class="mt"><span>${d}/${it.length}</span><span>${pct}%</span></span><span class="mini" aria-label="${pct}% complete">${segments || `<span><i></i></span>`}</span></button>`;
   }).join("") + `<button type="button" class="sec addsec" data-act="addsec">+ Add section</button>`;
 }
 function topicIsOpen(t, filtering) {
@@ -1574,7 +1597,7 @@ function renderStudy(id) {
   const fchip = (k, l) => `<button type="button" class="chip" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k}">${l}</button>`;
   c.innerHTML = `
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> (${dn} / ${all.length})</span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
-    <div class="sechead"><div><h2>${esc(s.name)}</h2>${s.desc ? `<p>${esc(s.desc)}</p>` : ""}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> to revise again` : ""}</div></div>
+    <div class="sechead"><div><h2>${esc(s.name)}</h2>${s.desc ? `<p>${esc(s.desc)}</p>` : ""}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> to revise again` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
       <div class="acts"><button type="button" class="btn pri" data-act="revsec">Revise this</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="reset">Reset</button><button type="button" class="btn" data-act="smenu" aria-label="Section options">⋯ More</button></div></div>
     <div class="filters" role="group" aria-label="Filter">${fchip("all", "All")}${fchip("todo", "To do")}${fchip("flag", "Revise again")}${tags.map(t => `<button type="button" class="chip t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t)}</button>`).join("")}<span class="gap"></span>
       <button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show all answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse all" : "Expand all"}</button></div>
