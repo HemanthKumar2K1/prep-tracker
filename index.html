@@ -1151,6 +1151,36 @@ body.focus[data-w="full"] .wrap{max-width:none}
   .views { padding-bottom:calc(8px + env(safe-area-inset-bottom,0px)); }
 }
 
+
+/* ---- friendly access polish: clearer progress, controls and interaction feedback ---- */
+.overall-meta{display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+#ovPct{color:var(--accent);font-variant-numeric:tabular-nums}
+#ovFlag{font-size:.78em;white-space:nowrap}
+button,.sec,.chip,.search,input,select,textarea{ -webkit-tap-highlight-color:transparent; }
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.sec,.topic,.card,.search,.btn,.chip{transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease}
+@media(max-width:700px){
+  .overall .txt{align-items:center;gap:8px}
+  .overall-meta{flex-wrap:wrap;gap:5px 8px}
+  #ovPct{font-size:.95em}
+  #ovFlag{font-size:.82em}
+  .srow{grid-template-columns:40px minmax(0,1fr)}
+  #sideBtn{font-size:0;gap:0}
+  #sideBtn span{font-size:0;position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  #sideBtn .ui-ico{width:20px;height:20px}
+  .sec{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .sec[aria-current="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
+  .progress-caption span{min-width:0}
+  .progress-caption span:last-child{text-align:right}
+  .sechead .acts .btn{overflow-wrap:anywhere}
+  .views{box-shadow:0 -4px 18px rgba(0,0,0,.08)}
+  .views button{touch-action:manipulation}
+  .ck,.fl,.qb,.th button{touch-action:manipulation}
+}
+@media(prefers-reduced-motion:reduce){
+  .overall,.sec,.topic,.card,.search,.btn,.chip,.progress-segment i{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1167,7 +1197,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
       
     </div>
     <div class="overall" aria-label="Overall progress">
-      <div class="txt"><span><b id="ovDone">0</b> of <span id="ovTotal">0</span> done</span><span id="ovFlag"></span></div>
+      <div class="txt"><span><b id="ovDone">0</b> of <span id="ovTotal">0</span> done</span><span class="overall-meta"><b id="ovPct">0%</b><span id="ovFlag"></span></span></div>
       <div class="bar"><i id="ovBar"></i></div>
     </div>
     <nav class="views" aria-label="Views">
@@ -1899,7 +1929,7 @@ async function exportZip() {
 /* ---------- header ---------- */
 function renderHeader() {
   const all = sections().flatMap(itemsOf), d = all.filter(i => isDone(i.id)).length, f = all.filter(i => isRev(i.id)).length;
-  $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovFlag").textContent = f ? f + " to revise again" : "";
+  $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovPct").textContent = (all.length ? Math.round(d * 100 / all.length) : 0) + "%"; $("#ovFlag").textContent = f ? f + " to revise again" : "";
   $("#ovBar").style.width = (all.length ? d * 100 / all.length : 0) + "%";
   const r = route();
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
