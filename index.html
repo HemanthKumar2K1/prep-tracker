@@ -1326,6 +1326,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   body.mobile-enhanced .filters .chip{padding-left:9px;padding-right:9px}
 }
 
+
+/* Section actions: keep destructive actions in the overflow menu */
+.acts{align-items:center}
+.acts .btn{min-width:0}
+@media(max-width:700px){
+  body.mobile-enhanced .sechead .acts{
+    display:grid;grid-template-columns:1.15fr 1fr 42px;
+    width:100%;gap:7px;margin-top:4px
+  }
+  body.mobile-enhanced .sechead .acts .btn{
+    width:100%;min-width:0;min-height:40px;flex:none;
+    padding:7px 8px;font-size:.78rem
+  }
+  body.mobile-enhanced .sechead .acts [data-act="smenu"]{
+    font-size:0;padding:0;display:grid;place-items:center
+  }
+  body.mobile-enhanced .sechead .acts [data-act="smenu"]::before{
+    content:"⋯";font-size:1.35rem;line-height:1
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1847,7 +1868,7 @@ function renderStudy(id) {
   c.innerHTML = `
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> (${dn} / ${all.length})</span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
     <div class="sechead"><div><h2>${esc(s.name)}</h2>${s.desc ? `<p>${esc(s.desc)}</p>` : ""}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> to revise again` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
-      <div class="acts"><button type="button" class="btn pri" data-act="revsec">Revise this</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="reset">Reset</button><button type="button" class="btn" data-act="smenu" aria-label="Section options">⋯ More</button></div></div>
+      <div class="acts"><button type="button" class="btn pri" data-act="revsec">Revise this</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="smenu" aria-label="More section actions">⋯ More</button></div></div>
     <div class="filters" role="group" aria-label="Filter">${fchip("all", "All")}${fchip("todo", "To do")}${fchip("flag", "Revise again")}${tags.map(t => `<button type="button" class="chip t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t)}</button>`).join("")}<span class="gap"></span>
       <button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show all answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse all" : "Expand all"}</button></div>
     ${topics}
@@ -2148,11 +2169,12 @@ async function resetProgress(sid) {
 }
 async function sectionMenu(sid) {
   const s = sec(sid), o = order(), pos = o.indexOf(sid);
-  const r = await sheet(s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move earlier"], pos < o.length - 1 && ["down", "Move later"], ["exp", "Download this section (.md)"], DEF[sid] && S.secs[sid] && ["restore", "Restore the built-in version"], ["del", "Delete section", 1]]);
+  const r = await sheet(s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move earlier"], pos < o.length - 1 && ["down", "Move later"], ["exp", "Download this section (.md)"], ["reset", "Reset section progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore the built-in version"], ["del", "Delete section", 1]]);
   if (r === "rename") { const v = await formDlg("Rename section", [{ name: "n", label: "Section name", value: s.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.name = v.n.trim()); render(); } }
   else if (r === "desc") { const v = await formDlg("Section description", [{ name: "d", label: "One line about this section", value: s.desc || "" }], "Save"); if (v) { touchSec(sid, x => x.desc = v.d.trim()); render(); } }
   else if (r === "up" || r === "down") { touchMeta(m => { const a = order(), i = a.indexOf(sid), j = i + (r === "up" ? -1 : 1); [a[i], a[j]] = [a[j], a[i]]; m.order = a; }); render(); }
   else if (r === "exp") { const t = secToMd(s, true); saveFile(safeName(s.name) + ".md", t, t); }
+  else if (r === "reset") { if (await confirmDlg("Reset progress for “" + s.name + "”?", "This clears completed ticks and “revise again” marks for this section. Your questions, answers and notes will remain.", "Reset progress", true)) { const ids = new Set(itemsOf(s).map(i => i.id)); touchMeta(m => ids.forEach(id => { delete m.done[id]; delete m.rev[id]; })); toast("Progress reset for " + s.name); render(); } }
   else if (r === "restore") { if (await confirmDlg("Restore “" + DEF[sid].name + "”?", "Your edits to this section are removed and the original questions and answers come back.", "Restore", true)) { dropSecOverride(sid); commit(); render(); toast("Restored"); } }
   else if (r === "del") {
     if (await confirmDlg("Delete “" + s.name + "”?", `This removes the section and its ${itemsOf(s).length} questions.` + (DEF[sid] ? " It is a built-in section, so you can bring it back from Storage." : " This can’t be undone. Download it first if you want a copy."), "Delete", true)) {
