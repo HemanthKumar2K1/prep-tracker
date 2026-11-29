@@ -1933,7 +1933,7 @@ async function exportZip() {
 /* ---------- header ---------- */
 function renderHeader() {
   const all = sections().flatMap(itemsOf), d = all.filter(i => isDone(i.id)).length, f = all.filter(i => isRev(i.id)).length;
-  $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovPct").textContent = (all.length ? Math.round(d * 100 / all.length) : 0) + "%"; $("#ovFlag").textContent = f ? f + " to revise again" : "";
+  $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovPct").textContent = (all.length ? (d * 100 / all.length).toFixed(1) : "0.0") + "%"; $("#ovFlag").textContent = f ? f + " to revise again" : "";
   $("#ovBar").style.width = (all.length ? d * 100 / all.length : 0) + "%";
   const r = route();
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
