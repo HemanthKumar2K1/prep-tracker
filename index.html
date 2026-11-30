@@ -1655,6 +1655,30 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
 .md .diagram-card svg{display:block;max-width:100%;height:auto;margin:0 auto}
 .md .diagram-fallback{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:.82rem/1.6 ui-monospace,monospace}
 @media(max-width:700px){.md .diagram-card{padding:9px;margin:11px 0}.md pre.mermaid{justify-content:flex-start;padding:6px}.md .diagram-card svg{max-width:none}}
+/* Learning-first Markdown: clearer hierarchy, callouts, and scan-friendly content */
+.md{max-width:90ch;font-size:.94rem;line-height:1.72;color:var(--ink)}
+.md h1{font-size:1.42rem;font-weight:800;line-height:1.25;margin:20px 0 9px;letter-spacing:-.025em}
+.md h2{font-size:1.18rem;font-weight:750;line-height:1.35;margin:24px 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line);color:var(--accent)}
+.md h3{font-size:1.02rem;font-weight:750;line-height:1.4;margin:18px 0 6px;color:var(--cv)}
+.md h4,.md h5{font-size:.94rem;font-weight:750;margin:14px 0 5px;color:var(--ink)}
+.md p{margin:9px 0;line-height:1.72}.md strong{font-weight:760;color:var(--ink)}
+.md ul,.md ol{padding-left:24px;margin:9px 0 13px}.md li{padding-left:3px;margin:6px 0;line-height:1.65}.md li::marker{color:var(--accent);font-weight:700}
+.md :not(pre)>code{padding:2px 6px;border-radius:5px;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 18%,var(--line));color:var(--t-a);font-size:.86em;font-weight:650}
+.md .codewrap{margin:13px 0;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}.md pre{padding:15px 16px}.md pre code{font-size:.84rem;line-height:1.7}
+.md .tblwrap{margin:14px 0;border:1px solid var(--line);border-radius:10px}.md table{width:100%;font-size:.88rem;line-height:1.55}
+.md th{background:var(--accent-soft);color:var(--ink);font-weight:750}.md td,.md th{padding:9px 11px;vertical-align:top}
+.md tr:nth-child(even) td{background:color-mix(in srgb,var(--sunk) 55%,transparent)}
+.md .md-callout{display:block;margin:13px 0;padding:11px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:9px;background:var(--accent-soft)}
+.md .callout-title{font-size:.76rem;font-weight:800;letter-spacing:.045em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.md .callout-body>:first-child{margin-top:0}.md .callout-body>:last-child{margin-bottom:0}
+.md .callout-tip{border-left-color:#16a765;background:color-mix(in srgb,#16a765 9%,var(--surface))}.md .callout-tip .callout-title{color:#16a765}
+.md .callout-important,.md .callout-interview{border-left-color:var(--cv);background:var(--cv-soft)}.md .callout-important .callout-title,.md .callout-interview .callout-title{color:var(--cv)}
+.md .callout-warning{border-left-color:var(--danger);background:var(--danger-soft)}.md .callout-warning .callout-title{color:var(--danger)}
+.md .callout-eli5{border-left-color:#0e7490;background:color-mix(in srgb,#0e7490 9%,var(--surface))}.md .callout-eli5 .callout-title{color:#0e7490}
+.md .callout-example{border-left-color:var(--t-n);background:color-mix(in srgb,var(--t-n) 8%,var(--surface))}.md .callout-example .callout-title{color:var(--t-n)}
+.md blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);background:var(--sunk);border-radius:0 9px 9px 0}
+.md a{font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}.md hr{margin:20px 0;border-color:var(--line)}
+@media(max-width:700px){.md{font-size:.9rem;line-height:1.68}.md h1{font-size:1.25rem}.md h2{font-size:1.08rem;margin-top:20px}.md h3{font-size:.98rem}.md td,.md th{padding:8px}.md .md-callout{padding:10px 11px}.md pre{padding:12px}}
 </style>
 </head>
 <body>
@@ -1663,8 +1687,8 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
     <div class="brand">
       <h1>Preparation tracker</h1>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button"><i></i><span id="syncTxt">Saved on this device</span></button>
-      <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh tracker from GitHub" title="Refresh from GitHub">
-        <span id="ghRefreshTxt">Refresh from GitHub</span>
+      <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh from GitHub" title="Refresh from GitHub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
       </button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
       
@@ -1842,15 +1866,13 @@ async function manualRefresh(button) {
   if (refreshing) return;
   if (!ghOn()) { toast("Connect GitHub in Storage first"); go("data"); return; }
   refreshing = true;
-  const b = button || $("#ghRefresh"), label = $("#ghRefreshTxt");
-  if (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
-  if (label) label.textContent = "Refreshing…";
+  const b = button || $("#ghRefresh");
+  if (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); b.title = "Refreshing from GitHub…"; }
   try { await pull(); toast("Tracker refreshed from GitHub"); }
   catch (e) { setSync("error"); toast(ghErrText(e)); }
   finally {
     refreshing = false;
-    if (b) { b.disabled = false; b.removeAttribute("aria-busy"); }
-    if (label) label.textContent = "Refresh from GitHub";
+    if (b) { b.disabled = false; b.removeAttribute("aria-busy"); b.title = "Refresh from GitHub"; }
   }
 }
 async function initRemote() {
@@ -1975,7 +1997,15 @@ function setupMd() {
         },
         link(href, title, text) { if (typeof href === "object") return false; return /^(https?:|mailto:|obsidian:)/i.test(href || "") ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}</a>` : text; },
         image(href, title, text) { if (typeof href === "object") return false; return `<em>[image: ${esc(text || href)}]</em>`; },
-        table(header, body) { if (typeof header === "object") return false; return `<div class="tblwrap"><table><thead>${header}</thead><tbody>${body}</tbody></table></div>`; }
+        blockquote(quote) {
+          if (typeof quote === "object") quote = quote.text || quote.raw || "";
+          const match = String(quote).match(/^<p>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|INTERVIEW|ELI5|EXAMPLE)\]\s*<\/p>/i);
+          if (!match) return "<blockquote>" + quote + "</blockquote>";
+          const kind = match[1].toLowerCase();
+          const labels = {note:"Note",tip:"Learning tip",important:"Important",warning:"Watch out",interview:"Interview answer",eli5:"Simple explanation",example:"Example"};
+          return '<aside class="md-callout callout-' + kind + '"><div class="callout-title">' + labels[kind] + '</div><div class="callout-body">' + String(quote).replace(match[0], "") + "</div></aside>";
+        },
+        table(header, body) { if (typeof header === "object") return false; return '<div class="tblwrap"><table><thead>' + header + "</thead><tbody>" + body + "</tbody></table></div>"; }
       }
     });
     mdReady = true;
