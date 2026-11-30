@@ -1621,23 +1621,15 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
 .dl .sheet button.sheet-action.danger::before,
 .dl .sheet button.sheet-action.danger::after{content:none!important;display:none!important}
 #ghRefresh{
-  display:inline-flex!important;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  width:auto!important;
-  min-width:0!important;
-  height:auto!important;
-  min-height:40px;
-  padding:8px 12px!important;
-  grid-column:auto!important;
-  grid-row:auto!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;
+  padding:8px!important;margin:0!important;grid-column:auto!important;grid-row:auto!important;
+  border-radius:9px;background:var(--surface);border:1px solid var(--line);
 }
-#ghRefresh span{display:inline!important;white-space:nowrap}
-#ghRefresh svg{display:none!important}
+#ghRefresh svg{display:block!important;width:19px;height:19px;flex:none}
+#ghRefresh:disabled svg{opacity:.75}
 @media(max-width:700px){
   .dl .sheet button.sheet-action{grid-template-columns:34px minmax(0,1fr) 14px;min-height:52px;padding:8px 10px;gap:8px}
-  #ghRefresh{max-width:100%;font-size:.8rem}
 }
 
 /* Colorful Markdown hierarchy and Mermaid diagrams */
