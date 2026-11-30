@@ -1537,6 +1537,60 @@ dialog::backdrop{background:rgba(3,8,7,.62);backdrop-filter:blur(2px)}
 @media(max-width:700px){.wrap{padding:11px 12px calc(88px + env(safe-area-inset-bottom,0px))}.brand h1{font-size:1.12rem}.top{gap:8px}.overall{flex:1 1 100%;max-width:none}.views{padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px))}.views button{min-height:48px;font-size:.72rem}.sechead h2{font-size:1.24rem}.sechead .acts{gap:6px}.filters{gap:9px;margin:9px -12px 7px;padding:4px 12px 7px}.filter-group{gap:5px}.filters .chip{min-height:34px;padding:5px 9px}.filter-actions .link{min-height:32px}.th .tt{min-height:44px}.row{padding:1px 3px}.ck{width:36px;min-height:44px}.qb{min-height:44px;font-size:.84rem}.fl{width:34px}dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 28px)}.dl{padding:14px 14px 11px}.dl .sheet button{min-height:42px}}
 @media(prefers-reduced-motion:reduce){.dl .sheet button{transition:none}}
 
+
+/* ---- Final visual polish: menus, labels, spacing and icon consistency ---- */
+dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
+.dl{padding:20px;gap:5px}
+.dl h3{font-size:1.12rem;letter-spacing:-.02em}
+.dl p{font-size:.88rem;line-height:1.5;margin:3px 0 7px}
+.dl .sheet{gap:5px;margin-top:8px}
+.dl .sheet button.sheet-action{display:grid;grid-template-columns:38px minmax(0,1fr) 18px;align-items:center;gap:10px;min-height:54px;padding:9px 11px;border:1px solid transparent;border-radius:12px;background:var(--sunk);text-align:left;transition:background .14s,border-color .14s,transform .14s}
+.dl .sheet button.sheet-action:hover{background:var(--surface);border-color:var(--line)}
+.dl .sheet button.sheet-action:active{transform:scale(.99)}
+.sheet-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--surface);color:var(--muted)}
+.sheet-icon svg{width:18px;height:18px}
+.sheet-copy{display:grid;gap:2px;min-width:0}
+.sheet-title{font-size:.9rem;font-weight:680;line-height:1.25}
+.sheet-hint{font-size:.75rem;font-weight:450;color:var(--muted);line-height:1.35}
+.sheet-arrow{font-size:1.35rem;color:var(--muted);text-align:center;opacity:.7}
+.dl .sheet button.sheet-action.danger{color:var(--danger);background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 18%,var(--line))}
+.dl .sheet button.sheet-action.danger .sheet-icon{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger)}
+.dl .sheet button.sheet-action.danger .sheet-hint,.dl .sheet button.sheet-action.danger .sheet-arrow{color:var(--danger)}
+.dl .foot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dl .foot .btn{min-height:40px;padding:7px 14px}
+.more-dots{font-size:1.2rem;line-height:1}
+.more-label{margin-left:3px}
+#sideBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px}
+.srow .search{min-width:0}
+.sechead .acts [data-act="smenu"]{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+@media(min-width:900px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px) auto;gap:18px;align-items:center}
+  .brand{min-width:0;flex-wrap:nowrap;gap:9px}
+  .brand h1{font-size:1.32rem;white-space:nowrap}
+  .brand #sync{white-space:nowrap;font-size:.78rem}
+  .brand #ghRefresh{white-space:nowrap;min-height:40px;padding:7px 10px;font-size:.82rem}
+  .brand #dispBtn{white-space:nowrap;font-size:.82rem;padding:7px 9px}
+  .overall{max-width:none;width:100%;flex:none}
+  .views{justify-self:end;white-space:nowrap}
+  .layout.two{gap:22px}
+}
+@media(max-width:899px){
+  .top{gap:10px 14px}
+  .brand{gap:7px 10px}
+  .overall{max-width:none;flex-basis:100%}
+}
+@media(max-width:700px){
+  .dl{padding:16px}
+  .dl .sheet button.sheet-action{grid-template-columns:36px minmax(0,1fr) 16px;min-height:51px;padding:8px}
+  .sheet-icon{width:34px;height:34px}
+  .sheet-title{font-size:.86rem}
+  .sheet-hint{font-size:.72rem}
+  .sechead .acts{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 42px}
+  .sechead .acts [data-act="smenu"] .more-label{display:none}
+  .sechead .acts [data-act="smenu"]{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){.dl .sheet button.sheet-action{transition:none}}
+
 </style>
 </head>
 <body>
@@ -2066,7 +2120,7 @@ function renderStudy(id) {
   const main = $("#main");
   if (!main.querySelector("#content") || main.dataset.v !== "study") {
     main.dataset.v = "study";
-    main.innerHTML = `<div class="layout two"><nav class="strip" id="strip" aria-label="Sections"></nav><div><div class="srow"><button type="button" class="btn" id="sideBtn" data-act="side" aria-controls="strip"></button><input type="search" class="search" id="q" placeholder="Search all questions and answers" aria-label="Search all questions and answers" value="${esc(searchQ)}"></div><div id="content"></div></div></div>`;
+    main.innerHTML = `<div class="layout two"><nav class="strip" id="strip" aria-label="Sections"></nav><div><div class="srow"><button type="button" class="btn" id="sideBtn" data-act="side" aria-controls="strip"></button><input type="search" class="search" id="q" placeholder="Search questions, answers and notes" aria-label="Search questions, answers and notes" value="${esc(searchQ)}"></div><div id="content"></div></div></div>`;
   }
   $("#strip").innerHTML = stripHtml(id);
   $(".layout").classList.toggle("side-off", !!ui.sideOff); { const sb = $("#sideBtn"); sb.innerHTML = ui.sideOff ? '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Sections</span>' : '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Hide sections</span>'; sb.setAttribute("aria-expanded", String(!ui.sideOff)); }
@@ -2092,13 +2146,13 @@ function renderStudy(id) {
   c.innerHTML = `
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> (${dn} / ${all.length})</span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
     <div class="sechead"><div><h2>${esc(s.name)}</h2>${s.desc ? `<p>${esc(s.desc)}</p>` : ""}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> to revise again` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
-      <div class="acts"><button type="button" class="btn pri" data-act="revsec">Revise this</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="smenu" aria-label="More section actions">⋯ More</button></div></div>
+      <div class="acts"><button type="button" class="btn pri" data-act="revsec">Review section</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="smenu" aria-label="Section options"><span class="more-dots" aria-hidden="true">⋯</span><span class="more-label">Options</span></button></div></div>
     <div class="filters" aria-label="Study filters">
       <div class="filter-group status-filters" role="group" aria-label="Progress status">
         <span class="filter-label">Status</span>${fchip("all", "All")}${fchip("todo", "To do")}${fchip("flag", "Revise again")}
       </div>
       ${tags.length ? `<div class="filter-group tag-filters" role="group" aria-label="Question tags"><span class="filter-label">Tags</span>${tags.map(t => `<button type="button" class="chip t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t === "cv" ? "CV" : t)}</button>`).join("")}</div>` : ""}
-      <div class="filter-actions"><button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show all answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse all" : "Expand all"}</button></div>
+      <div class="filter-actions"><button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse topics" : "Expand topics"}</button></div>
     </div>
     ${topics}
     ${filtering && !shown ? `<div class="blank"><b>Nothing matches this filter.</b> <button type="button" class="link" data-act="filter" data-f="all">Show all</button></div>` : ""}
@@ -2398,7 +2452,7 @@ async function resetProgress(sid) {
 }
 async function sectionMenu(sid) {
   const s = sec(sid), o = order(), pos = o.indexOf(sid);
-  const r = await sheet(s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export section as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default version"], ["del", "Delete section", 1]]);
+  const r = await sheet(s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default content"], ["del", "Delete section", 1]], "Manage this section");
   if (r === "rename") { const v = await formDlg("Rename section", [{ name: "n", label: "Section name", value: s.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.name = v.n.trim()); render(); } }
   else if (r === "desc") { const v = await formDlg("Section description", [{ name: "d", label: "One line about this section", value: s.desc || "" }], "Save"); if (v) { touchSec(sid, x => x.desc = v.d.trim()); render(); } }
   else if (r === "up" || r === "down") { touchMeta(m => { const a = order(), i = a.indexOf(sid), j = i + (r === "up" ? -1 : 1); [a[i], a[j]] = [a[j], a[i]]; m.order = a; }); render(); }
