@@ -1640,6 +1640,21 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
   #ghRefresh{max-width:100%;font-size:.8rem}
 }
 
+/* Colorful Markdown hierarchy and Mermaid diagrams */
+.md h1,.md h2,.md h3,.md h4,.md h5{color:var(--ink)}
+.md h1,.md h2{padding-bottom:5px;border-bottom:1px solid var(--line)}
+.md h2{color:var(--accent)} .md h3{color:var(--cv)}
+.md strong{color:var(--ink);font-weight:750} .md em{color:var(--muted)}
+.md :not(pre)>code{color:var(--t-a)}
+.md .tblwrap th{background:var(--accent-soft);color:var(--ink);font-weight:750}
+.md .tblwrap tr:nth-child(even) td{background:color-mix(in srgb,var(--sunk) 55%,transparent)}
+.md .diagram-card{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.md .diagram-label{display:flex;align-items:center;gap:7px;margin:0 0 10px;color:var(--muted);font-size:.72rem;font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.md .diagram-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.md pre.mermaid{display:flex;justify-content:center;align-items:center;min-width:0;width:100%;margin:0;padding:10px;overflow-x:auto;background:transparent;white-space:pre}
+.md .diagram-card svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.md .diagram-fallback{display:block;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);font:.82rem/1.6 ui-monospace,monospace}
+@media(max-width:700px){.md .diagram-card{padding:9px;margin:11px 0}.md pre.mermaid{justify-content:flex-start;padding:6px}.md .diagram-card svg{max-width:none}}
 </style>
 </head>
 <body>
@@ -1954,7 +1969,7 @@ function setupMd() {
         html(h) { return esc(typeof h === "string" ? h : (h && (h.text || h.raw)) || ""); },
         code(code, info) {
           if (typeof code === "object") { info = code.lang; code = code.text; }
-          const lang = (info || "").trim().split(/\\s+/)[0].toLowerCase();
+          const lang = (info || "").trim().split(/\s+/)[0].toLowerCase();
           if (["mermaid", "flowchart", "diagram"].includes(lang)) return '<div class="diagram-card"><div class="diagram-label"><span class="diagram-dot"></span>Diagram</div><pre class="mermaid">' + esc(code) + '</pre></div>';
           return '<div class="codewrap"><pre><code>' + hl(code, lang) + '</code></pre></div>';
         },
@@ -1974,6 +1989,42 @@ function md(src) {
   return `<div class="md"><div class="codewrap"><pre><code>${esc(src)}</code></pre></div></div>`;
 }
 
+/* Mermaid diagrams: render after Markdown is inserted into the live document. */
+let mermaidObserver = null, mermaidRenderQueued = false;
+async function renderMermaidDiagrams(root = document) {
+  if (!window.mermaid) return;
+  const nodes = Array.from(root.querySelectorAll('pre.mermaid:not([data-processed])'));
+  if (!nodes.length) return;
+  const css = getComputedStyle(document.documentElement);
+  const val = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+  const themeVariables = {
+    primaryColor:val('--accent-soft','#e8f5ee'), primaryTextColor:val('--ink','#222'),
+    primaryBorderColor:val('--accent','#16a765'), lineColor:val('--accent','#16a765'),
+    secondaryColor:val('--sunk','#f3f4f6'), tertiaryColor:val('--surface','#fff'),
+    background:val('--surface','#fff'), mainBkg:val('--surface','#fff'),
+    nodeBorder:val('--accent','#16a765'), clusterBkg:val('--sunk','#f3f4f6'),
+    clusterBorder:val('--line','#d1d5db'), edgeLabelBackground:val('--surface','#fff'),
+    fontFamily:'Inter, system-ui, sans-serif', fontSize:'14px'
+  };
+  try {
+    window.mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables});
+    await window.mermaid.run({nodes});
+  } catch (error) { nodes.forEach(node => node.classList.add('diagram-fallback')); }
+}
+function queueMermaidRender() {
+  if (mermaidRenderQueued) return;
+  mermaidRenderQueued = true;
+  queueMicrotask(() => { mermaidRenderQueued = false; renderMermaidDiagrams(document); });
+}
+function observeMarkdownDiagrams() {
+  if (mermaidObserver || !document.body || !window.MutationObserver) return;
+  mermaidObserver = new MutationObserver(records => {
+    const added = records.some(record => Array.from(record.addedNodes).some(node => node.nodeType === 1 && (node.matches('.md, pre.mermaid') || node.querySelector('.md, pre.mermaid'))));
+    if (added) queueMermaidRender();
+  });
+  mermaidObserver.observe(document.body,{childList:true,subtree:true});
+  queueMermaidRender();
+}
 /* ---------- small ui helpers ---------- */
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
@@ -2667,6 +2718,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* ---------- start ---------- */
+document.addEventListener("DOMContentLoaded", observeMarkdownDiagrams, { once:true });
 if (!loadLocal()) migrateOld();
 render();
 initRemote();
