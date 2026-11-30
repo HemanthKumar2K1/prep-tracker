@@ -1671,6 +1671,88 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
 .md blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--line);background:var(--sunk);border-radius:0 9px 9px 0}
 .md a{font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}.md hr{margin:20px 0;border-color:var(--line)}
 @media(max-width:700px){.md{font-size:.9rem;line-height:1.68}.md h1{font-size:1.25rem}.md h2{font-size:1.08rem;margin-top:20px}.md h3{font-size:.98rem}.md td,.md th{padding:8px}.md .md-callout{padding:10px 11px}.md pre{padding:12px}}
+
+/* Header layout repair — prevent brand controls colliding with progress and views */
+@media (min-width: 901px) {
+  .wrap { width:100%; max-width:1440px; margin-inline:auto; }
+  .top {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(210px,260px) auto !important;
+    align-items:center;
+    column-gap:22px;
+    row-gap:12px;
+  }
+  .brand {
+    display:grid !important;
+    grid-template-columns:max-content minmax(0,1fr) 40px max-content;
+    align-items:center;
+    gap:8px 10px;
+    min-width:0;
+    width:100%;
+  }
+  .brand h1 { min-width:0; white-space:nowrap; }
+  .brand #sync { min-width:0; white-space:nowrap; }
+  .brand #ghRefresh {
+    width:40px !important; min-width:40px !important;
+    height:40px !important; min-height:40px !important;
+    padding:8px !important; margin:0 !important;
+  }
+  .brand #dispBtn {
+    min-width:0; min-height:40px; margin:0 !important;
+    white-space:nowrap;
+  }
+  .top > .overall { grid-column:2; grid-row:1; width:100%; min-width:0; max-width:none; margin:0; }
+  .top > .views { grid-column:3; grid-row:1; justify-self:end; min-width:0; }
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .top { grid-template-columns:minmax(0,1fr) minmax(190px,230px) !important; }
+  .top > .overall { grid-column:2; grid-row:1; }
+  .top > .views { grid-column:1/-1; grid-row:2; justify-self:start; }
+  .brand { grid-template-columns:max-content minmax(0,1fr) 40px 40px; }
+  .brand #dispBtn { width:40px; overflow:hidden; font-size:0 !important; padding:0 !important; }
+  .brand #dispBtn b { display:none; }
+  .brand #dispBtn:before { content:"Aa"; font-size:13px; }
+}
+@media (max-width: 900px) {
+  .wrap { width:100%; max-width:none; }
+  .top { display:flex !important; flex-direction:column; align-items:stretch; gap:10px; }
+  .brand {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) 42px 42px;
+    grid-template-rows:auto auto;
+    align-items:center;
+    gap:6px 8px;
+    width:100%; min-width:0;
+  }
+  .brand h1 { grid-column:1; grid-row:1; min-width:0; font-size:1.12rem; white-space:normal; }
+  .brand #sync { grid-column:1/-1; grid-row:2; justify-self:start; min-width:0; font-size:.76rem; }
+  .brand #ghRefresh {
+    grid-column:2; grid-row:1; width:42px !important; min-width:42px !important;
+    height:42px !important; min-height:42px !important; margin:0 !important; padding:9px !important;
+  }
+  .brand #dispBtn {
+    grid-column:3; grid-row:1; width:42px; min-width:42px; height:42px; min-height:42px;
+    margin:0 !important; padding:0; display:grid; place-items:center; font-size:0 !important;
+  }
+  .brand #dispBtn b { display:none; }
+  .brand #dispBtn:before { content:"Aa"; font-size:13px; font-weight:700; }
+  .top > .overall { width:100%; max-width:none; min-width:0; margin:0; flex:1 1 auto; }
+  .top > .views { width:100%; }
+}
+@media (max-width: 700px) {
+  .wrap { padding:10px 12px calc(100px + env(safe-area-inset-bottom,0px)); }
+  .brand { grid-template-columns:minmax(0,1fr) 40px 40px; }
+  .brand #ghRefresh,.brand #dispBtn { width:40px !important; min-width:40px !important; height:40px !important; min-height:40px !important; }
+  .top > .views { position:fixed; left:0; right:0; bottom:0; z-index:40; width:auto; }
+  .md { max-width:100%; overflow-wrap:anywhere; }
+  .md img,.md video,.md table { max-width:100%; }
+  .md .tblwrap { max-width:100%; overflow-x:auto; }
+  .md pre { max-width:100%; overflow-x:auto; }
+  .md pre.mermaid { max-width:100%; }
+  .md .diagram-card { max-width:100%; overflow-x:auto; }
+  .md .diagram-card svg { max-width:100%; height:auto; }
+}
+
 </style>
 </head>
 <body>
