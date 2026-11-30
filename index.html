@@ -154,6 +154,10 @@ button{cursor:pointer}
 .item.rev{box-shadow:inset 3px 0 0 var(--flag)}
 
 .ans{padding:2px 16px 14px 52px}
+.answer-tabs{display:flex;gap:4px;padding:4px;background:var(--sunk);border:1px solid var(--line);border-radius:11px;margin:8px 0 14px;width:100%}
+.answer-tab{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:.92rem;font-weight:700;padding:8px 12px}
+.answer-tab.active{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.10)}
+.answer-panel{min-width:0;overflow-wrap:anywhere}
 .ansbar{display:flex;gap:8px;align-items:center;margin-top:10px}
 .empty{color:var(--muted);font-style:italic;margin:4px 0}
 .mynotes{margin-top:12px;border-left:3px solid var(--cv);background:var(--cv-soft);border-radius:0 10px 10px 0;padding:8px 12px}
@@ -1781,7 +1785,8 @@ function editorHtml(f, d) {
   const opts = sections().map(s => `<optgroup label="${esc(s.name)}">${s.topics.map(t => `<option value="${esc(s.id + "|" + t.id)}" ${t.id === d.topic ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
   return `<div class="ed" data-id="${f.i.id}">
     <div><label for="e_q">Question</label><input type="text" id="e_q" value="${esc(d.q)}"></div>
-    <div><label for="e_a">Answer (Markdown)</label><textarea id="e_a" placeholder="- short points&#10;- **bold**, \`code\`&#10;&#10;\`\`\`java&#10;code block&#10;\`\`\`">${esc(d.a)}</textarea></div>
+    <div><label for="e_a">Revision answer (Markdown)</label><textarea id="e_a" placeholder="Concise revision notes: What, Why, Where, How…">${esc(d.a)}</textarea></div>
+    <div><label for="e_deep">Deep Dive (Markdown)</label><textarea id="e_deep" style="min-height:220px" placeholder="Detailed explanation, internal flow, examples, edge cases and interview reasoning…">${esc(d.deep || "")}</textarea></div>
     <div><label for="e_n">My notes (Markdown)</label><textarea id="e_n" style="min-height:90px" placeholder="Mistakes, things to remember, your own example">${esc(d.n)}</textarea></div>
     <div><label for="e_f">Follow-up questions (Markdown)</label><textarea id="e_f" style="min-height:90px" placeholder="- What if two keys have the same hash?&#10;  Short answer here">${esc(d.f || "")}</textarea></div>
     <div><label for="e_t">Tags</label><input type="text" id="e_t" value="${esc(cur.join(" "))}" placeholder="cv must">
@@ -1791,18 +1796,33 @@ function editorHtml(f, d) {
       <button type="button" class="btn sm ghost" data-act="iup" title="Move up">↑ Up</button><button type="button" class="btn sm ghost" data-act="idown" title="Move down">↓ Down</button><button type="button" class="btn sm danger" data-act="idel">Delete</button></div>
   </div>`;
 }
-function draftOf(f) { return { q: f.i.q, a: f.i.a || "", n: f.i.n || "", f: f.i.f || "", tags: (f.i.tags || []).join(" "), topic: f.t.id }; }
+function draftOf(f) { return { q: f.i.q, a: f.i.a || "", deep: f.i.deep || "", n: f.i.n || "", f: f.i.f || "", tags: (f.i.tags || []).join(" "), topic: f.t.id }; }
 function grabDraft() {
   if (!editing) return;
   const ed = $(".ed"); if (!ed) return;
-  editing.draft = { q: $("#e_q").value, a: $("#e_a").value, n: $("#e_n").value, f: $("#e_f").value, tags: $("#e_t").value, topic: ($("#e_m").value.split("|")[1]) };
+  editing.draft = { q: $("#e_q").value, a: $("#e_a").value, deep: $("#e_deep").value, n: $("#e_n").value, f: $("#e_f").value, tags: $("#e_t").value, topic: ($("#e_m").value.split("|")[1]) };
   editing.dest = $("#e_m").value;
 }
 function itemHtml(f, crumb) {
   const i = f.i, done = isDone(i.id), rvv = isRev(i.id), isEd = editing && editing.id === i.id, open = isEd || ui.showAns || openI.has(i.id);
+  const activeTab = (ui.answerTab && ui.answerTab[i.id]) || "revision";
   let body = "";
   if (isEd) body = `<div class="ans">${editorHtml(f, editing.draft || draftOf(f))}</div>`;
-  else if (open) body = `<div class="ans">${i.a && i.a.trim() ? md(i.a) : `<p class="empty">No answer yet. Tap Edit to write one.</p>`}${i.n && i.n.trim() ? `<div class="mynotes"><div class="lbl">My notes</div>${md(i.n)}</div>` : ""}${fuHtml(i)}<div class="ansbar"><button type="button" class="btn sm" data-act="edit">Edit</button><button type="button" class="btn sm ghost" data-act="addfu">${i.f && i.f.trim() ? "Edit follow-ups" : "+ Add follow-up"}</button></div></div>`;
+  else if (open) {
+    const revision = i.a && i.a.trim() ? md(i.a) : `<p class="empty">No revision notes yet. Tap Edit to add them.</p>`;
+    const deep = i.deep && i.deep.trim() ? md(i.deep) : `<p class="empty">Deep Dive content has not been added for this topic yet.</p>`;
+    const panel = activeTab === "deep" ? deep : revision;
+    body = `<div class="ans">
+      <div class="answer-tabs" role="tablist" aria-label="Answer view">
+        <button type="button" class="answer-tab ${activeTab === "revision" ? "active" : ""}" role="tab" aria-selected="${activeTab === "revision"}" data-act="answer-tab" data-id="${i.id}" data-tab="revision">Revision</button>
+        <button type="button" class="answer-tab ${activeTab === "deep" ? "active" : ""}" role="tab" aria-selected="${activeTab === "deep"}" data-act="answer-tab" data-id="${i.id}" data-tab="deep">Deep Dive</button>
+      </div>
+      <div class="answer-panel" role="tabpanel">${panel}</div>
+      ${i.n && i.n.trim() ? `<div class="mynotes"><div class="lbl">My notes</div>${md(i.n)}</div>` : ""}
+      ${fuHtml(i)}
+      <div class="ansbar"><button type="button" class="btn sm" data-act="edit">Edit</button><button type="button" class="btn sm ghost" data-act="addfu">${i.f && i.f.trim() ? "Edit follow-ups" : "+ Add follow-up"}</button></div>
+    </div>`;
+  }
   return `<div class="item ${done ? "done" : ""} ${rvv ? "rev" : ""}" data-id="${i.id}" id="it-${i.id}">
     <div class="row">
       <label class="ck" title="Mark as done"><input type="checkbox" data-act="done" ${done ? "checked" : ""} aria-label="Done: ${esc(i.q)}"></label>
@@ -2107,7 +2127,7 @@ function render() {
   document.body.classList.toggle("focus", !!ui.focus && r.v === "study");
   applyDisplay();
   if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else renderStudy(r.id);
-  const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_n")); autosize($("#e_f")); }
+  const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_f")); }
 }
 const autosize = ta => { if (!ta) return; ta.style.height = "auto"; ta.style.height = Math.min(Math.max(ta.scrollHeight + 4, 90), 900) + "px"; };
 
@@ -2120,7 +2140,7 @@ function saveEdit(silent) {
   const q = d.q.trim();
   if (!q) { if (!silent) { toast("The question can’t be empty"); return false; } editing = null; return true; }
   const [dsId, dtId] = (editing.dest || (f.s.id + "|" + f.t.id)).split("|");
-  const apply = i => { i.q = q; i.a = d.a.replace(/\s+$/, ""); const n = d.n.trim(); if (n) i.n = n; else delete i.n; const fu = (d.f || "").trim(); if (fu) i.f = fu; else delete i.f; i.tags = parseTags(d.tags); };
+  const apply = i => { i.q = q; i.a = d.a.replace(/\s+$/, ""); const deep = (d.deep || "").replace(/\s+$/, ""); if (deep) i.deep = deep; else delete i.deep; const n = d.n.trim(); if (n) i.n = n; else delete i.n; const fu = (d.f || "").trim(); if (fu) i.f = fu; else delete i.f; i.tags = parseTags(d.tags); };
   if (dtId === f.t.id) touchSec(f.s.id, s => apply(s.topics.find(t => t.id === f.t.id).items[f.idx]));
   else {
     let moved;
@@ -2227,6 +2247,7 @@ document.addEventListener("click", async e => {
     case "tag": ui.tag = ui.tag === b.dataset.t ? "" : b.dataset.t; saveUi(); render(); break;
     case "clearq": searchQ = ""; $("#q").value = ""; render(); break;
     case "toggle": if (editing && editing.id === id) return; if (openI.has(id)) openI.delete(id); else openI.add(id); render(); break;
+    case "answer-tab": { const itemId = b.dataset.id, tab = b.dataset.tab; if (!ui.answerTab) ui.answerTab = {}; ui.answerTab[itemId] = tab === "deep" ? "deep" : "revision"; saveUi(); render(); break; }
     case "done": touchMeta(m => { if (b.checked) m.done[id] = 1; else delete m.done[id]; }); render(); break;
     case "flag": touchMeta(m => { if (m.rev[id]) delete m.rev[id]; else m.rev[id] = 1; }); render(); break;
     case "side": ui.sideOff = !ui.sideOff; saveUi(); render(); break;
