@@ -1753,6 +1753,66 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
   .md .diagram-card svg { max-width:100%; height:auto; }
 }
 
+
+/* Responsive layout v2 — use available container width, not fullscreen assumptions */
+html,body{width:100%;min-width:0;overflow-x:clip}
+.wrap{width:100%;min-width:0}
+.top,.brand,.overall,.views,.layout,.layout.two,.layout.two>*,main,#main{min-width:0;max-width:100%}
+.layout.two> :last-child{min-width:0}
+@media (min-width:901px){
+  .top{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(190px,260px)!important;
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:clamp(12px,2vw,22px);
+    row-gap:10px;
+  }
+  .top>.brand{grid-column:1;grid-row:1;display:flex!important;flex-wrap:wrap!important;align-items:center;gap:7px 10px;width:100%;min-width:0}
+  .top>.brand h1{flex:0 1 auto;min-width:0;white-space:nowrap}
+  .top>.brand #sync{flex:0 1 auto;min-width:0;white-space:nowrap}
+  .top>.brand #ghRefresh{flex:0 0 40px;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:8px!important}
+  .top>.brand #dispBtn{flex:0 0 auto;min-width:40px;min-height:40px;margin:0!important;white-space:nowrap}
+  .top>.overall{grid-column:2;grid-row:1;width:100%;max-width:none;min-width:0;margin:0;flex:none}
+  .top>.views{grid-column:1/-1;grid-row:2;justify-self:start;display:flex;position:static;width:auto;max-width:100%;min-width:0;flex-wrap:wrap;gap:5px;margin:0;padding:0;background:transparent;border:0}
+  .layout.two{display:grid!important;grid-template-columns:clamp(180px,21vw,232px) minmax(0,1fr)!important;gap:clamp(14px,2vw,22px)!important;align-items:start}
+  .layout.two>.strip{width:100%;min-width:0}
+}
+@media (min-width:901px) and (max-width:1100px){
+  .top{grid-template-columns:minmax(0,1fr) minmax(170px,220px)!important;column-gap:12px}
+  .top>.brand{gap:6px 8px}
+  .top>.brand h1{font-size:1.08rem}
+  .top>.brand #sync{font-size:.72rem}
+  .top>.brand #dispBtn{width:40px;min-width:40px;padding:0!important;font-size:0!important;display:grid;place-items:center}
+  .top>.brand #dispBtn b{display:none}
+  .top>.brand #dispBtn:before{content:"Aa";font-size:13px;font-weight:700}
+}
+@media (max-width:900px){
+  .top{display:flex!important;flex-direction:column;align-items:stretch;gap:8px!important;width:100%}
+  .top>.brand{display:grid!important;grid-template-columns:minmax(0,1fr) 40px 40px;grid-template-rows:auto auto;gap:5px 8px;width:100%;min-width:0}
+  .top>.brand h1{grid-column:1;grid-row:1;min-width:0;white-space:normal;font-size:1.08rem}
+  .top>.brand #ghRefresh{grid-column:2;grid-row:1;width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:8px!important}
+  .top>.brand #dispBtn{grid-column:3;grid-row:1;width:40px;min-width:40px;height:40px;min-height:40px;margin:0!important;padding:0!important;display:grid;place-items:center;font-size:0!important}
+  .top>.brand #dispBtn b{display:none}
+  .top>.brand #dispBtn:before{content:"Aa";font-size:13px;font-weight:700}
+  .top>.brand #sync{grid-column:1/-1;grid-row:2;justify-self:start;min-width:0;margin:0;font-size:.74rem}
+  .top>.overall{width:100%;max-width:none;min-width:0;flex:0 0 auto;margin:0}
+  .top>.views{width:100%;max-width:100%;min-width:0}
+  .layout.two{display:block!important;width:100%;min-width:0}
+  .layout.two>.strip{width:100%;max-width:100%;min-width:0}
+  .layout.two>:last-child{width:100%;min-width:0}
+}
+@media (max-width:700px){
+  .wrap{padding-left:12px!important;padding-right:12px!important}
+  .top>.views{position:fixed!important;left:0;right:0;bottom:0;width:auto;z-index:40}
+  .sechead,.filters,.srow,.topic,.th,.row,.ans,.md{min-width:0;max-width:100%}
+  .sechead .acts{min-width:0}
+  .md{width:100%;overflow-wrap:anywhere}
+  .md pre,.md .diagram-card,.md .tblwrap{max-width:100%;overflow-x:auto}
+  .md pre code{white-space:pre}
+  .md .diagram-card svg{max-width:100%!important;height:auto}
+}
+
 </style>
 </head>
 <body>
