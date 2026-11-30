@@ -1592,6 +1592,54 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){.dl .sheet button.sheet-action{transition:none}}
 
+
+/* Fix section action card overflow: disable legacy pseudo-icons on the new icon/text markup. */
+.dl .sheet button.sheet-action{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr) 16px;
+  align-items:center;
+  justify-content:stretch;
+  width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  gap:10px;
+  padding:10px 12px;
+  min-height:56px;
+  white-space:normal;
+  overflow:hidden;
+}
+.dl .sheet button.sheet-action::before,
+.dl .sheet button.sheet-action::after{
+  content:none!important;
+  display:none!important;
+}
+.dl .sheet button.sheet-action .sheet-icon{grid-column:1;grid-row:1;flex:none}
+.dl .sheet button.sheet-action .sheet-copy{grid-column:2;grid-row:1;min-width:0;width:100%;overflow-wrap:anywhere;word-break:normal}
+.dl .sheet button.sheet-action .sheet-title{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.dl .sheet button.sheet-action .sheet-hint{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.dl .sheet button.sheet-action .sheet-arrow{grid-column:3;grid-row:1;justify-self:end}
+.dl .sheet button.sheet-action.danger::before,
+.dl .sheet button.sheet-action.danger::after{content:none!important;display:none!important}
+#ghRefresh{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:auto!important;
+  min-width:0!important;
+  height:auto!important;
+  min-height:40px;
+  padding:8px 12px!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+}
+#ghRefresh span{display:inline!important;white-space:nowrap}
+#ghRefresh svg{display:none!important}
+@media(max-width:700px){
+  .dl .sheet button.sheet-action{grid-template-columns:34px minmax(0,1fr) 14px;min-height:52px;padding:8px 10px;gap:8px}
+  #ghRefresh{max-width:100%;font-size:.8rem}
+}
+
 </style>
 </head>
 <body>
@@ -1601,7 +1649,6 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
       <h1>Preparation tracker</h1>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button"><i></i><span id="syncTxt">Saved on this device</span></button>
       <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh tracker from GitHub" title="Refresh from GitHub">
-        <svg id="ghRefreshIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 17.5 6.5L20 12M4 12l2.5 5.5A7 7 0 0 0 18.4 15"/></svg>
         <span id="ghRefreshTxt">Refresh from GitHub</span>
       </button>
       <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
@@ -1779,17 +1826,15 @@ async function manualRefresh(button) {
   if (refreshing) return;
   if (!ghOn()) { toast("Connect GitHub in Storage first"); go("data"); return; }
   refreshing = true;
-  const b = button || $("#ghRefresh"), label = $("#ghRefreshTxt"), icon = $("#ghRefreshIcon");
+  const b = button || $("#ghRefresh"), label = $("#ghRefreshTxt");
   if (b) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
   if (label) label.textContent = "Refreshing…";
-  if (icon) icon.classList.add("spin");
   try { await pull(); toast("Tracker refreshed from GitHub"); }
   catch (e) { setSync("error"); toast(ghErrText(e)); }
   finally {
     refreshing = false;
     if (b) { b.disabled = false; b.removeAttribute("aria-busy"); }
     if (label) label.textContent = "Refresh from GitHub";
-    if (icon) icon.classList.remove("spin");
   }
 }
 async function initRemote() {
