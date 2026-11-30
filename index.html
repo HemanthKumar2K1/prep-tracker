@@ -1588,6 +1588,7 @@ dialog{width:min(500px,calc(100vw - 28px));border-radius:18px}
   .sechead .acts{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 42px}
   .sechead .acts [data-act="smenu"] .more-label{display:none}
   .sechead .acts [data-act="smenu"]{font-size:1rem}
+  .sechead .acts [data-act="smenu"]::before{content:none}
 }
 @media(prefers-reduced-motion:reduce){.dl .sheet button.sheet-action{transition:none}}
 
@@ -2155,7 +2156,7 @@ function renderStudy(id) {
         <span class="filter-label">Status</span>${fchip("all", "All")}${fchip("todo", "To do")}${fchip("flag", "Revise again")}
       </div>
       ${tags.length ? `<div class="filter-group tag-filters" role="group" aria-label="Question tags"><span class="filter-label">Tags</span>${tags.map(t => `<button type="button" class="chip t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t === "cv" ? "CV" : t)}</button>`).join("")}</div>` : ""}
-      <div class="filter-actions"><button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Show answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse topics" : "Expand topics"}</button></div>
+      <div class="filter-actions"><button type="button" class="link" data-act="showans">${ui.showAns ? "Hide answers" : "Expand answers"}</button><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse topics" : "Expand topics"}</button></div>
     </div>
     ${topics}
     ${filtering && !shown ? `<div class="blank"><b>Nothing matches this filter.</b> <button type="button" class="link" data-act="filter" data-f="all">Show all</button></div>` : ""}
