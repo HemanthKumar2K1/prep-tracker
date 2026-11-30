@@ -1813,6 +1813,33 @@ html,body{width:100%;min-width:0;overflow-x:clip}
   .md .diagram-card svg{max-width:100%!important;height:auto}
 }
 
+
+/* Critical fix: when the section rail is hidden, the content must span the full grid.
+   Keep this after every theme-specific layout rule so no theme can restore the empty rail. */
+@media (min-width:900px){
+  .layout.two.side-off{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  .layout.two.side-off>.strip{display:none!important}
+  .layout.two.side-off>#strip+div{
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+  }
+  .layout.two:not(.side-off){
+    grid-template-columns:minmax(190px,220px) minmax(0,1fr)!important;
+  }
+}
+@media (min-width:701px){
+  #main,.layout.two,#content{width:100%;max-width:none;min-width:0}
+  .layout.two.side-off>#strip+div>.srow{width:100%;min-width:0}
+  .layout.two.side-off>#strip+div>.srow>.search{width:100%;min-width:0;flex:1 1 auto}
+}
+
 </style>
 </head>
 <body>
