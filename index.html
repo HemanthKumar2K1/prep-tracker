@@ -1909,6 +1909,46 @@ html,body{width:100%;min-width:0;overflow-x:clip}
   .layout.two.side-off>#strip+div>.srow>.search{width:100%;min-width:0;flex:1 1 auto}
 }
 
+
+/* Complete focus-mode note workspace */
+body.focus .focus-workspace{grid-template-columns:minmax(230px,285px) minmax(0,1fr);max-width:1580px}
+body.focus .focus-detail{min-height:calc(100dvh - 115px)}
+body.focus .focus-question-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,34px);min-width:0}
+body.focus .focus-question-card h1{font-size:clamp(1.35rem,2.3vw,2rem);line-height:1.35;margin:8px 0 18px;letter-spacing:-.025em}
+body.focus .focus-question-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800}
+body.focus .focus-tags{display:flex;gap:6px;flex-wrap:wrap}
+body.focus .focus-tabs{display:flex;gap:5px;overflow-x:auto;padding:5px;background:var(--sunk);border:1px solid var(--line);border-radius:12px}
+body.focus .focus-tab{border:0;background:transparent;color:var(--muted);font-weight:750;padding:10px 14px;border-radius:9px;white-space:nowrap;min-height:40px}
+body.focus .focus-tab[aria-selected="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.10)}
+body.focus .focus-panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,2.2vw,24px);min-width:0}
+body.focus .focus-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+body.focus .focus-panel-head h2{font-size:1.05rem;margin:0}
+body.focus .focus-toolbar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+body.focus .focus-tool{min-width:36px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-weight:750;padding:5px 9px}
+body.focus .focus-editor{width:100%;min-height:260px;resize:vertical;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);padding:14px;font:inherit;font-size:1rem;line-height:1.7;display:block}
+body.focus .focus-editor:focus{outline:2px solid var(--accent);outline-offset:1px}
+body.focus .focus-preview{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;min-width:0}
+body.focus .focus-save-state{font-size:.8rem;color:var(--muted)}
+body.focus .focus-resource-hint{font-size:.84rem;color:var(--muted);margin:0 0 10px}
+body.focus .focus-revision-block{padding:14px 0;border-bottom:1px solid var(--line)}
+body.focus .focus-revision-block:last-child{border-bottom:0}
+body.focus .focus-revision-block h3{font-size:.95rem;margin:0 0 8px}
+body.focus .focus-empty-panel{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--muted)}
+body.focus .focus-footer{gap:10px}
+body.focus .focus-footer .foot-actions{flex-wrap:wrap}
+body.focus .focus-shortcuts{font-size:.76rem;color:var(--muted);text-align:right}
+@media(max-width:850px){
+ body.focus .focus-detail{min-height:0}
+ body.focus .focus-question-card{padding:18px}
+ body.focus .focus-editor{min-height:210px}
+}
+@media(max-width:520px){
+ body.focus .focus-tabs{margin:0 -2px}
+ body.focus .focus-tab{padding:9px 11px;font-size:.88rem}
+ body.focus .focus-panel{padding:13px}
+ body.focus .focus-footer .foot-actions .btn{min-width:0;padding:8px}
+}
+
 </style>
 </head>
 <body>
@@ -2413,6 +2453,7 @@ function editorHtml(f, d) {
     <div><label for="e_deep">Deep Dive (Markdown)</label><textarea id="e_deep" style="min-height:220px" placeholder="Detailed explanation, internal flow, examples, edge cases and interview reasoning…">${esc(d.deep || "")}</textarea></div>
      <div><label for="e_interview">Interviewer Expectations (Markdown)</label><textarea id="e_interview" style="min-height:220px" placeholder="What the interviewer evaluates, expected depth, follow-ups and strong-answer signals…">${esc(d.interview || "")}</textarea></div>
     <div><label for="e_n">My notes (Markdown)</label><textarea id="e_n" style="min-height:90px" placeholder="Mistakes, things to remember, your own example">${esc(d.n)}</textarea></div>
+    <div><label for="e_resources">Resources (Markdown links)</label><textarea id="e_resources" style="min-height:110px" placeholder="- [Official docs](https://...)\n- [Useful article](https://...)">${esc(d.resources || "")}</textarea></div>
     <div><label for="e_f">Follow-up questions (Markdown)</label><textarea id="e_f" style="min-height:90px" placeholder="- What if two keys have the same hash?&#10;  Short answer here">${esc(d.f || "")}</textarea></div>
     <div><label for="e_t">Tags</label><input type="text" id="e_t" value="${esc(cur.join(" "))}" placeholder="cv must">
       <div class="tagrow">${all.map(t => `<button type="button" class="chip t-${esc(t)}" data-act="tagtoggle" data-t="${esc(t)}" aria-pressed="${cur.includes(t)}">${esc(t)}</button>`).join("")}</div></div>
@@ -2421,11 +2462,11 @@ function editorHtml(f, d) {
       <button type="button" class="btn sm ghost" data-act="iup" title="Move up">↑ Up</button><button type="button" class="btn sm ghost" data-act="idown" title="Move down">↓ Down</button><button type="button" class="btn sm danger" data-act="idel">Delete</button></div>
   </div>`;
 }
-function draftOf(f) { return { q: f.i.q, a: f.i.a || "", deep: f.i.deep || "", interview: f.i.interview || "", n: f.i.n || "", f: f.i.f || "", tags: (f.i.tags || []).join(" "), topic: f.t.id }; }
+function draftOf(f) { return { q: f.i.q, a: f.i.a || "", deep: f.i.deep || "", interview: f.i.interview || "", n: f.i.n || "", resources: f.i.resources || "", f: f.i.f || "", tags: (f.i.tags || []).join(" "), topic: f.t.id }; }
 function grabDraft() {
   if (!editing) return;
   const ed = $(".ed"); if (!ed) return;
-  editing.draft = { q: $("#e_q").value, a: $("#e_a").value, deep: $("#e_deep").value, interview: $("#e_interview").value, n: $("#e_n").value, f: $("#e_f").value, tags: $("#e_t").value, topic: ($("#e_m").value.split("|")[1]) };
+  editing.draft = { q: $("#e_q").value, a: $("#e_a").value, deep: $("#e_deep").value, interview: $("#e_interview").value, n: $("#e_n").value, resources: $("#e_resources").value, f: $("#e_f").value, tags: $("#e_t").value, topic: ($("#e_m").value.split("|")[1]) };
   editing.dest = $("#e_m").value;
 }
 function itemHtml(f, crumb) {
@@ -2484,6 +2525,51 @@ function topicIsOpen(t, filtering) {
   if (ui.openT[t.id] === 1) return true;
   return !!(filtering || ui.focus || ui.showAns || (editing && t.items.some(i => i.id === editing.id)));
 }
+function focusPanelHtml(found) {
+  if (!found) return '<div class="focus-empty"><strong>No questions yet.</strong><p>Add questions to this section to start a focused study session.</p></div>';
+  const i = found.i, tab = ui.focusTab || "notes";
+  const notes = i.n || "", resources = i.resources || "";
+  const empty = label => '<div class="focus-empty-panel">No ' + label + ' added yet. You can add it here and it will be saved automatically.</div>';
+  const editor = (field, value, placeholder, min = 260) => `
+    <div class="focus-toolbar" role="toolbar" aria-label="Markdown formatting">
+      <button type="button" class="focus-tool" data-act="focus-format" data-format="bold" data-field="${field}" title="Bold"><b>B</b></button>
+      <button type="button" class="focus-tool" data-act="focus-format" data-format="italic" data-field="${field}" title="Italic"><i>I</i></button>
+      <button type="button" class="focus-tool" data-act="focus-format" data-format="bullet" data-field="${field}" title="Bullet list">• List</button>
+      <button type="button" class="focus-tool" data-act="focus-format" data-format="number" data-field="${field}" title="Numbered list">1. List</button>
+      <button type="button" class="focus-tool" data-act="focus-format" data-format="code" data-field="${field}" title="Code block">&lt;/&gt;</button>
+      <button type="button" class="focus-tool" data-act="focus-format" data-format="link" data-field="${field}" title="Insert link">Link</button>
+    </div>
+    <textarea class="focus-editor" id="focus-${field}" data-focus-field="${field}" data-id="${i.id}" style="min-height:${min}px" placeholder="${esc(placeholder)}">${esc(value)}</textarea>
+    <div class="focus-preview" id="focus-preview-${field}">${value.trim() ? md(value) : '<p class="empty">Your formatted preview will appear here as you write.</p>'}</div>
+    <div class="focus-save-state" id="focus-state-${field}">Auto-saved on this device · GitHub sync follows automatically</div>`;
+  if (tab === "notes") return `
+    <div class="focus-panel">
+      <div class="focus-panel-head"><h2>My Notes</h2><span class="focus-save-state">Markdown supported</span></div>
+      ${editor("n", notes, "Write your understanding in your own words…\n\n- Key idea\n- Example\n- Things to remember")}
+    </div>`;
+  if (tab === "answer") return `
+    <div class="focus-panel">
+      <div class="focus-panel-head"><h2>Interview Answer</h2><button type="button" class="btn sm" data-act="edit">Edit all fields</button></div>
+      ${i.a && i.a.trim() ? md(i.a) : empty("an interview answer")}
+    </div>`;
+  if (tab === "resources") return `
+    <div class="focus-panel">
+      <div class="focus-panel-head"><h2>Resources & References</h2><span class="focus-save-state">Links open in a new tab</span></div>
+      <p class="focus-resource-hint">Add documentation, articles, videos or repository links using Markdown: [Title](https://example.com).</p>
+      ${editor("resources", resources, "- [Official documentation](https://…)\n- [Useful article](https://…)", 190)}
+    </div>`;
+  const deep = i.deep && i.deep.trim() ? md(i.deep) : empty("deep-dive notes");
+  const interview = i.interview && i.interview.trim() ? md(i.interview) : empty("interviewer expectations");
+  const followups = i.f && i.f.trim() ? md(i.f) : empty("follow-up questions");
+  return `
+    <div class="focus-panel">
+      <div class="focus-panel-head"><h2>Revision & Interview Prep</h2><button type="button" class="btn sm ${isRev(i.id) ? "pri" : ""}" data-act="focus-flag" data-id="${i.id}">${isRev(i.id) ? "★ Marked to revise" : "☆ Revise again"}</button></div>
+      <section class="focus-revision-block"><h3>Deep Dive</h3>${deep}</section>
+      <section class="focus-revision-block"><h3>What the interviewer expects</h3>${interview}</section>
+      <section class="focus-revision-block"><h3>Follow-up questions</h3>${followups}</section>
+      <div class="ansbar"><button type="button" class="btn sm" data-act="edit">Edit answer and revision fields</button></div>
+    </div>`;
+}
 function renderFocus(s, all, dn) {
   const main = $("#main");
   let selected = all.find(i => i.id === ui.focusItem);
@@ -2503,24 +2589,34 @@ function renderFocus(s, all, dn) {
     return t.items.length ? `<section class="focus-nav-topic"><h3>${esc(t.name)}</h3><div class="focus-nav-list">${questions}</div></section>` : "";
   }).join("");
   const doneCount = all.filter(i => isDone(i.id)).length;
-  const detail = found ? itemHtml(found) : '<div class="focus-empty"><strong>No questions yet.</strong><p>Add questions to this section to start a focused study session.</p></div>';
+  const tabs = [
+    ["notes","My Notes"],["answer","Answer"],["resources","Resources"],["revision","Revision"]
+  ].map(([key,label]) => `<button type="button" class="focus-tab" role="tab" data-act="focus-tab" data-tab="${key}" aria-selected="${(ui.focusTab || "notes") === key}">${label}</button>`).join("");
   const prevDisabled = idx <= 0, nextDisabled = idx < 0 || idx >= all.length - 1;
+  const detail = found ? `
+    <article class="focus-question-card">
+      <div class="focus-question-kicker">${esc(s.name)} · ${esc(currentTopic)} · Question ${idx + 1}</div>
+      <h1>${esc(found.i.q)}</h1>
+      <div class="focus-tags">${tagHtml(found.i.tags)} ${isDone(found.i.id) ? '<span class="tag">Completed</span>' : '<span class="tag">In progress</span>'}</div>
+    </article>
+    <div class="focus-tabs" role="tablist" aria-label="Question workspace">${tabs}</div>
+    <div id="focus-panel">${focusPanelHtml(found)}</div>` : '<div class="focus-empty"><strong>No questions yet.</strong><p>Add questions to this section to start a focused study session.</p></div>';
   main.innerHTML = `<div class="layout two"><div id="content">
     <div class="focus-workspace">
       <header class="focus-head">
         <div class="focus-brand">Preparation Tracker</div>
-        <div class="focus-meta"><span>${esc(s.name)} · ${esc(currentTopic)}</span><span class="tbar"><i style="width:${all.length ? doneCount * 100 / all.length : 0}%"></i></span><b>${idx + 1} / ${all.length}</b></div>
+        <div class="focus-meta"><span>${esc(s.name)} · ${esc(currentTopic)}</span><span class="tbar"><i style="width:${all.length ? doneCount * 100 / all.length : 0}%"></i></span><b>${idx + 1} / ${all.length}</b><span>${doneCount} completed</span></div>
         <button type="button" class="btn sm focus-exit" data-act="focus">× Exit Focus</button>
       </header>
       <aside class="focus-nav" aria-label="Questions in this section">
-        <div class="focus-nav-title"><span>In this section</span><span>${doneCount} / ${all.length} done</span></div>
+        <div class="focus-nav-title"><span>Questions</span><span>${doneCount} / ${all.length}</span></div>
         ${nav || '<p class="note">No questions in this section.</p>'}
       </aside>
       <section class="focus-detail" aria-label="Focused question">
         <div class="focus-context"><span>${esc(s.name)} › ${esc(currentTopic)}</span><span>${idx + 1} of ${all.length}</span></div>
         ${detail}
         <footer class="focus-footer">
-          <span class="foot-hint">Focus on one question. Your existing notes and answers stay attached to it.</span>
+          <span class="foot-hint">Notes auto-save · ⌘/Ctrl+B bold · J/K navigate · D complete · Esc exit</span>
           <div class="foot-actions">
             <button type="button" class="btn" data-act="focus-prev" ${prevDisabled ? "disabled" : ""}>← Previous</button>
             <button type="button" class="btn pri" data-act="focus-done" ${selected && isDone(selected.id) ? "disabled" : ""}>✓ Mark as Done</button>
@@ -2531,6 +2627,7 @@ function renderFocus(s, all, dn) {
     </div>
   </div></div>`;
 }
+
 function renderStudy(id) {
   const s = sec(id);
   ui.last = id; saveUi();
@@ -2808,7 +2905,7 @@ function render() {
   document.body.classList.toggle("focus", !!ui.focus && r.v === "study");
   applyDisplay();
   if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else renderStudy(r.id);
-  const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_f")); }
+  const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_resources")); autosize($("#e_f")); }
 }
 const autosize = ta => { if (!ta) return; ta.style.height = "auto"; ta.style.height = Math.min(Math.max(ta.scrollHeight + 4, 90), 900) + "px"; };
 
@@ -2821,7 +2918,7 @@ function saveEdit(silent) {
   const q = d.q.trim();
   if (!q) { if (!silent) { toast("The question can’t be empty"); return false; } editing = null; return true; }
   const [dsId, dtId] = (editing.dest || (f.s.id + "|" + f.t.id)).split("|");
-  const apply = i => { i.q = q; i.a = d.a.replace(/\s+$/, ""); const deep = (d.deep || "").replace(/\s+$/, ""); if (deep) i.deep = deep; else delete i.deep; const interview = (d.interview || "").replace(/\s+$/, ""); if (interview) i.interview = interview; else delete i.interview; const n = d.n.trim(); if (n) i.n = n; else delete i.n; const fu = (d.f || "").trim(); if (fu) i.f = fu; else delete i.f; i.tags = parseTags(d.tags); };
+  const apply = i => { i.q = q; i.a = d.a.replace(/\s+$/, ""); const deep = (d.deep || "").replace(/\s+$/, ""); if (deep) i.deep = deep; else delete i.deep; const interview = (d.interview || "").replace(/\s+$/, ""); if (interview) i.interview = interview; else delete i.interview; const n = d.n.trim(); if (n) i.n = n; else delete i.n; const resources = (d.resources || "").trim(); if (resources) i.resources = resources; else delete i.resources; const fu = (d.f || "").trim(); if (fu) i.f = fu; else delete i.f; i.tags = parseTags(d.tags); };
   if (dtId === f.t.id) touchSec(f.s.id, s => apply(s.topics.find(t => t.id === f.t.id).items[f.idx]));
   else {
     let moved;
@@ -2947,6 +3044,28 @@ document.addEventListener("click", async e => {
     case "tagtoggle": { const inp = $("#e_t"), cur = parseTags(inp.value), t = b.dataset.t; inp.value = (cur.includes(t) ? cur.filter(x => x !== t) : cur.concat(t)).join(" "); b.setAttribute("aria-pressed", String(!cur.includes(t))); break; }
     case "iup": case "idown": { grabDraft(); const f = findItem(id), j = f.idx + (act === "iup" ? -1 : 1); if (j < 0 || j >= f.t.items.length) return toast(act === "iup" ? "Already first" : "Already last"); touchSec(f.s.id, s => { const it = s.topics.find(t => t.id === f.t.id).items; [it[f.idx], it[j]] = [it[j], it[f.idx]]; }); render(); break; }
     case "idel": { const f = findItem(id); if (!(await confirmDlg("Delete this question?", "“" + f.i.q + "” and its answer are removed.", "Delete", true))) return; editing = null; touchSec(f.s.id, s => s.topics.find(t => t.id === f.t.id).items.splice(f.idx, 1)); touchMeta(m => { delete m.done[id]; delete m.rev[id]; }); render(); break; }
+    case "focus-tab": ui.focusTab = ["notes","answer","resources","revision"].includes(b.dataset.tab) ? b.dataset.tab : "notes"; saveUi(); render(); break;
+    case "focus-flag": {
+      const fid = b.dataset.id || ui.focusItem;
+      touchMeta(m => { if (m.rev[fid]) delete m.rev[fid]; else m.rev[fid] = 1; });
+      render(); break;
+    }
+    case "focus-format": {
+      const field = b.dataset.field, ta = $("#focus-" + field); if (!ta) break;
+      const format = b.dataset.format, a = ta.selectionStart, z = ta.selectionEnd, selected = ta.value.slice(a,z);
+      const wrappers = {bold:["**","**"],italic:["*","*"],code:["\`\`\`\n","\n\`\`\`"]};
+      let before = "", after = "", insert = selected || "text";
+      if (wrappers[format]) { [before,after] = wrappers[format]; }
+      else if (format === "bullet") { before = "- "; insert = selected ? selected.split("\n").map(x => "- " + x).join("\n") : "- Item"; }
+      else if (format === "number") { insert = (selected || "Item").split("\n").map((x,i) => (i+1) + ". " + x).join("\n"); }
+      else if (format === "link") { before = "["; after = "](https://example.com)"; }
+      ta.setRangeText(before + insert + after, a, z, "select");
+      ta.dispatchEvent(new Event("input", {bubbles:true})); ta.focus(); break;
+    }
+    case "focus-item": {
+      if (editing && !saveEdit(true)) return;
+      ui.focusItem = b.dataset.id; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
+    }
     case "focus-item": {
       if (editing && !saveEdit(true)) return;
       ui.focusItem = b.dataset.id; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
@@ -2962,8 +3081,8 @@ document.addEventListener("click", async e => {
       const fid = ui.focusItem;
       if (fid) touchMeta(m => { m.done[fid] = 1; });
       const items = itemsOf(sec(route().id)), at = items.findIndex(i => i.id === fid);
-      const next = items.slice(at + 1).find(i => !isDone(i.id)) || items.slice(at + 1)[0];
-      if (next) ui.focusItem = next.id;
+      const pending = items.slice(at + 1).find(i => !isDone(i.id)) || items.slice(0, Math.max(0, at)).find(i => !isDone(i.id));
+      if (pending) ui.focusItem = pending.id;
       openI.clear(); if (ui.focusItem) openI.add(ui.focusItem); saveUi(); render(); break;
     }
     case "focus": ui.focus = !ui.focus; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } saveUi(); render(); window.scrollTo(0, 0); break;
@@ -3085,6 +3204,18 @@ document.addEventListener("dragend", () => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "q") { searchQ = t.value; clearTimeout(t._t); t._t = setTimeout(() => { if (editing) saveEdit(true); render(); }, 180); }
+  else if (t.dataset.focusField) {
+    const field = t.dataset.focusField, fid = t.dataset.id, found = findItem(fid);
+    if (found && ["n","resources"].includes(field)) {
+      touchSec(found.s.id, section => {
+        const item = section.topics.find(topic => topic.id === found.t.id).items.find(question => question.id === fid);
+        if (item) { const value = t.value; if (value.trim()) item[field] = value; else delete item[field]; }
+      });
+      const state = $("#focus-state-" + field); if (state) state.textContent = "Saved on this device · syncing to GitHub…";
+      const preview = $("#focus-preview-" + field); if (preview) preview.innerHTML = t.value.trim() ? md(t.value) : '<p class="empty">Your formatted preview will appear here as you write.</p>';
+    }
+    autosize(t);
+  }
   else if (t.tagName === "TEXTAREA" && t.closest(".ed")) autosize(t);
 });
 document.addEventListener("change", e => {
@@ -3116,6 +3247,18 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (dlg.open) return;
+  if (ui.focus && route().v === "study") {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
+    if (!typing && e.key === "Escape") { e.preventDefault(); ui.focus = false; saveUi(); render(); return; }
+    if (!typing && ["j","ArrowRight"].includes(e.key) && (!e.altKey || e.key === "j")) { e.preventDefault(); const b = $('[data-act="focus-next"]:not(:disabled)'); if (b) b.click(); return; }
+    if (!typing && ["k","ArrowLeft"].includes(e.key) && (!e.altKey || e.key === "k")) { e.preventDefault(); const b = $('[data-act="focus-prev"]:not(:disabled)'); if (b) b.click(); return; }
+    if (!typing && e.key.toLowerCase() === "d") { e.preventDefault(); const b = $('[data-act="focus-done"]:not(:disabled)'); if (b) b.click(); return; }
+    if (!typing && e.key.toLowerCase() === "r") { e.preventDefault(); const b = $('[data-act="focus-flag"]'); if (b) b.click(); return; }
+    if (typing && (e.metaKey || e.ctrlKey) && ["b","i"].includes(e.key.toLowerCase()) && e.target.dataset.focusField) {
+      e.preventDefault(); const field = e.key.toLowerCase() === "b" ? "bold" : "italic"; const btn = $('[data-act="focus-format"][data-field="' + e.target.dataset.focusField + '"][data-format="' + field + '"]'); if (btn) btn.click(); return;
+    }
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && editing) { e.preventDefault(); if (saveEdit(false)) { toast("Saved"); render(); } return; }
   if (!rv || !rv.active || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   if (!rv.shown) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); rv.shown = true; renderCard(); } else if (e.key.toLowerCase() === "s") rvNext("skip"); }
