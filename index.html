@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Preparation Tracker</title>
 <meta name="theme-color" content="#181818">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prep">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -2221,6 +2229,12 @@ body[data-w="full"]{--page-col:1200px}
 .rv-stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .rv-stats span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.86rem;color:var(--muted);background:var(--sunk)}
 .rv-stats b{color:var(--ink);font-weight:700;margin-right:2px}
+.lbl-like{display:block;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.rv-size{display:flex;gap:6px;flex-wrap:wrap}.rv-size .chip{min-width:56px;min-height:40px;font-weight:700}
+.rv-of{margin-left:10px;align-self:center}
+@media (pointer:coarse){input,select,textarea{font-size:max(16px,1rem)!important}}
+/* Opened from the home screen: no rubber-band page bounce, no long-press callouts on controls. */
+@media (display-mode:standalone){html,body{overscroll-behavior-y:none}button,.chip,.sec{-webkit-touch-callout:none}}
 @media (min-width:700px){.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rv-grid .fld{margin-top:10px}}
 /* Revise flashcard */
 #main[data-v="revise"] .card>h2{font-size:clamp(1.25rem,2.2vw,1.6rem);line-height:1.35;letter-spacing:-.015em;margin:6px 0 4px}
@@ -3279,11 +3293,13 @@ function rvPool(o) {
   }
   return out;
 }
-function rvOpts() { ui.rv = Object.assign({ scope: "all", pick: "todo", shuffle: true }, ui.rv || {}); if (ui.rv.scope !== "all" && !sec(ui.rv.scope)) ui.rv.scope = "all"; return ui.rv; }
+const RV_SIZES = [10, 20, 50, 0]; // 0 = every matching question
+function rvTake(o, n) { return o.size ? Math.min(o.size, n) : n; }
+function rvOpts() { ui.rv = Object.assign({ scope: "all", pick: "todo", shuffle: true, size: 0 }, ui.rv || {}); if (!RV_SIZES.includes(+ui.rv.size)) ui.rv.size = 0; if (ui.rv.scope !== "all" && !sec(ui.rv.scope)) ui.rv.scope = "all"; return ui.rv; }
 function renderRevise() {
   const main = $("#main"); main.dataset.v = "revise";
   if (rv && rv.active) return renderCard();
-  const o = rvOpts(), n = rvPool(o).length;
+  const o = rvOpts(), pool = rvPool(o).length, n = rvTake(o, pool);
   const tags = [...new Set(sections().flatMap(s => itemsOf(s).flatMap(i => i.tags || [])))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
   const flagged = Object.keys(S.meta.rev).filter(id => S.meta.rev[id] && findItem(id)).length;
   const allQ = sections().flatMap(itemsOf), doneN = allQ.filter(i => isDone(i.id)).length;
@@ -3298,8 +3314,9 @@ function renderRevise() {
       <option value="all" ${o.pick === "all" ? "selected" : ""}>All questions</option>
       ${tags.map(t => `<option value="tag:${esc(t)}" ${o.pick === "tag:" + t ? "selected" : ""}>Tag: ${esc(t)}</option>`).join("")}</select></div>
     </div>
+    <div class="fld"><span class="lbl-like" id="rv_size_l">Round size</span><div class="rv-size" role="group" aria-labelledby="rv_size_l">${RV_SIZES.map(k => `<button type="button" class="chip" data-act="rvsize" data-n="${k}" aria-pressed="${o.size === k}" ${k && k >= pool && o.size !== k ? 'title="Fewer questions match"' : ""}>${k || "All"}</button>`).join("")}</div></div>
     <div class="fld"><label style="display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--ink);font-weight:400"><input type="checkbox" id="rv_shuffle" data-chg="rv" ${o.shuffle ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--accent)"> Shuffle the order</label></div>
-    <div class="acts" style="margin-top:16px"><button type="button" class="btn pri" data-act="rvstart" ${n ? "" : "disabled"}>Start with ${n} question${n === 1 ? "" : "s"}</button></div>
+    <div class="acts" style="margin-top:16px"><button type="button" class="btn pri" data-act="rvstart" ${n ? "" : "disabled"}>Start with ${n} question${n === 1 ? "" : "s"}</button>${n && n < pool ? `<span class="note rv-of">of ${pool} matching</span>` : ""}</div>
   </div>
   <div class="card"><h3>Start a fresh revision</h3><p>Reset clears ticks and stars. Your questions, answers and notes stay.</p><div class="acts"><button type="button" class="btn" data-act="resetall">Reset revision progress</button></div></div></div>`;
 }
@@ -3320,6 +3337,7 @@ function renderCard() {
 function rvStart(o) {
   let q = rvPool(o); if (!q.length) return;
   if (o.shuffle) for (let k = q.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [q[k], q[j]] = [q[j], q[k]]; }
+  q = q.slice(0, rvTake(o, q.length));
   rv = { active: true, queue: q, pos: 0, shown: false, got: 0, again: 0, skip: 0 };
   renderCard(); window.scrollTo(0, 0);
 }
@@ -3726,6 +3744,7 @@ document.addEventListener("click", async e => {
     case "resetall": resetProgress(r.v === "study" ? sid : null); break;
     case "revsec": saveEdit(true); ui.rv = Object.assign(rvOpts(), { scope: sid }); saveUi(); rv = null; go("revise"); window.scrollTo(0, 0); break;
     case "rvstart": rvStart(rvOpts()); break;
+    case "rvsize": ui.rv = Object.assign(rvOpts(), { size: +b.dataset.n }); saveUi(); if (rv) rv.finished = false; renderRevise(); { const nb = $(`[data-act="rvsize"][data-n="${b.dataset.n}"]`); if (nb) nb.focus(); } break;
     case "rvflag": rvStart(Object.assign({}, rvOpts(), { pick: "flag" })); break;
     case "rvshow": rv.shown = true; renderCard(); break;
     case "rvskip": rvNext("skip"); break;
@@ -3936,7 +3955,7 @@ document.addEventListener("change", e => {
     fr.readAsText(t.files[0]);
     return;
   }
-  if (t.dataset.chg === "rv") { ui.rv = { scope: $("#rv_scope").value, pick: $("#rv_pick").value, shuffle: $("#rv_shuffle").checked }; saveUi(); if (rv) rv.finished = false; renderRevise(); }
+  if (t.dataset.chg === "rv") { ui.rv = Object.assign(rvOpts(), { scope: $("#rv_scope").value, pick: $("#rv_pick").value, shuffle: $("#rv_shuffle").checked }); saveUi(); if (rv) rv.finished = false; renderRevise(); }
   if (t.id === "file" && t.files && t.files.length) {
     Promise.all([...t.files].map(f => new Promise(res => { const fr = new FileReader(); fr.onload = () => res([f.name, String(fr.result || "")]); fr.onerror = () => res([f.name, ""]); fr.readAsText(f); }))).then(a => { t.value = ""; runImport(a); });
   }
