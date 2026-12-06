@@ -2229,6 +2229,72 @@ body[data-w="full"]{--page-col:1200px}
 .rv-stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
 .rv-stats span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.86rem;color:var(--muted);background:var(--sunk)}
 .rv-stats b{color:var(--ink);font-weight:700;margin-right:2px}
+/* collapsible left sidebar (three-panel view) */
+.sv-rail-btn{align-self:flex-end;display:grid;place-items:center;width:36px;height:36px;margin:-10px -6px -4px 0;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;flex:none}
+.sv-rail-btn:hover{background:var(--sunk);color:var(--ink)}
+.sv-rail-btn:focus-visible{outline:2px solid var(--accent)}
+.sv-rail-btn svg{width:20px;height:20px}
+.sv-sec-ini{display:none}
+.sv{transition:grid-template-columns .18s ease}
+.sv.sv-rail{grid-template-columns:72px minmax(440px,1fr) minmax(480px,1.4fr)}
+.sv.sv-rail.sv-noside{grid-template-columns:72px minmax(0,1fr)}
+.sv-rail .sv-side{padding:14px 10px;align-items:center;gap:10px;overflow-x:hidden}
+.sv-rail .sv-rail-btn{align-self:center;margin:0 0 4px}
+.sv-rail .sv-create{width:46px}
+.sv-rail .sv-create-main{justify-content:center;padding:0;border-radius:10px}
+.sv-rail .sv-create-main span,.sv-rail .sv-create-more,.sv-rail .sv-general span,.sv-rail .sv-side-label,.sv-rail .sv-sec-name,.sv-rail .sv-sec-meta{display:none}
+.sv-rail .sv-general{width:46px;justify-content:center;padding:0}
+.sv-rail .sv-secs{gap:8px;justify-items:center;margin-top:6px;padding-top:10px;border-top:1px solid var(--line);width:100%}
+.sv.sv-rail .sv-sec,.sv.sv-rail .sv-sec[aria-current="true"]{display:grid;grid-template-columns:1fr;place-items:center;width:50px;height:50px;padding:0}
+.sv.sv-rail .sv-sec .sv-sec-name,.sv.sv-rail .sv-sec .sv-sec-meta{display:none}
+.sv.sv-rail .sv-sec .pring{grid-column:1;grid-row:1;width:40px;height:40px}
+.sv.sv-rail .sv-sec-ini{display:block;grid-column:1;grid-row:1;font-size:.72rem;font-weight:800;letter-spacing:.02em;color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.sv{transition:none}}
+/* inline editing */
+.inl-t{cursor:text;border-radius:6px;outline-offset:3px;transition:background .12s}
+.inl-t:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 6%,transparent)}
+.inl-t:focus-visible{outline:2px solid var(--accent)}
+.inl{display:block;width:100%;box-sizing:border-box;margin:0;border:1px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 8px;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);resize:none;overflow:hidden;font-size:max(16px,1rem)}
+textarea.inl{line-height:1.3}
+.inl-q{flex:1;min-width:0}
+.fm-title-row .inl-q{font-size:inherit}
+.inl-topic{flex:1;min-width:0;margin:6px 8px;font-weight:700}
+.inl-tag{display:inline-block;width:160px;padding:2px 8px;font-size:max(16px,.84rem);min-height:28px}
+.inl-newq{margin:8px 10px 10px;width:calc(100% - 20px)}
+.inl-newtopic{margin-top:12px;padding:12px 14px;font-weight:700}
+.inl-desc{margin-top:6px}
+.inl-add{border:0;background:none;color:var(--muted);font-size:.86rem;padding:4px 0;min-height:32px;cursor:pointer}
+.inl-add:hover{color:var(--accent)}
+.fm-tag{display:inline-flex;align-items:center;gap:2px}
+.fm-tag-x{border:0;background:none;color:inherit;opacity:.55;font-size:1rem;line-height:1;padding:0 2px 0 4px;min-height:0;cursor:pointer}
+.fm-tag-x:hover,.fm-tag-x:focus-visible{opacity:1}
+@media (pointer:coarse){.fm-tag-x{min-width:24px;min-height:24px;opacity:.75}}
+/* bulk selection */
+.bulk-ck{flex:none;width:28px;height:28px;margin:0 10px 0 8px;border-radius:7px;border:2px solid var(--muted);background:none;display:grid;place-items:center;color:transparent;padding:0;align-self:center}
+.bulk-ck svg{width:16px;height:16px}
+.bulk-row.picked .bulk-ck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bulk-row.picked{background:var(--accent-soft)}
+.bulk-row .row{display:flex;align-items:center}
+.bulk-row{display:flex;align-items:center}
+.bulk-row .qb{cursor:pointer}
+.bulkbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;width:max-content;max-width:calc(100vw - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px 10px}
+.bulk-info{font-size:.92rem;padding:0 6px;white-space:nowrap}.bulk-info b{font-size:1rem}
+.bulk-acts{display:flex;gap:4px;flex-wrap:wrap}
+.bulk-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--sunk);color:var(--ink);font-weight:700;font-size:.88rem}
+.bulk-btn svg{width:16px;height:16px}
+.bulk-btn:disabled{opacity:.45;cursor:not-allowed}
+.bulk-btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.bulk-btn.danger:not(:disabled):hover{background:var(--danger-soft)}
+.bulk-x{min-width:40px;justify-content:center;padding:6px}
+body.bulk-on .wrap,body.bulk-on .sv-mid{padding-bottom:120px!important}
+@media (max-width:820px){
+  .bulkbar{left:8px;right:8px;transform:none;width:auto;max-width:none;flex-wrap:wrap;bottom:calc(72px + env(safe-area-inset-bottom,0px));padding:8px;gap:6px}
+  .bulk-of{display:none}
+  .bulk-acts{order:3;width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .bulk-acts .bulk-btn{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;min-height:52px;font-size:.72rem;line-height:1.1;text-align:center}
+  .bulk-x{margin-left:auto}
+  body.bulk-on .wrap{padding-bottom:200px!important}
+}
 .lbl-like{display:block;font-size:.86rem;font-weight:700;color:var(--muted);margin-bottom:6px}
 .rv-size{display:flex;gap:6px;flex-wrap:wrap}.rv-size .chip{min-width:56px;min-height:40px;font-weight:700}
 .rv-of{margin-left:10px;align-self:center}
@@ -2316,6 +2382,7 @@ let S = { meta: normMeta(null), secs: {}, dirty: {} };
 let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true, theme: "neetcode" }, lsGet(LSUI, {}));
 const openI = new Set();
 let editing = null;          // {id, draft}
+let bulk = null;             // {tid, ids:Set} while picking several questions in one topic
 let searchQ = "";
 let rv = null;               // revise session
 
@@ -2728,6 +2795,8 @@ const MENU_ICON = {
   all:'<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
   tags:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+  moveto:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/><path d="M5 5v14"/>',
+  select:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><path d="m4.5 6.5 1.5 1.5 2.5-3"/><path d="M14 6.5h7"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7"/>',
   copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'
 };
 const MENU_HELP = {exp:"Export this content as a Markdown file",reset:"Clear completed and revision marks only",restore:"Replace edits with the original built-in content",del:"Remove this item and its contents"};
@@ -2795,6 +2864,13 @@ const formDlg = (title, fields, ok, text) => openDlg(
     : `<input type="text" id="f_${f.name}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${n === 0 ? "autofocus" : ""}>`}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ""}</div>`).join("") +
   `<div class="foot"><button type="button" class="btn ghost" data-r="no">Cancel</button><button type="button" class="btn pri" data-r="ok">${esc(ok)}</button></div>`,
   (r, fin) => { if (r !== "ok") return fin(null); const v = {}; fields.forEach(f => v[f.name] = $("#f_" + f.name, dlg).value); fin(v); });
+// A destination picker: one select, grouped (e.g. topics under their section). Returns the chosen value or null.
+const pickDlg = (title, text, label, groups, ok) => openDlg(
+  `<h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}<div class="fld"><label for="f_pick">${esc(label)}</label><select id="f_pick" autofocus>${groups.map(g => g.label
+    ? `<optgroup label="${esc(g.label)}">${g.opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")}</optgroup>`
+    : g.opts.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("")).join("")}</select></div>` +
+  `<div class="foot"><button type="button" class="btn ghost" data-r="no">Cancel</button><button type="button" class="btn pri" data-r="ok">${esc(ok)}</button></div>`,
+  (r, fin) => fin(r === "ok" ? $("#f_pick", dlg).value : null));
 const textOut = (title, text, note) => openDlg(
   `<h3>${esc(title)}</h3><p>${esc(note)}</p><div class="fld"><textarea class="out" readonly autofocus>${esc(text)}</textarea></div><div class="foot"><button type="button" class="btn ghost" data-r="no">Close</button><button type="button" class="btn pri" data-r="copy">Copy all</button></div>`,
   (r, fin) => { if (r !== "copy") return fin(null); const ta = $("textarea", dlg); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("Copied"), () => toast(ok ? "Copied" : "Select the text and copy it")); else toast(ok ? "Copied" : "Select the text and copy it"); });
@@ -2889,6 +2965,42 @@ function editorHtml(f, d) {
   </div>`;
 }
 function draftOf(f) { return { q: f.i.q, a: f.i.a || "", deep: f.i.deep || "", interview: f.i.interview || "", n: f.i.n || "", resources: f.i.resources || "", f: f.i.f || "", tags: (f.i.tags || []).join(" "), topic: f.t.id }; }
+/* ---------- inline editing ----------
+   inlineEdit swaps an element for a text field in the same spot. Enter or leaving the field saves, Esc cancels.
+   onSave only changes data; the helper re-renders. An open field is saved first if anything re-renders the page. */
+let inl = null;
+function inlineEdit(el, o) {
+  if (!el || !el.isConnected) return null;
+  if (inl) inl.commit(true);
+  const cs = getComputedStyle(el);
+  const f = document.createElement(o.multiline ? "textarea" : "input");
+  if (!o.multiline) f.type = "text";
+  f.className = "inl " + (o.cls || ""); f.value = o.value || ""; f.placeholder = o.placeholder || ""; f.setAttribute("aria-label", o.label || "Edit");
+  f.spellcheck = true; f.autocomplete = "off"; if (o.multiline) f.rows = 1;
+  if (!o.plain) { f.style.font = cs.font; f.style.letterSpacing = cs.letterSpacing; f.style.color = cs.color; }
+  const size = () => { if (o.multiline) { f.style.height = "auto"; f.style.height = f.scrollHeight + 2 + "px"; } };
+  let done = false;
+  const finish = (save, fromRender) => {
+    if (done) return; done = true; inl = null;
+    const v = f.value.replace(/\s+$/, "").replace(/^\s+/, "");
+    const changed = save && v !== (o.value || "") && (v || o.allowEmpty);
+    if (changed) o.onSave(v);
+    if (f.isConnected) f.replaceWith(el);
+    if (!fromRender && (changed || o.alwaysRender)) render();
+    if (!fromRender && o.after) o.after(changed ? v : null, save);
+  };
+  inl = { commit: fromRender => finish(true, fromRender), cancel: () => finish(false) };
+  f.addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(false); }
+    else if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.stopPropagation(); finish(true); }
+  });
+  f.addEventListener("input", size);
+  f.addEventListener("blur", () => setTimeout(() => { if (!done && document.activeElement !== f) finish(true); }, 0));
+  if (o.onPaste) f.addEventListener("paste", e => o.onPaste(e, f, finish));
+  el.replaceWith(f); size();
+  f.focus({ preventScroll: true }); if (o.selectAll !== false) f.select(); else f.setSelectionRange(f.value.length, f.value.length);
+  return f;
+}
 function grabDraft() {
   if (!editing) return;
   const ed = $(".ed"); if (!ed) return;
@@ -2917,6 +3029,10 @@ function itemHtml(f, crumb) {
       <div class="ansbar"><button type="button" class="btn sm" data-act="edit">Edit</button><button type="button" class="btn sm ghost" data-act="addfu">${i.f && i.f.trim() ? "Edit follow-ups" : "+ Add follow-up"}</button></div>
     </div>`;
   }
+  if (bulk && bulk.tid === f.t.id) { const on = bulk.ids.has(i.id);
+    return `<div class="item bulk-row ${on ? "picked" : ""} ${done ? "done" : ""}" data-id="${i.id}" data-tid="${f.t.id}" id="it-${i.id}"><div class="row">
+      <button type="button" class="bulk-ck" data-act="bsel" data-id="${i.id}" role="checkbox" aria-checked="${on}" aria-label="Select: ${esc(i.q)}">${FM_ICON.check}</button>
+      <button type="button" class="qb" data-act="bsel" data-id="${i.id}" tabindex="-1"><span class="qt">${esc(i.q)}</span>${done ? ` <span class="tag">done</span>` : ""}${tagHtml(i.tags)}</button></div></div>`; }
   return `<div class="item ${done ? "done" : ""} ${rvv ? "rev" : ""}" draggable="true" data-id="${i.id}" data-tid="${f.t.id}" id="it-${i.id}">
     <div class="row">
       <label class="ck" title="Mark as done"><input type="checkbox" data-act="done" ${done ? "checked" : ""} aria-label="Done: ${esc(i.q)}"></label>
@@ -3039,11 +3155,11 @@ function fmCardHtml(all, found, mode) {
       ${mode === "panel" ? `<nav class="fm-panel-crumb" aria-label="Location"><span>${esc(found.s.name)}</span><span class="fm-chev">›</span><span>${esc(found.t.name)}</span></nav>` : ""}
       <div class="fm-title-row">
         <span class="fm-done-ic" role="img" data-done="${done}" aria-label="${done ? "Completed" : "Not completed yet"}" title="${done ? "Completed" : "Not completed yet"}">${FM_ICON.check}</span>
-        <h1>${esc(i.q)}</h1>
+        <h1 class="inl-t" data-act="iq" data-id="${i.id}" tabindex="0" title="Click to edit the question">${esc(i.q)}</h1>
         <button type="button" class="fm-icon-btn fm-star" data-act="focus-flag" data-id="${i.id}" aria-pressed="${rev}" title="${rev ? "Starred to revise (R)" : "Star to revise (R)"}" aria-label="Star to revise">${FM_ICON.star}</button>
         <button type="button" class="fm-icon-btn" data-act="qmenu" data-id="${i.id}" aria-haspopup="menu" title="More actions" aria-label="More actions for this question">${FM_ICON.more}</button>
       </div>
-      <div class="fm-tags">${(i.tags || []).map(t => `<span class="tag fm-tag t-${esc(t)}">${esc(mode === "focus" ? (FM_TAG_LABEL[t] || t) : t)}</span>`).join("")}<button type="button" class="fm-addtag" data-act="edit" data-id="${i.id}" data-focus="tags">+ Add tag</button></div>
+      <div class="fm-tags">${(i.tags || []).map(t => `<span class="tag fm-tag t-${esc(t)}">${esc(mode === "focus" ? (FM_TAG_LABEL[t] || t) : t)}<button type="button" class="fm-tag-x" data-act="rmtag" data-id="${i.id}" data-t="${esc(t)}" aria-label="Remove tag ${esc(t)}" title="Remove tag">×</button></span>`).join("")}<button type="button" class="fm-addtag" data-act="addtag" data-id="${i.id}">+ Add tag</button></div>
       <div class="fm-tabs" role="tablist" aria-label="Question workspace">${tabs}</div>
       <div id="focus-panel" class="fm-scroll">${focusPanelHtml(found)}</div>
       <footer class="fm-foot">${foot}</footer>
@@ -3095,6 +3211,8 @@ SV_WIDE.addEventListener("change", () => { if (typeof render === "function") ren
 const svWide = () => SV_WIDE.matches;
 let svLastSel = null;
 const SV_ICON = {
+  railClose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/></svg>',
+  railOpen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m13 10 2 2-2 2"/></svg>',
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
   doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
@@ -3110,9 +3228,11 @@ function ringHtml(pct) {
   return `<svg class="pring" viewBox="0 0 20 20" aria-hidden="true"><circle class="pring-track" cx="10" cy="10" r="8"/><circle class="pring-fill" cx="10" cy="10" r="8" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 10 10)"/></svg>`;
 }
 function svSideHtml(cur) {
-  const secs = sections();
-  return `<div class="sv-create">
-      <button type="button" class="sv-create-main" data-act="sv-create" title="New question in the current topic">${SV_ICON.plus}<span>Create</span></button>
+  const secs = sections(), rail = !!ui.svRail;
+  const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
+  return `<button type="button" class="sv-rail-btn" data-act="sv-rail" aria-expanded="${!rail}" aria-controls="strip" aria-label="${rail ? "Expand sidebar" : "Collapse sidebar"}" title="${rail ? "Expand sidebar" : "Collapse sidebar"} ( [ )">${rail ? SV_ICON.railOpen : SV_ICON.railClose}</button>
+    <div class="sv-create">
+      <button type="button" class="sv-create-main" data-act="sv-create" title="New question in the current topic" aria-label="Create question">${SV_ICON.plus}<span>Create</span></button>
       <details class="sv-create-more"><summary aria-label="More create options">${SV_ICON.down}</summary>
         <div class="sv-menu" role="menu">
           <button type="button" role="menuitem" data-act="addsec">New section</button>
@@ -3120,15 +3240,20 @@ function svSideHtml(cur) {
         </div>
       </details>
     </div>
-    <button type="button" class="sv-general" data-act="sv-general" aria-current="${ui.svSel === "general"}">${SV_ICON.doc}<span>General Notes</span></button>
+    <button type="button" class="sv-general" data-act="sv-general" aria-current="${ui.svSel === "general"}" aria-label="General Notes" title="General Notes">${SV_ICON.doc}<span>General Notes</span></button>
     <div class="sv-side-label">Topics (${secs.length})</div>
     <div class="sv-secs">${secs.map(s => {
       const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length, pct = it.length ? Math.round(d * 100 / it.length) : 0;
-      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" title="Drag to reorder"><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length} · <b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>`;
+      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length} · <b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>`;
     }).join("")}</div>`;
 }
 function svRowHtml(s, t, i) {
   const done = isDone(i.id), rev = isRev(i.id), cur = ui.svSel !== "general" && !ui.svNone && i.id === ui.focusItem;
+  if (bulk && bulk.tid === t.id) { const on = bulk.ids.has(i.id);
+    return `<div class="item sv-row bulk-row ${on ? "picked" : ""} ${done ? "done" : ""}" data-id="${i.id}" data-tid="${t.id}" id="it-${i.id}">
+      <button type="button" class="bulk-ck" data-act="bsel" data-id="${i.id}" role="checkbox" aria-checked="${on}" aria-label="Select: ${esc(i.q)}">${FM_ICON.check}</button>
+      <button type="button" class="qb sv-q" data-act="bsel" data-id="${i.id}" tabindex="-1"><span class="sv-qt">${esc(i.q)}</span>${done ? `<span class="tag">done</span>` : ""}${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</button>
+    </div>`; }
   return `<div class="item sv-row ${done ? "done" : ""}" draggable="true" data-id="${i.id}" data-tid="${t.id}" id="it-${i.id}" aria-current="${cur}">
       <button type="button" class="sv-ck" data-act="sv-done" data-id="${i.id}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}: ${esc(i.q)}">${FM_ICON.check}</button>
       <button type="button" class="qb sv-q" data-act="focus-item" data-id="${i.id}"><span class="sv-qt">${esc(i.q)}</span>${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</button>
@@ -3159,6 +3284,7 @@ function renderStudy3(s) {
     c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><button type="button" class="btn pri" data-act="addsec">Create section</button></div>`;
     detail.innerHTML = ui.svSel === "general" ? svGeneralHtml() : "";
     $(".sv").classList.toggle("sv-noside", ui.svSel !== "general");
+    $(".sv").classList.toggle("sv-rail", !!ui.svRail);
     return;
   }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, starred = all.filter(i => isRev(i.id)).length;
@@ -3176,8 +3302,8 @@ function renderStudy3(s) {
   if (!searchFocused || !head.querySelector("#q")) {
     head.innerHTML = `
       <nav class="sv-crumb" aria-label="Location"><span>Study</span>${SV_ICON.chev}<span>${esc(s.name)}</span></nav>
-      <div class="sv-title-row"><h2>${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
-      ${s.desc ? `<p class="sv-desc">${esc(s.desc)}</p>` : ""}
+      <div class="sv-title-row"><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Click to rename">${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
+      ${s.desc ? `<p class="sv-desc inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Click to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add sv-desc-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}
       <div class="sv-prog-row"><span>${dn} of ${all.length} done • ${all.length - dn} remaining</span><span>${pct}%</span></div>
       <span class="sv-prog"><i style="width:${pct}%"></i></span>
       <div class="sv-search-row">
@@ -3214,6 +3340,7 @@ function renderStudy3(s) {
   if (selChanged) { const row = $("#it-" + selected.id); if (row) row.scrollIntoView({ block: "nearest" }); }
   // Nothing open: drop the empty right panel so the question list gets the room.
   $(".sv").classList.toggle("sv-noside", ui.svSel !== "general" && !selected);
+  $(".sv").classList.toggle("sv-rail", !!ui.svRail);
   if (ui.svSel === "general") detail.innerHTML = svGeneralHtml();
   else if (selected) detail.innerHTML = fmCardHtml(all, findItem(selected.id), "panel");
   else detail.innerHTML = `<div class="sv-detail-empty">${SV_ICON.doc}<b>No question selected</b><p>${all.length ? "Pick a question to open its notes, answer and resources." : "Add a question to this section to start writing notes."}</p></div>`;
@@ -3259,7 +3386,7 @@ function renderStudy(id) {
   const fchip = (k, l) => `<button type="button" class="chip" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k}">${l}</button>`;
   c.innerHTML = `
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> (${dn} / ${all.length})</span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
-    <div class="sechead"><div><h2>${esc(s.name)}</h2>${s.desc ? `<p>${esc(s.desc)}</p>` : ""}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> starred` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
+    <div class="sechead"><div><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Tap to rename">${esc(s.name)}</h2>${s.desc ? `<p class="inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Tap to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> starred` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
       <div class="acts"><button type="button" class="btn pri" data-act="revsec">Review section</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="smenu" aria-label="Section options"><span class="more-dots" aria-hidden="true">⋯</span><span class="more-label">Options</span></button></div></div>
     <div class="filters" aria-label="Study filters">
       <div class="filter-group status-filters" role="group" aria-label="Progress status">
@@ -3521,13 +3648,16 @@ function renderHeader() {
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 function render() {
+  if (inl) inl.commit(true);
   grabDraft();
   const r = route();
   renderHeader();
   document.body.classList.toggle("focus", !!ui.focus && r.v === "study");
   document.body.classList.toggle("sv3", !ui.focus && r.v === "study" && svWide());
   applyDisplay();
+  if (bulk && (r.v !== "study" || ui.focus || !(sec(r.id) || { topics: [] }).topics.some(t => t.id === bulk.tid))) bulk = null;
   if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else renderStudy(r.id);
+  renderBulkBar();
   const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_resources")); autosize($("#e_f")); }
 }
 const autosize = ta => { if (!ta) return; ta.style.height = "auto"; ta.style.height = Math.min(Math.max(ta.scrollHeight + 4, 90), 900) + "px"; };
@@ -3591,6 +3721,7 @@ async function resetProgress(sid) {
 async function sectionMenu(sid, anchor) {
   const s = sec(sid), o = order(), pos = o.indexOf(sid);
   const r = await menu(anchor, s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default content"], ["del", "Delete section", 1]], "Manage this section");
+  if ((r === "rename" || r === "desc") && $(`[data-act="${r === "rename" ? "isname" : "isdesc"}"][data-sid="${sid}"]`)) { inlineSec(sid, r === "rename" ? "name" : "desc"); return; }
   if (r === "rename") { const v = await formDlg("Rename section", [{ name: "n", label: "Section name", value: s.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.name = v.n.trim()); render(); } }
   else if (r === "desc") { const v = await formDlg("Section description", [{ name: "d", label: "One line about this section", value: s.desc || "" }], "Save"); if (v) { touchSec(sid, x => x.desc = v.d.trim()); render(); } }
   else if (r === "up" || r === "down") { touchMeta(m => { const a = order(), i = a.indexOf(sid), j = i + (r === "up" ? -1 : 1); [a[i], a[j]] = [a[j], a[i]]; m.order = a; }); render(); }
@@ -3628,18 +3759,142 @@ async function questionMenu(id, anchor) {
   const r = await menu(anchor, f.i.q, [
     !isEd && ["edit", "Edit question and answer"], !isEd && ["tags", "Edit tags"],
     at > 0 && ["up", "Move up"], at < items.length - 1 && ["down", "Move down"],
+    sections().some(x => x.topics.some(t => t.id !== f.t.id)) && ["moveto", "Move to another topic…"],
     ["copy", "Copy question"], ["del", "Delete question", 1]], "Question actions");
   if (r === "edit") openEdit(id);
   else if (r === "tags") openEdit(id, "tags");
   else if (r === "up" || r === "down") { touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), i = t.items.findIndex(y => y.id === id), j = i + (r === "up" ? -1 : 1); if (i >= 0 && t.items[j]) [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; }); render(); toast(r === "up" ? "Moved up" : "Moved down"); }
+  else if (r === "moveto") moveQuestion(id);
   else if (r === "copy") { try { await navigator.clipboard.writeText(f.i.q); toast("Question copied"); } catch (err) { toast("Copy failed"); } }
   else if (r === "del") deleteQuestion(id);
 }
+// Moving keeps the question's id, so its tick, star and notes go with it. Both sections are stamped as edited.
+async function moveQuestion(id) {
+  const f = findItem(id); if (!f) return;
+  const groups = sections().map(x => ({ label: x.name, opts: x.topics.filter(t => t.id !== f.t.id).map(t => ({ value: x.id + "|" + t.id, label: x.name + " › " + t.name })) })).filter(g => g.opts.length);
+  const v = await pickDlg("Move question", "“" + f.i.q + "”", "Move to topic", groups, "Move");
+  if (!v) return;
+  const [toS, toT] = v.split("|"), dest = sec(toS), dt = dest && dest.topics.find(t => t.id === toT);
+  if (!dt) return toast("That topic no longer exists");
+  const item = clone(f.i);
+  touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), at = t ? t.items.findIndex(y => y.id === id) : -1; if (at >= 0) t.items.splice(at, 1); });
+  touchSec(toS, x => { const t = x.topics.find(y => y.id === toT); if (t && !t.items.some(y => y.id === id)) t.items.push(item); });
+  if (editing && editing.id === id) editing = null;
+  render(); toast("Moved to " + dest.name + " › " + dt.name);
+}
+async function moveTopic(sid, tid) {
+  const s = sec(sid), t = s && s.topics.find(x => x.id === tid); if (!t) return;
+  const opts = sections().filter(x => x.id !== sid).map(x => ({ value: x.id, label: x.name }));
+  const to = await pickDlg("Move topic", "“" + t.name + "” and its " + t.items.length + " question" + (t.items.length === 1 ? "" : "s") + ".", "Move to section", [{ opts }], "Move");
+  if (!to || !sec(to)) return;
+  const moved = clone(t);
+  if (sec(to).topics.some(x => x.id === moved.id)) moved.id = newId("t");
+  touchSec(sid, x => { const at = x.topics.findIndex(y => y.id === tid); if (at >= 0) x.topics.splice(at, 1); });
+  touchSec(to, x => x.topics.push(moved));
+  if (ui.openT && ui.openT[tid]) { ui.openT[moved.id] = 1; saveUi(); }
+  render(); toast("Moved to " + sec(to).name);
+}
+function inlineSec(sid, field) {
+  const s = sec(sid), el = $(`[data-act="${field === "name" ? "isname" : "isdesc"}"][data-sid="${sid}"]`); if (!s || !el) return;
+  inlineEdit(el, { value: field === "name" ? s.name : (s.desc || ""), label: field === "name" ? "Section name" : "Section description", placeholder: field === "name" ? "Section name" : "One line about this section", allowEmpty: field === "desc", cls: field === "desc" ? "inl-desc" : "", plain: el.tagName === "BUTTON",
+    onSave: v => touchSec(sid, x => { if (field === "name") x.name = v; else x.desc = v; }),
+    after: () => { const h = $(`[data-act="${field === "name" ? "isname" : "isdesc"}"][data-sid="${sid}"]`); if (h) h.focus({ preventScroll: true }); } });
+}
+// "+ Add tag" becomes a small field; Enter adds (several at once with spaces or commas) and stays open for the next one.
+function inlineTag(id, btn) {
+  const f = findItem(id); if (!f) return;
+  inlineEdit(btn, { value: "", label: "New tag", placeholder: "tag, e.g. must", cls: "inl-tag", plain: true,
+    onSave: v => { const add = parseTags(v); touchSec(f.s.id, x => { const it = x.topics.find(y => y.id === f.t.id).items.find(y => y.id === id); it.tags = [...new Set([...(it.tags || []), ...add])]; }); },
+    after: (v, save) => { if (v && save) { const b2 = $(`[data-act="addtag"][data-id="${id}"]`); if (b2) inlineTag(id, b2); } } });
+}
+// "+ Add question" becomes a field at the end of the topic. Enter adds it and opens a fresh field for the next;
+// pasting several lines adds one question per line.
+function inlineAddQ(sid, tid, btn) {
+  if (!btn) return false;
+  const add = qs => { qs = qs.map(cleanLine).filter(Boolean); if (!qs.length) return; touchSec(sid, x => { const t = x.topics.find(y => y.id === tid); if (t) qs.forEach(q => t.items.push({ id: newId("i"), q, a: "", tags: [] })); }); ui.openT[tid] = 1; saveUi(); if (qs.length > 1) toast("Added " + qs.length + " questions"); };
+  const reopen = () => { const b2 = $(`.topic[data-tid="${tid}"] [data-act="addq"]`); if (b2) inlineAddQ(sid, tid, b2); };
+  inlineEdit(btn, { value: "", label: "New question", placeholder: "Type a question and press Enter", cls: "inl-newq", plain: true,
+    onSave: v => add([v]),
+    onPaste: (e, f, finish) => { const txt = (e.clipboardData || window.clipboardData).getData("text"); if (!/\n/.test(txt.trim())) return; e.preventDefault(); add(txt.split("\n")); f.value = ""; finish(false); render(); reopen(); },
+    after: (v, save) => { if (v && save) reopen(); } });
+  return true;
+}
+function inlineAddTopic(sid) {
+  const c = $("#content"); if (!c || !sec(sid) || route().v !== "study" || ui.focus) return false;
+  const holder = document.createElement("div"); holder.className = "inl-holder"; c.appendChild(holder);
+  holder.scrollIntoView({ block: "nearest" });
+  inlineEdit(holder, { value: "", label: "New topic name", placeholder: "New topic name, then Enter", cls: "inl-newtopic", plain: true, alwaysRender: true,
+    onSave: v => { const nt = newId("t"); touchSec(sid, x => x.topics.push({ id: nt, name: v, items: [] })); ui.openT[nt] = 1; saveUi(); toast("Added topic " + v); } });
+  return true;
+}
+/* ---------- bulk selection (one topic at a time) ---------- */
+function bulkStart(tid) {
+  editing = null; bulk = { tid, ids: new Set() };
+  ui.openT[tid] = 1; ui.svNone = true; saveUi(); render();
+  const first = $(`[data-tid="${tid}"] .bulk-ck`); if (first) { first.focus({ preventScroll: true }); first.scrollIntoView({ block: "nearest" }); }
+}
+function bulkEnd() { const tid = bulk && bulk.tid; bulk = null; render(); const m = tid && $(`.topic[data-tid="${tid}"] [data-act="tmenu"]`); if (m) m.focus({ preventScroll: true }); }
+// Rows the person can see in that topic (respects the current filter), in list order.
+const bulkVisible = () => bulk ? [...document.querySelectorAll(`.bulk-row[data-tid="${bulk.tid}"]`)].map(e => e.dataset.id) : [];
+function bulkTopic() { for (const s of sections()) { const t = s.topics.find(x => x.id === bulk.tid); if (t) return { s, t }; } return null; }
+function renderBulkBar() {
+  let bar = $("#bulkbar");
+  if (!bulk) { if (bar) bar.remove(); document.body.classList.remove("bulk-on"); return; }
+  if (!bar) { bar = document.createElement("div"); bar.id = "bulkbar"; bar.className = "bulkbar"; bar.setAttribute("role", "toolbar"); document.body.appendChild(bar); }
+  const vis = bulkVisible(), n = bulk.ids.size, all = vis.length && vis.every(id => bulk.ids.has(id)), bt = bulkTopic();
+  bar.setAttribute("aria-label", "Actions for selected questions");
+  const dis = n ? "" : "disabled";
+  bar.innerHTML = `<div class="bulk-info"><b>${n}</b> selected<span class="bulk-of"> in ${esc(bt ? bt.t.name : "")}</span></div>
+    <button type="button" class="bulk-btn" data-act="ball">${all ? "Clear all" : "Select all"}</button>
+    <div class="bulk-acts">
+      <button type="button" class="bulk-btn" data-act="bdone" ${dis}>${FM_ICON.check}<span>Mark done</span></button>
+      <button type="button" class="bulk-btn" data-act="bundone" ${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span>Not done</span></button>
+      <button type="button" class="bulk-btn" data-act="bmove" ${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg><span>Move…</span></button>
+      <button type="button" class="bulk-btn" data-act="bexp" ${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>Export</span></button>
+      <button type="button" class="bulk-btn danger" data-act="bdel" ${dis}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2m3 0-1 14H6L5 6"/></svg><span>Delete</span></button>
+    </div>
+    <button type="button" class="bulk-btn bulk-x" data-act="bend" aria-label="Stop selecting" title="Stop selecting (Esc)">✕</button>`;
+  document.body.classList.add("bulk-on");
+}
+async function bulkAct(act) {
+  if (!bulk) return;
+  const bt = bulkTopic(); if (!bt) { bulk = null; return render(); }
+  const ids = bt.t.items.map(i => i.id).filter(id => bulk.ids.has(id)), n = ids.length, word = n === 1 ? "question" : "questions";
+  if (!n) return;
+  if (act === "bdone" || act === "bundone") {
+    touchMeta(m => ids.forEach(id => { if (act === "bdone") m.done[id] = 1; else delete m.done[id]; }));
+    toast(`${n} ${word} marked ${act === "bdone" ? "done" : "not done"}`); bulk.ids.clear(); render(); renderHeader();
+  } else if (act === "bexp") {
+    const t = secToMd({ id: bt.s.id, name: bt.s.name + " — " + bt.t.name, topics: [Object.assign({}, bt.t, { items: bt.t.items.filter(i => bulk.ids.has(i.id)) })] }, false);
+    saveFile(safeName(bt.s.name + " " + bt.t.name) + ".md", t, t);
+  } else if (act === "bmove") {
+    const groups = sections().map(x => ({ label: x.name, opts: x.topics.filter(t => t.id !== bt.t.id).map(t => ({ value: x.id + "|" + t.id, label: x.name + " › " + t.name })) })).filter(g => g.opts.length);
+    if (!groups.length) return toast("Add another topic first");
+    const v = await pickDlg(`Move ${n} ${word}`, "From " + bt.s.name + " › " + bt.t.name, "Move to topic", groups, "Move");
+    if (!v || !bulk) return;
+    const [toS, toT] = v.split("|"), dest = sec(toS), dt = dest && dest.topics.find(t => t.id === toT); if (!dt) return toast("That topic no longer exists");
+    const moving = clone(bt.t.items.filter(i => bulk.ids.has(i.id))), gone = new Set(moving.map(i => i.id));
+    touchSec(bt.s.id, x => { const t = x.topics.find(y => y.id === bt.t.id); if (t) t.items = t.items.filter(i => !gone.has(i.id)); });
+    touchSec(toS, x => { const t = x.topics.find(y => y.id === toT); if (t) moving.forEach(i => { if (!t.items.some(y => y.id === i.id)) t.items.push(i); }); });
+    bulk = null; render(); toast(`${n} ${word} moved to ${dest.name} › ${dt.name}`);
+  } else if (act === "bdel") {
+    if (!(await confirmDlg(`Delete ${n} ${word}?`, `They are removed from “${bt.t.name}” with their answers and notes. This can't be undone.`, "Delete " + n, true))) return;
+    const gone = new Set(ids);
+    touchSec(bt.s.id, x => { const t = x.topics.find(y => y.id === bt.t.id); if (t) t.items = t.items.filter(i => !gone.has(i.id)); });
+    touchMeta(m => gone.forEach(id => { delete m.done[id]; delete m.rev[id]; }));
+    if (gone.has(ui.focusItem)) { ui.focusItem = null; saveUi(); }
+    bulk = null; render(); renderHeader(); toast(`${n} ${word} deleted`);
+  }
+}
 async function topicMenu(sid, tid, anchor) {
   const s = sec(sid), ti = s.topics.findIndex(t => t.id === tid), t = s.topics[ti];
-  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addq", "Add questions"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], ["del", "Delete topic", 1]]);
+  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addq", "Add questions"], t.items.length && ["select", "Select questions…"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], sections().length > 1 && ["moveto", "Move to another section…"], ["del", "Delete topic", 1]]);
+  const tt = $(`.topic[data-tid="${tid}"] [data-act="topic"]`);
+  if (r === "rename" && tt) { inlineEdit(tt, { value: t.name, label: "Topic name", cls: "inl-topic", plain: true, onSave: v => touchSec(sid, x => { const y = x.topics.find(z => z.id === tid); if (y) y.name = v; }), after: () => { const b2 = $(`.topic[data-tid="${tid}"] [data-act="tmenu"]`); if (b2) b2.focus({ preventScroll: true }); } }); return; }
   if (r === "rename") { const v = await formDlg("Rename topic", [{ name: "n", label: "Topic name", value: t.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.topics[ti].name = v.n.trim()); render(); } }
   else if (r === "addq") addQuestions(sid, tid);
+  else if (r === "moveto") moveTopic(sid, tid);
+  else if (r === "select") bulkStart(tid);
   else if (r === "up" || r === "down") { touchSec(sid, x => { const j = ti + (r === "up" ? -1 : 1); [x.topics[ti], x.topics[j]] = [x.topics[j], x.topics[ti]]; }); render(); }
   else if (r === "del") { if (await confirmDlg("Delete “" + t.name + "”?", `This removes the topic and its ${t.items.length} question${t.items.length === 1 ? "" : "s"}.`, "Delete", true)) {
     const gone = new Set(t.items.map(i => i.id));
@@ -3650,6 +3905,7 @@ async function topicMenu(sid, tid, anchor) {
 
 /* ---------- events ---------- */
 document.addEventListener("click", async e => {
+  if (e.target.closest(".inl")) return;
   const b = e.target.closest("[data-act]"); if (!b || dlg.contains(b)) return;
   const act = b.dataset.act, r = route(), sid = r.id;
   const itemEl = b.closest(".item"), id = itemEl ? itemEl.dataset.id : (b.dataset.id || (ui.focus || document.body.classList.contains("sv3") ? ui.focusItem : null));
@@ -3665,9 +3921,14 @@ document.addEventListener("click", async e => {
       break;
     case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg("Add a section", [{ name: "n", label: "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; go("sec-" + nid); break; }
-    case "addtopic": { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
+    case "addtopic": if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
     case "outline": pasteOutline(sid); break;
-    case "addq": addQuestions(sid, tid); break;
+    case "addq": if (b.closest(".topic") && inlineAddQ(sid, tid, b)) break; addQuestions(sid, tid); break;
+    case "iq": { const f = findItem(b.dataset.id); if (!f) break; inlineEdit(b, { value: f.i.q, multiline: true, label: "Question", cls: "inl-q", onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === f.i.id); if (it) it.q = v.replace(/\s*\n\s*/g, " "); }), after: v => { const h = $(`[data-act="iq"][data-id="${f.i.id}"]`); if (h) h.focus({ preventScroll: true }); if (v) toast("Question updated"); } }); break; }
+    case "isname": inlineSec(b.dataset.sid, "name"); break;
+    case "isdesc": inlineSec(b.dataset.sid, "desc"); break;
+    case "addtag": inlineTag(b.dataset.id, b); break;
+    case "rmtag": { const f = findItem(b.dataset.id); if (!f) break; const tg = b.dataset.t; touchSec(f.s.id, x => { const it = x.topics.find(y => y.id === f.t.id).items.find(y => y.id === f.i.id); it.tags = (it.tags || []).filter(z => z !== tg); }); render(); toast("Removed tag " + tg); { const a = $(`[data-act="addtag"][data-id="${f.i.id}"]`); if (a) a.focus({ preventScroll: true }); } break; }
     case "smenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; sectionMenu(sid, b); break;
     case "tmenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; topicMenu(sid, tid, b); break;
     case "topic": {
@@ -3702,6 +3963,11 @@ document.addEventListener("click", async e => {
     }
     case "addfu": startEdit(id); render(); { const a = $("#e_f"); if (a) { a.scrollIntoView({ block: "center" }); a.focus({ preventScroll: true }); } } break;
     case "edit": openEdit(id, b.dataset.focus); break;
+    case "bsel": if (bulk) { const q = b.dataset.id; if (bulk.ids.has(q)) bulk.ids.delete(q); else bulk.ids.add(q); render(); const nb = $(`.bulk-ck[data-id="${q}"]`); if (nb) nb.focus({ preventScroll: true }); } break;
+    case "ball": if (bulk) { const vis = bulkVisible(); if (vis.every(q => bulk.ids.has(q))) bulk.ids.clear(); else vis.forEach(q => bulk.ids.add(q)); render(); const nb = $('#bulkbar [data-act="ball"]'); if (nb) nb.focus(); } break;
+    case "bend": bulkEnd(); break;
+    case "sv-rail": ui.svRail = !ui.svRail; saveUi(); render(); { const t = $('[data-act="sv-rail"]'); if (t) t.focus({ preventScroll: true }); } break;
+    case "bdone": case "bundone": case "bmove": case "bexp": case "bdel": bulkAct(act); break;
     case "qmenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; questionMenu(b.dataset.id || id, b); break;
     case "save": if (saveEdit(false)) { toast("Saved"); render(); } break;
     case "cancel": editing = null; render(); break;
@@ -3994,8 +4260,12 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => {
   if (dlg.open) return;
+  if ((e.key === "Enter" || e.key === "F2") && e.target.classList && e.target.classList.contains("inl-t")) { e.preventDefault(); e.target.click(); return; }
+  // Esc leaves bulk selection on every layout (an open popup menu takes the Esc first).
+  if (e.key === "Escape" && bulk && !document.querySelector(".popmenu")) { e.preventDefault(); bulkEnd(); return; }
   if ((ui.focus || document.body.classList.contains("sv3")) && route().v === "study") {
     const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+    if (!typing && e.key === "[" && !ui.focus && document.body.classList.contains("sv3") && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); ui.svRail = !ui.svRail; saveUi(); render(); return; }
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
     if (e.key === "Enter" && e.target.dataset && e.target.dataset.act === "fm-edit") { e.preventDefault(); fmEditMode(e.target.dataset.field); return; }
     if (typing && e.key === "Escape" && e.target.classList.contains("fm-text")) { e.preventDefault(); e.target.blur(); return; }
