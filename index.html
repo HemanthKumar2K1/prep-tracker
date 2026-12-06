@@ -317,6 +317,67 @@ dialog::backdrop{background:rgba(8,14,12,.55)}
 .theme-control select{max-width:175px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 9px;font-size:.84rem}
 @media(max-width:520px){.theme-control{margin:6px 0 0;display:flex}.theme-control select{flex:1;max-width:none}}
 
+
+/* ---- redesigned distraction-free focus workspace ---- */
+body.focus .wrap{max-width:none!important;padding:0 24px 28px}
+body.focus .views,body.focus .top{display:none!important}
+body.focus .layout.two{display:block;max-width:none;margin:0}
+body.focus #content{min-height:calc(100dvh - 24px)}
+body.focus .focus-workspace{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:22px;max-width:1500px;margin:0 auto;padding:18px 0 28px;min-height:calc(100dvh - 24px)}
+body.focus .focus-head{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+body.focus .focus-brand{font-weight:800;font-size:1.1rem;white-space:nowrap}
+body.focus .focus-meta{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:var(--muted);font-size:.9rem}
+body.focus .focus-meta .tbar{max-width:260px;flex:1}
+body.focus .focus-exit{white-space:nowrap}
+body.focus .focus-nav{align-self:start;position:sticky;top:14px;max-height:calc(100dvh - 42px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+body.focus .focus-nav-title{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;margin-bottom:10px}
+body.focus .focus-nav-topic{margin-top:14px}
+body.focus .focus-nav-topic h3{font-size:.82rem;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+body.focus .focus-q{width:100%;display:flex;align-items:flex-start;gap:9px;text-align:left;border:0;background:transparent;color:var(--ink);padding:9px 10px;border-radius:10px;font-size:.9rem;line-height:1.4}
+body.focus .focus-q:hover{background:var(--sunk)}
+body.focus .focus-q[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:750;box-shadow:inset 3px 0 var(--accent)}
+body.focus .focus-q .qstate{flex:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-size:11px;margin-top:1px}
+body.focus .focus-q[aria-checked="true"] .qstate{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+body.focus .focus-detail{min-width:0;display:flex;flex-direction:column;gap:12px}
+body.focus .focus-context{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:.88rem}
+body.focus .focus-detail .item{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+body.focus .focus-detail .row{padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+body.focus .focus-detail .ck{width:38px}
+body.focus .focus-detail .qb{padding:8px 4px;font-size:1.18rem;line-height:1.4}
+body.focus .focus-detail .qb .qt{font-size:1.2rem}
+body.focus .focus-detail .fl{height:42px}
+body.focus .focus-detail .ans{padding:14px 22px 20px 58px;font-size:1rem;line-height:1.7}
+body.focus .focus-detail .answer-tabs{max-width:620px}
+body.focus .focus-detail .md{font-size:1.02rem;line-height:1.75}
+body.focus .focus-detail .ed{padding:18px;gap:14px}
+body.focus .focus-detail .ed textarea{min-height:130px}
+body.focus .focus-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);margin-top:auto}
+body.focus .focus-footer .foot-actions{display:flex;align-items:center;gap:8px}
+body.focus .focus-footer .foot-hint{font-size:.82rem;color:var(--muted)}
+body.focus .focus-empty{background:var(--surface);border:1px dashed var(--line);border-radius:16px;padding:28px;color:var(--muted)}
+body.focus .focus-empty strong{color:var(--ink)}
+@media(max-width:850px){
+ body.focus .wrap{padding:0 14px 20px}
+ body.focus .focus-workspace{grid-template-columns:1fr;gap:12px;padding-top:10px}
+ body.focus .focus-head{gap:8px;flex-wrap:wrap}
+ body.focus .focus-nav{position:static;max-height:none;padding:10px}
+ body.focus .focus-nav-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+ body.focus .focus-nav-topic{margin:0;flex:none}
+ body.focus .focus-nav-topic h3{display:none}
+ body.focus .focus-q{width:max-content;max-width:260px;min-height:42px}
+ body.focus .focus-detail .ans{padding:12px 14px}
+ body.focus .focus-footer{position:sticky;bottom:0;background:var(--bg);z-index:8}
+}
+@media(max-width:520px){
+ body.focus .focus-head{align-items:flex-start}
+ body.focus .focus-meta{order:3;flex-basis:100%}
+ body.focus .focus-detail .qb .qt{font-size:1.05rem}
+ body.focus .focus-footer{flex-wrap:wrap}
+ body.focus .focus-footer .foot-hint{display:none}
+ body.focus .focus-footer .foot-actions{width:100%;justify-content:space-between}
+ body.focus .focus-footer .btn{flex:1}
+}
+
 /* ---- study focus ---- */
 .focusbar{display:none}
 body.focus .top,body.focus .strip,body.focus .search,body.focus .sechead,body.focus .filters,body.focus .below,body.focus .addrow,body.focus [data-act="tmenu"]{display:none}
@@ -2423,6 +2484,53 @@ function topicIsOpen(t, filtering) {
   if (ui.openT[t.id] === 1) return true;
   return !!(filtering || ui.focus || ui.showAns || (editing && t.items.some(i => i.id === editing.id)));
 }
+function renderFocus(s, all, dn) {
+  const main = $("#main");
+  let selected = all.find(i => i.id === ui.focusItem);
+  if (!selected) selected = all.find(i => !isDone(i.id)) || all[0] || null;
+  if (selected) { ui.focusItem = selected.id; openI.clear(); openI.add(selected.id); }
+  saveUi();
+  const idx = selected ? all.findIndex(i => i.id === selected.id) : -1;
+  const found = selected ? findItem(selected.id) : null;
+  const currentTopic = found ? found.t.name : "";
+  const nav = s.topics.map(t => {
+    const questions = t.items.map(i => {
+      const active = selected && i.id === selected.id, done = isDone(i.id);
+      return `<button type="button" class="focus-q" data-act="focus-item" data-id="${i.id}" aria-current="${!!active}" aria-checked="${done}">
+        <span class="qstate">${done ? "✓" : ""}</span><span>${esc(i.q)}</span>
+      </button>`;
+    }).join("");
+    return t.items.length ? `<section class="focus-nav-topic"><h3>${esc(t.name)}</h3><div class="focus-nav-list">${questions}</div></section>` : "";
+  }).join("");
+  const doneCount = all.filter(i => isDone(i.id)).length;
+  const detail = found ? itemHtml(found) : '<div class="focus-empty"><strong>No questions yet.</strong><p>Add questions to this section to start a focused study session.</p></div>';
+  const prevDisabled = idx <= 0, nextDisabled = idx < 0 || idx >= all.length - 1;
+  main.innerHTML = `<div class="layout two"><div id="content">
+    <div class="focus-workspace">
+      <header class="focus-head">
+        <div class="focus-brand">Preparation Tracker</div>
+        <div class="focus-meta"><span>${esc(s.name)} · ${esc(currentTopic)}</span><span class="tbar"><i style="width:${all.length ? doneCount * 100 / all.length : 0}%"></i></span><b>${idx + 1} / ${all.length}</b></div>
+        <button type="button" class="btn sm focus-exit" data-act="focus">× Exit Focus</button>
+      </header>
+      <aside class="focus-nav" aria-label="Questions in this section">
+        <div class="focus-nav-title"><span>In this section</span><span>${doneCount} / ${all.length} done</span></div>
+        ${nav || '<p class="note">No questions in this section.</p>'}
+      </aside>
+      <section class="focus-detail" aria-label="Focused question">
+        <div class="focus-context"><span>${esc(s.name)} › ${esc(currentTopic)}</span><span>${idx + 1} of ${all.length}</span></div>
+        ${detail}
+        <footer class="focus-footer">
+          <span class="foot-hint">Focus on one question. Your existing notes and answers stay attached to it.</span>
+          <div class="foot-actions">
+            <button type="button" class="btn" data-act="focus-prev" ${prevDisabled ? "disabled" : ""}>← Previous</button>
+            <button type="button" class="btn pri" data-act="focus-done" ${selected && isDone(selected.id) ? "disabled" : ""}>✓ Mark as Done</button>
+            <button type="button" class="btn" data-act="focus-next" ${nextDisabled ? "disabled" : ""}>Next →</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  </div></div>`;
+}
 function renderStudy(id) {
   const s = sec(id);
   ui.last = id; saveUi();
@@ -2438,6 +2546,7 @@ function renderStudy(id) {
   if (!s) { c.innerHTML = `<div class="blank"><b>No sections yet.</b> Add one to start.</div><div class="below"><button type="button" class="add" data-act="addsec">+ Add section</button></div>`; return; }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, fl = all.filter(i => isRev(i.id)).length;
   const tags = [...new Set(all.flatMap(i => i.tags || []))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
+  if (ui.focus) { renderFocus(s, all, dn); return; }
   if (ui.tag && !tags.includes(ui.tag)) ui.tag = "";
   const filtering = ui.filter !== "all" || !!ui.tag;
   let shown = 0;
@@ -2838,6 +2947,25 @@ document.addEventListener("click", async e => {
     case "tagtoggle": { const inp = $("#e_t"), cur = parseTags(inp.value), t = b.dataset.t; inp.value = (cur.includes(t) ? cur.filter(x => x !== t) : cur.concat(t)).join(" "); b.setAttribute("aria-pressed", String(!cur.includes(t))); break; }
     case "iup": case "idown": { grabDraft(); const f = findItem(id), j = f.idx + (act === "iup" ? -1 : 1); if (j < 0 || j >= f.t.items.length) return toast(act === "iup" ? "Already first" : "Already last"); touchSec(f.s.id, s => { const it = s.topics.find(t => t.id === f.t.id).items; [it[f.idx], it[j]] = [it[j], it[f.idx]]; }); render(); break; }
     case "idel": { const f = findItem(id); if (!(await confirmDlg("Delete this question?", "“" + f.i.q + "” and its answer are removed.", "Delete", true))) return; editing = null; touchSec(f.s.id, s => s.topics.find(t => t.id === f.t.id).items.splice(f.idx, 1)); touchMeta(m => { delete m.done[id]; delete m.rev[id]; }); render(); break; }
+    case "focus-item": {
+      if (editing && !saveEdit(true)) return;
+      ui.focusItem = b.dataset.id; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
+    }
+    case "focus-prev": case "focus-next": {
+      if (editing && !saveEdit(true)) return;
+      const items = itemsOf(sec(route().id)), at = items.findIndex(i => i.id === ui.focusItem);
+      const nextAt = at + (act === "focus-prev" ? -1 : 1);
+      if (nextAt >= 0 && nextAt < items.length) { ui.focusItem = items[nextAt].id; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); }
+      break;
+    }
+    case "focus-done": {
+      const fid = ui.focusItem;
+      if (fid) touchMeta(m => { m.done[fid] = 1; });
+      const items = itemsOf(sec(route().id)), at = items.findIndex(i => i.id === fid);
+      const next = items.slice(at + 1).find(i => !isDone(i.id)) || items.slice(at + 1)[0];
+      if (next) ui.focusItem = next.id;
+      openI.clear(); if (ui.focusItem) openI.add(ui.focusItem); saveUi(); render(); break;
+    }
     case "focus": ui.focus = !ui.focus; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } saveUi(); render(); window.scrollTo(0, 0); break;
     case "reset": resetProgress(sid); break;
     case "resetall": resetProgress(r.v === "study" ? sid : null); break;
