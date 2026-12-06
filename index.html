@@ -2191,6 +2191,16 @@ body[data-fs="xl"]{font-size:21px}
 .popmenu-item:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 .popmenu-item.danger,.popmenu-item.danger svg{color:var(--danger)}
 .popmenu-sep{height:1px;background:var(--line);margin:5px 4px}
+
+/* three-panel with nothing open: two columns, list kept at a readable width */
+.sv.sv-noside{grid-template-columns:280px minmax(0,1fr)}
+.sv.sv-noside>.sv-detail{display:none}
+.sv.sv-noside>.sv-mid{border-right:0}
+.sv.sv-noside .sv-mid-head,.sv.sv-noside #content{max-width:1040px;margin-left:auto;margin-right:auto}
+@media (max-width:1360px){.sv.sv-noside{grid-template-columns:250px minmax(0,1fr)}}
+/* ring percentage: muted at 0, accent once started */
+.sv-sec-meta b{font-weight:600}
+.sv-sec-meta b.started{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -3040,7 +3050,9 @@ const SV_ICON = {
 };
 // A small ring is the whole progress indicator: no bars or segments, just the share done.
 function ringHtml(pct) {
-  const c = 2 * Math.PI * 8, off = c * (1 - Math.max(0, Math.min(100, pct)) / 100);
+  // Below ~8% the arc would be a dot that looks like 0%, so started sections always show a short visible arc.
+  const shown = pct > 0 ? Math.max(8, Math.min(100, pct)) : 0;
+  const c = 2 * Math.PI * 8, off = c * (1 - shown / 100);
   return `<svg class="pring" viewBox="0 0 20 20" aria-hidden="true"><circle class="pring-track" cx="10" cy="10" r="8"/><circle class="pring-fill" cx="10" cy="10" r="8" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 10 10)"/></svg>`;
 }
 function svSideHtml(cur) {
@@ -3058,7 +3070,7 @@ function svSideHtml(cur) {
     <div class="sv-side-label">Topics (${secs.length})</div>
     <div class="sv-secs">${secs.map(s => {
       const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length, pct = it.length ? Math.round(d * 100 / it.length) : 0;
-      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" title="Drag to reorder"><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length} · ${pct}%</span>${ringHtml(pct)}</button>`;
+      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" title="Drag to reorder"><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length} · <b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>`;
     }).join("")}</div>`;
 }
 function svRowHtml(s, t, i) {
@@ -3092,6 +3104,7 @@ function renderStudy3(s) {
     head.innerHTML = "";
     c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><button type="button" class="btn pri" data-act="addsec">Create section</button></div>`;
     detail.innerHTML = ui.svSel === "general" ? svGeneralHtml() : "";
+    $(".sv").classList.toggle("sv-noside", ui.svSel !== "general");
     return;
   }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, starred = all.filter(i => isRev(i.id)).length;
@@ -3145,6 +3158,8 @@ function renderStudy3(s) {
       (!s.topics.length ? `<div class="sv-blank"><b>This section is empty.</b><p>Add a topic, or paste an outline: a plain line becomes a topic, a line starting with “-” becomes a question.</p><div class="sv-blank-acts"><button type="button" class="btn pri" data-act="addtopic">Add topic</button><button type="button" class="btn" data-act="outline">Paste an outline</button></div></div>` : `<button type="button" class="sv-addtopic" data-act="addtopic">${SV_ICON.plus}Add topic</button>`);
   }
   if (selChanged) { const row = $("#it-" + selected.id); if (row) row.scrollIntoView({ block: "nearest" }); }
+  // Nothing open: drop the empty right panel so the question list gets the room.
+  $(".sv").classList.toggle("sv-noside", ui.svSel !== "general" && !selected);
   if (ui.svSel === "general") detail.innerHTML = svGeneralHtml();
   else if (selected) detail.innerHTML = fmCardHtml(all, findItem(selected.id), "panel");
   else detail.innerHTML = `<div class="sv-detail-empty">${SV_ICON.doc}<b>No question selected</b><p>${all.length ? "Pick a question to open its notes, answer and resources." : "Add a question to this section to start writing notes."}</p></div>`;
