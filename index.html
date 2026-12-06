@@ -1944,7 +1944,7 @@ body.focus .top,body.focus .views{display:none!important}
   body.focus .wrap>.top #ghRefresh{display:none!important}
 }
 @media (min-width:1200px){
-  .wrap>.top .brand h1{font-size:1.3rem!important;font-weight:800!important;white-space:nowrap;margin:0}
+  .wrap>.top .brand h1{font-size:1.3rem!important;font-weight:800!important;letter-spacing:-.02em!important;white-space:nowrap;margin:0}
   .wrap>.top #sync,.wrap>.top #ghRefresh,.wrap>.top #dispBtn{position:relative;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0!important;margin:0!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--surface)!important;color:var(--ink)!important;display:inline-grid!important;place-items:center!important;font-size:0!important;flex:none!important}
   .wrap>.top #sync .gh-ico{width:19px;height:19px}
   .wrap>.top #sync #syncTxt{display:none}
@@ -2201,6 +2201,43 @@ body[data-fs="xl"]{font-size:21px}
 /* ring percentage: muted at 0, accent once started */
 .sv-sec-meta b{font-weight:600}
 .sv-sec-meta b.started{color:var(--accent)}
+
+/* ==== one page frame for every view (≥1200px): the header never moves between Study, Revise and Storage ==== */
+@media (min-width:1200px){
+  html body .wrap{max-width:none!important;padding:0!important}
+  html body .wrap>.top{padding:12px 24px!important}
+  #main[data-v="revise"],#main[data-v="data"]{padding:28px 24px 64px}
+}
+/* Revise and Storage read as a centred column; width follows Display → Page width */
+body{--page-col:880px}
+body[data-w="narrow"]{--page-col:640px}
+body[data-w="medium"]{--page-col:760px}
+body[data-w="full"]{--page-col:1200px}
+@media (min-width:900px){
+  #main[data-v="revise"]>.layout,#main[data-v="data"]>.layout{display:grid;gap:16px;max-width:var(--page-col);margin:0 auto;width:100%}
+  #main[data-v="revise"]>.layout{max-width:min(var(--page-col),780px)}
+}
+/* Revise setup */
+.rv-stats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.rv-stats span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.86rem;color:var(--muted);background:var(--sunk)}
+.rv-stats b{color:var(--ink);font-weight:700;margin-right:2px}
+@media (min-width:700px){.rv-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rv-grid .fld{margin-top:10px}}
+/* Revise flashcard */
+#main[data-v="revise"] .card>h2{font-size:clamp(1.25rem,2.2vw,1.6rem);line-height:1.35;letter-spacing:-.015em;margin:6px 0 4px}
+#main[data-v="revise"] .card .md{font-size:1.02rem;line-height:1.7}
+@media (min-width:700px){
+  #main[data-v="revise"] .rvbtns:not(.stick){grid-template-columns:2fr 1fr}
+  #main[data-v="revise"] .rvbtns:not(.stick) .wide{grid-column:auto}
+  #main[data-v="revise"] .rvbtns.stick{bottom:0}
+}
+.kbd kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--sunk);color:var(--ink);font:600 .76rem ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center}
+/* Storage: two-column GitHub form, destructive action set apart */
+@media (min-width:700px){
+  #main[data-v="data"] .ghform{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+  #main[data-v="data"] .ghform .wide{grid-column:1/-1}
+}
+#main[data-v="data"] .acts [data-act="ghforget"]{margin-left:auto}
+#main[data-v="data"] .card p{max-width:68ch}
 </style>
 </head>
 <body>
@@ -3249,14 +3286,18 @@ function renderRevise() {
   const o = rvOpts(), n = rvPool(o).length;
   const tags = [...new Set(sections().flatMap(s => itemsOf(s).flatMap(i => i.tags || [])))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
   const flagged = Object.keys(S.meta.rev).filter(id => S.meta.rev[id] && findItem(id)).length;
+  const allQ = sections().flatMap(itemsOf), doneN = allQ.filter(i => isDone(i.id)).length;
   main.innerHTML = `<div class="layout"><div class="card">
     ${rv && rv.finished ? `<h2>Round finished</h2><div class="stat"><div><b>${rv.got}</b><span>Got it</span></div><div><b>${rv.again}</b><span>Revise again</span></div><div><b>${rv.skip}</b><span>Skipped</span></div></div>` : `<h2>Revise</h2><p class="note">One question at a time. Say the answer in your head, then check it.</p>`}
+    <div class="rv-stats" aria-label="Revision overview"><span><b>${allQ.length - doneN}</b> not done</span><span><b>${flagged}</b> starred</span><span><b>${doneN}</b> done</span></div>
+    <div class="rv-grid">
     <div class="fld"><label for="rv_scope">From</label><select id="rv_scope" data-chg="rv"><option value="all">All sections</option>${sections().map(s => `<option value="${s.id}" ${o.scope === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
     <div class="fld"><label for="rv_pick">Which questions</label><select id="rv_pick" data-chg="rv">
       <option value="todo" ${o.pick === "todo" ? "selected" : ""}>Not done yet</option>
       <option value="flag" ${o.pick === "flag" ? "selected" : ""}>Starred to revise again</option>
       <option value="all" ${o.pick === "all" ? "selected" : ""}>All questions</option>
       ${tags.map(t => `<option value="tag:${esc(t)}" ${o.pick === "tag:" + t ? "selected" : ""}>Tag: ${esc(t)}</option>`).join("")}</select></div>
+    </div>
     <div class="fld"><label style="display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--ink);font-weight:400"><input type="checkbox" id="rv_shuffle" data-chg="rv" ${o.shuffle ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--accent)"> Shuffle the order</label></div>
     <div class="acts" style="margin-top:16px"><button type="button" class="btn pri" data-act="rvstart" ${n ? "" : "disabled"}>Start with ${n} question${n === 1 ? "" : "s"}</button></div>
   </div>
@@ -3272,8 +3313,8 @@ function renderCard() {
     <div class="card"><span class="crumb">${esc(f.s.name)} › ${esc(f.t.name)}</span><h2>${esc(i.q)}</h2><div style="margin-top:6px">${tagHtml(i.tags).replace('class="tags"', 'class="tags" style="margin-left:0"')}</div>
     ${rv.shown ? `<div style="margin-top:14px">${i.a && i.a.trim() ? md(i.a) : `<p class="empty">No answer written yet.</p>`}${i.n && i.n.trim() ? `<div class="mynotes"><div class="lbl">My notes</div>${md(i.n)}</div>` : ""}</div>
       ${fuHtml(i)}<div class="rvbtns stick"><button type="button" class="btn again" data-act="rvagain">Revise again</button><button type="button" class="btn pri" data-act="rvgot">Got it</button></div>
-      <div class="acts" style="margin-top:10px"><button type="button" class="btn sm ghost" data-act="rvedit">Edit this answer</button></div><div class="kbd">Keys: 1 = revise again, 2 = got it</div>`
-      : `<div class="rvbtns"><button type="button" class="btn pri wide" data-act="rvshow">Show answer</button><button type="button" class="btn ghost wide" data-act="rvskip">Skip</button></div><div class="kbd">Keys: Space = show answer, S = skip</div>`}
+      <div class="acts" style="margin-top:10px"><button type="button" class="btn sm ghost" data-act="rvedit">Edit this answer</button></div><div class="kbd"><kbd>1</kbd> revise again <span aria-hidden="true">·</span> <kbd>2</kbd> got it</div>`
+      : `<div class="rvbtns"><button type="button" class="btn pri wide" data-act="rvshow">Show answer</button><button type="button" class="btn ghost wide" data-act="rvskip">Skip</button></div><div class="kbd"><kbd>Space</kbd> show answer <span aria-hidden="true">·</span> <kbd>S</kbd> skip</div>`}
     </div></div>`;
 }
 function rvStart(o) {
