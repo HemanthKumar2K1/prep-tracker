@@ -2528,6 +2528,7 @@ function topicIsOpen(t, filtering) {
 function focusPanelHtml(found) {
   if (!found) return '<div class="focus-empty"><strong>No questions yet.</strong><p>Add questions to this section to start a focused study session.</p></div>';
   const i = found.i, tab = ui.focusTab || "notes";
+  if (editing && editing.id === i.id) return '<div class="focus-panel"><div class="focus-panel-head"><h2>Edit question details</h2><span class="focus-save-state">Changes are kept until you save</span></div>' + editorHtml(found, editing.draft || draftOf(found)) + '</div>';
   const notes = i.n || "", resources = i.resources || "";
   const empty = label => '<div class="focus-empty-panel">No ' + label + ' added yet. You can add it here and it will be saved automatically.</div>';
   const editor = (field, value, placeholder, min = 260) => `
@@ -2995,7 +2996,7 @@ async function topicMenu(sid, tid) {
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b || dlg.contains(b)) return;
   const act = b.dataset.act, r = route(), sid = r.id;
-  const itemEl = b.closest(".item"), id = itemEl && itemEl.dataset.id;
+  const itemEl = b.closest(".item"), id = itemEl ? itemEl.dataset.id : (b.dataset.id || (ui.focus ? ui.focusItem : null));
   const tEl = b.closest(".topic"), tid = tEl && tEl.dataset.tid;
   switch (act) {
     case "view": if (!saveEdit(true)) return; go(b.dataset.v === "study" ? "sec-" + (ui.last || order()[0] || "") : b.dataset.v); break;
@@ -3065,10 +3066,6 @@ document.addEventListener("click", async e => {
     case "focus-item": {
       if (editing && !saveEdit(true)) return;
       ui.focusItem = b.dataset.id; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
-    }
-    case "focus-item": {
-      if (editing && !saveEdit(true)) return;
-      ui.focusItem = b.dataset.id; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
     }
     case "focus-prev": case "focus-next": {
       if (editing && !saveEdit(true)) return;
