@@ -2177,6 +2177,20 @@ body[data-fs="xl"]{font-size:21px}
 
 /* Options button: the markup carries its own "⋯"; retire the older ::before glyph at every width */
 .sechead .acts [data-act="smenu"]::before{content:none!important}
+
+/* header sync indicator: informational unless it needs you */
+#sync[data-s="synced"],#sync[data-s="saving"],#sync[data-s="connecting"]{cursor:default}
+
+/* ⋯ popup menu (desktop) */
+.popmenu{position:fixed;z-index:1000;min-width:220px;max-width:280px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.12);display:grid;gap:1px;animation:popin .12s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.popmenu{animation:none}}
+.popmenu-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;padding:0 10px;min-height:36px;border-radius:7px;font-size:.9rem;font-weight:500;cursor:pointer}
+.popmenu-item svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.popmenu-item:hover,.popmenu-item:focus-visible{background:var(--sunk);outline:none}
+.popmenu-item:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+.popmenu-item.danger,.popmenu-item.danger svg{color:var(--danger)}
+.popmenu-sep{height:1px;background:var(--line);margin:5px 4px}
 </style>
 </head>
 <body>
@@ -2347,9 +2361,14 @@ let GH = Object.assign({ owner: "", repo: "", branch: "main", path: "data.json",
 const ghOn = () => !!(GH.owner && GH.repo && GH.path && GH.token);
 const R = { col: null, state: "local", lastPull: 0, sha: null, missing: false, url: "", at: 0, tries: 0 };
 let flushT = null, flushing = false, flushAgain = false, refreshing = false;
-const SYNC_TXT = { local: "Not connected to GitHub", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub", error: "Not saved to GitHub. Tap to fix" };
+const SYNC_TXT = { local: "Not connected to GitHub", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub", error: "Not saved to GitHub. Click to retry" };
+// Hover/tooltip text for the header sync indicator, with the last save time when there is one.
+function syncDetail() {
+  const at = R.at ? " · last save " + new Date(R.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+  return ({ local: "Not connected to GitHub. Click to connect", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub" + at, error: "Last save to GitHub failed. Your changes are safe here. Click to retry" })[R.state] || "";
+}
 function setSync(s) {
-  R.state = s; const b = $("#sync"); b.dataset.s = s; $("#syncTxt").textContent = SYNC_TXT[s]; b.title = SYNC_TXT[s];
+  R.state = s; const b = $("#sync"); b.dataset.s = s; $("#syncTxt").textContent = SYNC_TXT[s]; b.title = syncDetail(); b.setAttribute("aria-label", syncDetail());
   const el = $("#storeState"); if (el) el.innerHTML = storeLine();
 }
 const storeLine = () => {
@@ -2658,6 +2677,51 @@ const sheet = (title, acts, text) => openDlg(
       '<span class="sheet-arrow" aria-hidden="true">›</span></button>';
   }).join('') + '</div><div class="foot"><button type="button" class="btn ghost" data-r="">Close</button></div>',
   (r, fin) => fin(r || null));
+// Desktop: a small menu anchored to the ⋯ button. Phones keep the bottom sheet, which suits thumbs.
+const POP_WIDE = window.matchMedia("(min-width: 821px)");
+function menu(anchor, title, acts, text) {
+  if (!anchor || !POP_WIDE.matches) return sheet(title, acts, text);
+  return new Promise(res => {
+    document.querySelectorAll(".popmenu").forEach(m => m.remove());
+    const items = acts.filter(Boolean), safe = items.filter(a => !a[2]), danger = items.filter(a => a[2]);
+    const btn = a => `<button type="button" role="menuitem" class="popmenu-item${a[2] ? " danger" : ""}" data-r="${esc(a[0])}" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[a[0]] || '<path d="M5 12h14"/>'}</svg><span>${esc(a[1])}</span></button>`;
+    const m = document.createElement("div");
+    m.className = "popmenu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", title);
+    m.innerHTML = safe.map(btn).join("") + (danger.length && safe.length ? '<div class="popmenu-sep" role="separator"></div>' : "") + danger.map(btn).join("");
+    document.body.appendChild(m);
+    const r = anchor.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8));
+    const top = r.bottom + 6 + h <= innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h);
+    m.style.left = left + "px"; m.style.top = top + "px";
+    anchor.setAttribute("aria-expanded", "true");
+    const list = [...m.querySelectorAll(".popmenu-item")];
+    let done = false;
+    const close = v => {
+      if (done) return; done = true; m.remove(); anchor.removeAttribute("aria-expanded");
+      document.removeEventListener("pointerdown", outside, true); document.removeEventListener("keydown", keys, true);
+      window.removeEventListener("resize", dismiss); document.removeEventListener("scroll", dismiss, true);
+      if (v === null) anchor.focus({ preventScroll: true });
+      res(v);
+    };
+    const dismiss = () => close(null);
+    // A press on the ⋯ button itself closes the menu; remember it so the click that follows doesn't reopen it.
+    const outside = e => { if (!m.contains(e.target)) { if (anchor.contains(e.target)) anchor._menuClosedAt = Date.now(); close(null); } };
+    const keys = e => {
+      const i = list.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(null); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === "Home") { e.preventDefault(); list[0].focus(); }
+      else if (e.key === "End") { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (e.key === "Tab") close(null);
+    };
+    m.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) { e.stopPropagation(); close(b.dataset.r); } });
+    // The click that opened the menu has already finished, so listeners can attach right away (no tick where keys are lost).
+    document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", keys, true);
+    window.addEventListener("resize", dismiss); document.addEventListener("scroll", dismiss, true);
+    list[0] && list[0].focus({ preventScroll: true });
+  });
+}
 const confirmDlg = (title, text, ok, danger) => openDlg(
   `<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="foot"><button type="button" class="btn ghost" data-r="no" autofocus>Cancel</button><button type="button" class="btn ${danger ? "danger" : "pri"}" data-r="ok">${esc(ok)}</button></div>`,
   (r, fin) => fin(r === "ok"));
@@ -2998,7 +3062,7 @@ function svSideHtml(cur) {
     }).join("")}</div>`;
 }
 function svRowHtml(s, t, i) {
-  const done = isDone(i.id), rev = isRev(i.id), cur = ui.svSel !== "general" && i.id === ui.focusItem;
+  const done = isDone(i.id), rev = isRev(i.id), cur = ui.svSel !== "general" && !ui.svNone && i.id === ui.focusItem;
   return `<div class="item sv-row ${done ? "done" : ""}" draggable="true" data-id="${i.id}" data-tid="${t.id}" id="it-${i.id}" aria-current="${cur}">
       <button type="button" class="sv-ck" data-act="sv-done" data-id="${i.id}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}: ${esc(i.q)}">${FM_ICON.check}</button>
       <button type="button" class="qb sv-q" data-act="focus-item" data-id="${i.id}"><span class="sv-qt">${esc(i.q)}</span>${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</button>
@@ -3035,7 +3099,7 @@ function renderStudy3(s) {
   const tags = [...new Set(all.flatMap(i => i.tags || []))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
   if (ui.tag && !tags.includes(ui.tag)) ui.tag = "";
   const filtering = ui.filter !== "all" || !!ui.tag;
-  const selected = fmPick(all);
+  const selected = ui.svNone ? null : fmPick(all);
   // A new selection (Next, Mark as Done, search) must be visible: reopen its topic if the user had collapsed it.
   const selChanged = selected && selected.id !== svLastSel;
   if (selChanged) { const ft = findItem(selected.id); if (ft && ui.openT[ft.t.id] === 0) { delete ui.openT[ft.t.id]; saveUi(); } }
@@ -3068,7 +3132,8 @@ function renderStudy3(s) {
     const topics = s.topics.map(t => {
       const its = t.items.filter(matches); shown += its.length;
       if (filtering && !its.length) return "";
-      const open = topicIsOpen(t, filtering) || (!filtering && ui.openT[t.id] === undefined && selected && t.items.some(i => i.id === selected.id));
+      // The topic of the open (or just-closed) question stays expanded, so closing a question doesn't collapse the list.
+      const open = topicIsOpen(t, filtering) || (!filtering && ui.openT[t.id] === undefined && t.items.some(i => i.id === (selected ? selected.id : ui.focusItem)));
       const td = t.items.filter(i => isDone(i.id)).length;
       return `<section class="topic sv-topic ${open ? "open" : ""}" data-tid="${t.id}" draggable="${!filtering}">
           <div class="sv-th"><button type="button" class="sv-tt" data-act="topic" aria-expanded="${open}">${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="sv-tn">${td} / ${t.items.length}</span></button><button type="button" class="sv-tmenu" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">${FM_ICON.more}</button></div>
@@ -3082,7 +3147,7 @@ function renderStudy3(s) {
   if (selChanged) { const row = $("#it-" + selected.id); if (row) row.scrollIntoView({ block: "nearest" }); }
   if (ui.svSel === "general") detail.innerHTML = svGeneralHtml();
   else if (selected) detail.innerHTML = fmCardHtml(all, findItem(selected.id), "panel");
-  else detail.innerHTML = `<div class="sv-detail-empty">${SV_ICON.doc}<b>No question selected</b><p>Add a question to this section to start writing notes.</p></div>`;
+  else detail.innerHTML = `<div class="sv-detail-empty">${SV_ICON.doc}<b>No question selected</b><p>${all.length ? "Pick a question to open its notes, answer and resources." : "Add a question to this section to start writing notes."}</p></div>`;
 }
 function fmAgo(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
@@ -3446,9 +3511,9 @@ async function resetProgress(sid) {
   touchMeta(m => { if (!ids) { m.done = {}; m.rev = {}; } else ids.forEach(id => { delete m.done[id]; delete m.rev[id]; }); });
   toast(r === "sec" ? "Progress reset for " + s.name : "All progress reset"); render();
 }
-async function sectionMenu(sid) {
+async function sectionMenu(sid, anchor) {
   const s = sec(sid), o = order(), pos = o.indexOf(sid);
-  const r = await sheet(s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default content"], ["del", "Delete section", 1]], "Manage this section");
+  const r = await menu(anchor, s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default content"], ["del", "Delete section", 1]], "Manage this section");
   if (r === "rename") { const v = await formDlg("Rename section", [{ name: "n", label: "Section name", value: s.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.name = v.n.trim()); render(); } }
   else if (r === "desc") { const v = await formDlg("Section description", [{ name: "d", label: "One line about this section", value: s.desc || "" }], "Save"); if (v) { touchSec(sid, x => x.desc = v.d.trim()); render(); } }
   else if (r === "up" || r === "down") { touchMeta(m => { const a = order(), i = a.indexOf(sid), j = i + (r === "up" ? -1 : 1); [a[i], a[j]] = [a[j], a[i]]; m.order = a; }); render(); }
@@ -3465,9 +3530,9 @@ async function sectionMenu(sid) {
     }
   }
 }
-async function topicMenu(sid, tid) {
+async function topicMenu(sid, tid, anchor) {
   const s = sec(sid), ti = s.topics.findIndex(t => t.id === tid), t = s.topics[ti];
-  const r = await sheet(t.name, [["rename", "Rename topic"], ["addq", "Add questions"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], ["del", "Delete topic", 1]]);
+  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addq", "Add questions"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], ["del", "Delete topic", 1]]);
   if (r === "rename") { const v = await formDlg("Rename topic", [{ name: "n", label: "Topic name", value: t.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.topics[ti].name = v.n.trim()); render(); } }
   else if (r === "addq") addQuestions(sid, tid);
   else if (r === "up" || r === "down") { touchSec(sid, x => { const j = ti + (r === "up" ? -1 : 1); [x.topics[ti], x.topics[j]] = [x.topics[j], x.topics[ti]]; }); render(); }
@@ -3487,14 +3552,19 @@ document.addEventListener("click", async e => {
   if (b.closest(".sv-create-more")) b.closest(".sv-create-more").open = false;
   switch (act) {
     case "view": if (!saveEdit(true)) return; go(b.dataset.v === "study" ? "sec-" + (ui.last || order()[0] || "") : b.dataset.v); break;
-    case "go-data": if (R.state === "error") { toast("Retrying…"); flush(); } else go("data"); break;
-    case "sec": saveEdit(true); searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
+    // The sync indicator only acts when something needs attention; Storage is reached from its own tab.
+    case "go-data":
+      if (R.state === "error") { toast("Retrying…"); R.tries = 0; flush(); }
+      else if (R.state === "local") go("data");
+      else toast(syncDetail());
+      break;
+    case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg("Add a section", [{ name: "n", label: "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; go("sec-" + nid); break; }
     case "addtopic": { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
     case "outline": pasteOutline(sid); break;
     case "addq": addQuestions(sid, tid); break;
-    case "smenu": sectionMenu(sid); break;
-    case "tmenu": topicMenu(sid, tid); break;
+    case "smenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; sectionMenu(sid, b); break;
+    case "tmenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; topicMenu(sid, tid, b); break;
     case "topic": {
       const s = sec(sid), filtering = ui.filter !== "all" || !!ui.tag;
       const t = s && s.topics.find(x => x.id === tid);
@@ -3561,7 +3631,7 @@ document.addEventListener("click", async e => {
     }
     case "fm-edit": fmEditMode(b.dataset.field); break;
     case "sv-done": { const did = b.dataset.id; touchMeta(m => { if (m.done[did]) delete m.done[did]; else m.done[did] = 1; }); render(); break; }
-    case "sv-general": if (editing && !saveEdit(true)) return; ui.svSel = "general"; saveUi(); render(); break;
+    case "sv-general": if (editing && !saveEdit(true)) return; if (ui.svSel === "general") { ui.svSel = null; ui.svNone = true; } else ui.svSel = "general"; saveUi(); render(); break;
     case "sv-filters": ui.svFilters = !ui.svFilters; saveUi(); render(); break;
     case "sv-create": {
       const cs = sec(sid); if (!cs) { $('[data-act="addsec"]') && $('[data-act="addsec"]').click(); break; }
@@ -3575,9 +3645,11 @@ document.addEventListener("click", async e => {
     case "fm-full": { const box = b.closest(".fm-editor-box"); if (document.fullscreenElement) document.exitFullscreen(); else if (box && box.requestFullscreen) box.requestFullscreen().then(() => fmEditMode(b.dataset.field)).catch(() => {}); break; }
     case "focus-item": {
       if (editing && !saveEdit(true)) return;
-      ui.focusItem = b.dataset.id; ui.svSel = null; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
+      // Clicking the open question again in the Study view closes it.
+      if (document.body.classList.contains("sv3") && !ui.svSel && !ui.svNone && b.dataset.id === ui.focusItem) { ui.svNone = true; saveUi(); render(); break; }
+      ui.focusItem = b.dataset.id; ui.svSel = null; ui.svNone = false; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(ui.focusItem); saveUi(); render(); break;
     }
-    case "focus-prev": case "focus-next": {
+    case "focus-prev": case "focus-next": { ui.svNone = false;
       if (editing && !saveEdit(true)) return;
       const items = itemsOf(sec(route().id)), at = items.findIndex(i => i.id === ui.focusItem);
       const nextAt = at + (act === "focus-prev" ? -1 : 1);
@@ -3593,7 +3665,7 @@ document.addEventListener("click", async e => {
       if (pending) ui.focusItem = pending.id;
       openI.clear(); if (ui.focusItem) openI.add(ui.focusItem); saveUi(); render(); break;
     }
-    case "focus": ui.focus = !ui.focus; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } saveUi(); render(); window.scrollTo(0, 0); break;
+    case "focus": ui.svNone = false; ui.focus = !ui.focus; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } saveUi(); render(); window.scrollTo(0, 0); break;
     case "reset": resetProgress(sid); break;
     case "resetall": resetProgress(r.v === "study" ? sid : null); break;
     case "revsec": saveEdit(true); ui.rv = Object.assign(rvOpts(), { scope: sid }); saveUi(); rv = null; go("revise"); window.scrollTo(0, 0); break;
@@ -3820,6 +3892,9 @@ document.addEventListener("keydown", e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
     if (e.key === "Enter" && e.target.dataset && e.target.dataset.act === "fm-edit") { e.preventDefault(); fmEditMode(e.target.dataset.field); return; }
     if (typing && e.key === "Escape" && e.target.classList.contains("fm-text")) { e.preventDefault(); e.target.blur(); return; }
+    // Esc closes the innermost thing first: an open Create dropdown before the open question.
+    if (e.key === "Escape") { const dd = document.querySelector(".sv-create-more[open]"); if (dd) { e.preventDefault(); dd.open = false; dd.querySelector("summary").focus(); return; } }
+    if (!typing && e.key === "Escape" && !ui.focus && (ui.svSel || !ui.svNone)) { e.preventDefault(); if (editing && !saveEdit(true)) return; ui.svSel = null; ui.svNone = true; saveUi(); render(); return; }
     if (!typing && e.key === "Escape" && ui.focus) { e.preventDefault(); ui.focus = false; saveUi(); render(); return; }
     if (!typing && ["j","ArrowRight"].includes(e.key) && (!e.altKey || e.key === "j")) { e.preventDefault(); const b = $('[data-act="focus-next"]:not(:disabled)'); if (b) b.click(); return; }
     if (!typing && ["k","ArrowLeft"].includes(e.key) && (!e.altKey || e.key === "k")) { e.preventDefault(); const b = $('[data-act="focus-prev"]:not(:disabled)'); if (b) b.click(); return; }
