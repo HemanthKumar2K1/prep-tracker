@@ -2573,6 +2573,7 @@ function focusPanelHtml(found) {
 }
 function renderFocus(s, all, dn) {
   const main = $("#main");
+  main.dataset.v = "focus";
   let selected = all.find(i => i.id === ui.focusItem);
   if (!selected) selected = all.find(i => !isDone(i.id)) || all[0] || null;
   if (selected) { ui.focusItem = selected.id; openI.clear(); openI.add(selected.id); }
