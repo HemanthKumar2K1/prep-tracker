@@ -2725,7 +2725,10 @@ const MENU_ICON = {
   del:'<path d="M3 6h18"/><path d="M8 6V4h8v2m3 0-1 14H6L5 6"/><path d="M10 11v5m4-5v5"/>',
   addq:'<path d="M12 5v14M5 12h14"/>',
   sec:'<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8"/>',
-  all:'<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>'
+  all:'<path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/>',
+  tags:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'
 };
 const MENU_HELP = {exp:"Export this content as a Markdown file",reset:"Clear completed and revision marks only",restore:"Replace edits with the original built-in content",del:"Remove this item and its contents"};
 const sheet = (title, acts, text) => openDlg(
@@ -3038,7 +3041,7 @@ function fmCardHtml(all, found, mode) {
         <span class="fm-done-ic" role="img" data-done="${done}" aria-label="${done ? "Completed" : "Not completed yet"}" title="${done ? "Completed" : "Not completed yet"}">${FM_ICON.check}</span>
         <h1>${esc(i.q)}</h1>
         <button type="button" class="fm-icon-btn fm-star" data-act="focus-flag" data-id="${i.id}" aria-pressed="${rev}" title="${rev ? "Starred to revise (R)" : "Star to revise (R)"}" aria-label="Star to revise">${FM_ICON.star}</button>
-        <button type="button" class="fm-icon-btn" data-act="edit" data-id="${i.id}" title="Edit question details" aria-label="Edit question details">${FM_ICON.more}</button>
+        <button type="button" class="fm-icon-btn" data-act="qmenu" data-id="${i.id}" aria-haspopup="menu" title="More actions" aria-label="More actions for this question">${FM_ICON.more}</button>
       </div>
       <div class="fm-tags">${(i.tags || []).map(t => `<span class="tag fm-tag t-${esc(t)}">${esc(mode === "focus" ? (FM_TAG_LABEL[t] || t) : t)}</span>`).join("")}<button type="button" class="fm-addtag" data-act="edit" data-id="${i.id}" data-focus="tags">+ Add tag</button></div>
       <div class="fm-tabs" role="tablist" aria-label="Question workspace">${tabs}</div>
@@ -3604,6 +3607,34 @@ async function sectionMenu(sid, anchor) {
     }
   }
 }
+function openEdit(id, focus) {
+  startEdit(id); render();
+  const el = $("#it-" + id); if (el && !document.body.classList.contains("sv3")) el.scrollIntoView({ block: "start" });
+  const a = $(focus === "tags" ? "#e_t" : "#e_a"); if (a) { a.focus({ preventScroll: true }); if (focus === "tags") a.scrollIntoView({ block: "center" }); }
+}
+async function deleteQuestion(id) {
+  const f = findItem(id); if (!f) return;
+  if (!(await confirmDlg("Delete this question?", "“" + f.i.q + "” and its answer are removed.", "Delete", true))) return;
+  editing = null;
+  touchSec(f.s.id, s => { const t = s.topics.find(t => t.id === f.t.id), at = t.items.findIndex(x => x.id === id); if (at >= 0) t.items.splice(at, 1); });
+  touchMeta(m => { delete m.done[id]; delete m.rev[id]; });
+  if (ui.focusItem === id) { ui.focusItem = null; saveUi(); }
+  render();
+}
+// The question's ⋯ (detail panel and Focus Mode) opens a menu; editing is one choice in it, not the button's only job.
+async function questionMenu(id, anchor) {
+  const f = findItem(id); if (!f) return;
+  const items = f.t.items, at = items.findIndex(x => x.id === id), isEd = editing && editing.id === id;
+  const r = await menu(anchor, f.i.q, [
+    !isEd && ["edit", "Edit question and answer"], !isEd && ["tags", "Edit tags"],
+    at > 0 && ["up", "Move up"], at < items.length - 1 && ["down", "Move down"],
+    ["copy", "Copy question"], ["del", "Delete question", 1]], "Question actions");
+  if (r === "edit") openEdit(id);
+  else if (r === "tags") openEdit(id, "tags");
+  else if (r === "up" || r === "down") { touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), i = t.items.findIndex(y => y.id === id), j = i + (r === "up" ? -1 : 1); if (i >= 0 && t.items[j]) [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; }); render(); toast(r === "up" ? "Moved up" : "Moved down"); }
+  else if (r === "copy") { try { await navigator.clipboard.writeText(f.i.q); toast("Question copied"); } catch (err) { toast("Copy failed"); } }
+  else if (r === "del") deleteQuestion(id);
+}
 async function topicMenu(sid, tid, anchor) {
   const s = sec(sid), ti = s.topics.findIndex(t => t.id === tid), t = s.topics[ti];
   const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addq", "Add questions"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], ["del", "Delete topic", 1]]);
@@ -3670,12 +3701,13 @@ document.addEventListener("click", async e => {
       break;
     }
     case "addfu": startEdit(id); render(); { const a = $("#e_f"); if (a) { a.scrollIntoView({ block: "center" }); a.focus({ preventScroll: true }); } } break;
-    case "edit": startEdit(id); render(); { const el = $("#it-" + id); if (el && !document.body.classList.contains("sv3")) el.scrollIntoView({ block: "start" }); const a = $(b.dataset.focus === "tags" ? "#e_t" : "#e_a"); if (a) { a.focus({ preventScroll: true }); if (b.dataset.focus === "tags") a.scrollIntoView({ block: "center" }); } } break;
+    case "edit": openEdit(id, b.dataset.focus); break;
+    case "qmenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; questionMenu(b.dataset.id || id, b); break;
     case "save": if (saveEdit(false)) { toast("Saved"); render(); } break;
     case "cancel": editing = null; render(); break;
     case "tagtoggle": { const inp = $("#e_t"), cur = parseTags(inp.value), t = b.dataset.t; inp.value = (cur.includes(t) ? cur.filter(x => x !== t) : cur.concat(t)).join(" "); b.setAttribute("aria-pressed", String(!cur.includes(t))); break; }
     case "iup": case "idown": { grabDraft(); const f = findItem(id), j = f.idx + (act === "iup" ? -1 : 1); if (j < 0 || j >= f.t.items.length) return toast(act === "iup" ? "Already first" : "Already last"); touchSec(f.s.id, s => { const it = s.topics.find(t => t.id === f.t.id).items; [it[f.idx], it[j]] = [it[j], it[f.idx]]; }); render(); break; }
-    case "idel": { const f = findItem(id); if (!(await confirmDlg("Delete this question?", "“" + f.i.q + "” and its answer are removed.", "Delete", true))) return; editing = null; touchSec(f.s.id, s => s.topics.find(t => t.id === f.t.id).items.splice(f.idx, 1)); touchMeta(m => { delete m.done[id]; delete m.rev[id]; }); render(); break; }
+    case "idel": deleteQuestion(id); break;
     case "focus-tab": ui.focusTab = ["notes","answer","resources","revision"].includes(b.dataset.tab) ? b.dataset.tab : "notes"; saveUi(); render(); break;
     case "focus-flag": {
       const fid = b.dataset.id || ui.focusItem;
