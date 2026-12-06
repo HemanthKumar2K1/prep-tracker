@@ -98,6 +98,11 @@ button{cursor:pointer}
 .sec[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sec[aria-current="true"] .mt{color:var(--bg);opacity:.8}
 .sec.addsec{min-width:0;border-style:dashed;background:none;color:var(--accent);font-weight:700;display:flex;align-items:center}
+.sec.addsec{order:-1;min-width:44px;width:44px;height:44px;padding:0;justify-content:center;border-style:solid;border-radius:12px;flex:none}
+.sec.addsec svg{width:20px;height:20px;display:block}
+.sec[draggable="true"]{cursor:grab;touch-action:pan-y}
+.sec.is-dragging{opacity:.45;cursor:grabbing}
+.sec.drop-target{outline:2px dashed var(--accent);outline-offset:2px}
 
 .search{width:100%;margin-top:10px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:1rem}
 
@@ -2401,12 +2406,13 @@ function segmentHtml(s, compact = false) {
   }).join("");
 }
 function stripHtml(cur) {
-  return sections().map(s => {
+  const add = `<button type="button" class="sec addsec" data-act="addsec" title="Create section" aria-label="Create section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`;
+  return add + sections().map(s => {
     const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length;
     const pct = it.length ? Math.round(d * 100 / it.length) : 0;
     const segments = segmentHtml(s, true);
-    return `<button type="button" class="sec" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}"><span class="nm">${esc(s.name)}</span><span class="mt"><span>${d}/${it.length}</span><span>${pct}%</span></span><span class="mini" aria-label="${pct}% complete">${segments || `<span><i></i></span>`}</span></button>`;
-  }).join("") + `<button type="button" class="sec addsec" data-act="addsec">+ Add section</button>`;
+    return `<button type="button" class="sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" title="Drag to reorder"><span class="nm">${esc(s.name)}</span><span class="mt"><span>${d}/${it.length}</span><span>${pct}%</span></span><span class="mini" aria-label="${pct}% complete">${segments || `<span><i></i></span>`}</span></button>`;
+  }).join("");
 }
 function topicIsOpen(t, filtering) {
   // Explicit open/closed choice wins over automatic opening for filters or focus.
@@ -2865,6 +2871,44 @@ document.addEventListener("click", async e => {
     case "imppaste": { const v = await formDlg("Paste Markdown", [{ name: "m", label: "Markdown", type: "textarea", placeholder: "# Kafka\n\n## Basics\n\n### What is a partition?\nAn ordered log…" }], "Import"); if (v && v.m.trim()) runImport([["Imported", v.m]]); break; }
     case "restore": { const d = DEF[b.dataset.id]; if (!(await confirmDlg("Restore “" + d.name + "”?", "The original questions and answers come back. Your edits to this section are removed.", "Restore", true))) return; if (S.secs[d.id]) dropSecOverride(d.id); touchMeta(m => { if (!m.order.includes(d.id)) m.order.push(d.id); }); render(); toast("Restored"); break; }
   }
+});
+let draggedSectionId = null;
+document.addEventListener("dragstart", e => {
+  const card = e.target.closest(".sec[draggable='true'][data-id]");
+  if (!card) return;
+  draggedSectionId = card.dataset.id;
+  card.classList.add("is-dragging");
+  if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", draggedSectionId); }
+});
+document.addEventListener("dragover", e => {
+  const target = e.target.closest(".sec[draggable='true'][data-id]");
+  if (!target || !draggedSectionId || target.dataset.id === draggedSectionId) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+  document.querySelectorAll(".sec.drop-target").forEach(x => x.classList.remove("drop-target"));
+  target.classList.add("drop-target");
+});
+document.addEventListener("drop", e => {
+  const target = e.target.closest(".sec[draggable='true'][data-id]");
+  if (!target || !draggedSectionId) return;
+  e.preventDefault();
+  const fromId = draggedSectionId, toId = target.dataset.id;
+  if (fromId !== toId) {
+    touchMeta(m => {
+      const a = order(), from = a.indexOf(fromId), to = a.indexOf(toId);
+      if (from < 0 || to < 0) return;
+      const [moved] = a.splice(from, 1);
+      a.splice(to, 0, moved);
+      m.order = a;
+    });
+    render();
+  }
+  draggedSectionId = null;
+  document.querySelectorAll(".sec.is-dragging,.sec.drop-target").forEach(x => x.classList.remove("is-dragging","drop-target"));
+});
+document.addEventListener("dragend", () => {
+  draggedSectionId = null;
+  document.querySelectorAll(".sec.is-dragging,.sec.drop-target").forEach(x => x.classList.remove("is-dragging","drop-target"));
 });
 document.addEventListener("input", e => {
   const t = e.target;
