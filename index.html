@@ -299,6 +299,38 @@ dialog::backdrop{background:rgba(8,14,12,.55)}
 :root[data-theme="neetcode"] .th{background:var(--sunk)}
 :root[data-theme="neetcode"] .btn,:root[data-theme="neetcode"] .sec,:root[data-theme="neetcode"] .search{border-radius:6px}
 
+/* Notebook: warm beige note app, plum headings, teal links,
+   each section card gets its own pastel like a coloured folder. */
+:root[data-theme="notebook"]{
+  --bg:#EEE6DF;--surface:#F5EFEA;--sunk:#E6DDD5;--ink:#3B3440;--muted:#655C66;--line:#DCD1C8;
+  --accent:#276A75;--accent-soft:#DCEBEC;--on-accent:#FFFFFF;--flag:#B0702A;--flag-soft:#F6E3C8;
+  --cv:#7B5EA7;--cv-soft:#E9E0F2;--danger:#B5473F;--danger-soft:#F4DDD8;--code-bg:#E9E1D9;
+  --t-k:#7B5EA7;--t-s:#4E8B3A;--t-c:#8D8389;--t-n:#B4541A;--t-t:#2E6684;--t-f:#276A75;--t-a:#B5617A;
+  --nb-head:#4F4166;
+  --shadow:0 12px 32px rgba(60,45,40,.16);
+  color-scheme:light;
+}
+:root[data-theme="notebook"] body{font-family:"Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+:root[data-theme="notebook"] h1,:root[data-theme="notebook"] h2,:root[data-theme="notebook"] h3{font-family:inherit;font-weight:700;color:var(--nb-head);letter-spacing:-.005em}
+:root[data-theme="notebook"] a{color:var(--accent)}
+:root[data-theme="notebook"] .th{background-color:var(--sunk)}
+/* coloured section cards (rail, strip and sidebar) */
+html[data-theme="notebook"] body .sec:not(.addsec){background:var(--sec-bg,var(--surface));border-color:transparent;color:var(--sec-ink,var(--ink))}
+html[data-theme="notebook"] body .sec:not(.addsec) :is(.nm,.mt,.sv-sec-name,.sv-sec-meta,.sv-sec-meta b,.sv-sec-ini){color:inherit}
+html[data-theme="notebook"] body .sec:not(.addsec) :is(.mt,.sv-sec-meta){opacity:.82}
+html[data-theme="notebook"] body .sec:not(.addsec)[aria-current="true"]{background:var(--sec-bg,var(--surface));color:var(--sec-ink,var(--ink));border-color:transparent;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nb-head)}
+html[data-theme="notebook"] body .sec:not(.addsec)[aria-current="true"] :is(.mt,.sv-sec-meta){opacity:.9}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+1 of .sec:not(.addsec)){--sec-bg:#F8C6A3;--sec-ink:#3A2A20}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+2 of .sec:not(.addsec)){--sec-bg:#A0536A;--sec-ink:#FFFFFF}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+3 of .sec:not(.addsec)){--sec-bg:#B35B55;--sec-ink:#FFFFFF}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+4 of .sec:not(.addsec)){--sec-bg:#FBE3A0;--sec-ink:#3A3020}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+5 of .sec:not(.addsec)){--sec-bg:#D8EDB0;--sec-ink:#2F3A20}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+6 of .sec:not(.addsec)){--sec-bg:#3A7883;--sec-ink:#FFFFFF}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+7 of .sec:not(.addsec)){--sec-bg:#2E6684;--sec-ink:#FFFFFF}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+8 of .sec:not(.addsec)){--sec-bg:#CFE4F4;--sec-ink:#23364A}
+html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+9 of .sec:not(.addsec)){--sec-bg:#7D619D;--sec-ink:#FFFFFF}
+:root[data-theme="notebook"] .btn.pri{box-shadow:0 1px 0 rgba(0,0,0,.08)}
+
 .theme-control{display:inline-flex;align-items:center;gap:7px;margin-left:12px;vertical-align:middle}
 .theme-control label{font-size:.82rem;color:var(--muted);font-weight:700}
 .theme-control select{max-width:175px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 9px;font-size:.84rem}
@@ -449,6 +481,10 @@ body.focus[data-w="full"] .wrap{max-width:none}
 .ghform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
 .ghform label{display:grid;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted)}
 .ghform label.wide{grid-column:1/-1}
+.qsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.qsteps>li:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qsteps .ghform{margin:0}
+.qsteps a.btn{text-decoration:none;color:var(--accent)}
 .ghform input{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 11px;font-size:.95rem;font-weight:400;color:var(--ink)}
 #storeState code,#storeState a{color:var(--accent)}
 
@@ -2587,13 +2623,34 @@ async function ghPut(keys) {
   if (!r.ok) throw new GhError(r.status, await ghMsg(r));
   const j = await r.json(); R.sha = j.content.sha; R.url = (j.commit && j.commit.html_url) || ""; R.at = Date.now(); R.missing = false;
 }
+const GH_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=repo&description=Prep%20Tracker";
+// Creates (or reuses) a private repo with the given token, then returns the GH settings for it.
+async function ghCreateRepo(token, name) {
+  const h = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  const call = async (url, opt) => { const r = await timeout(fetch("https://api.github.com" + url, Object.assign({ headers: h, cache: "no-store" }, opt)), 20000); return r; };
+  const ru = await call("/user");
+  if (!ru.ok) throw new GhError(ru.status, await ghMsg(ru));
+  const login = (await ru.json()).login;
+  let r = await call("/user/repos", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, h),
+    body: JSON.stringify({ name, private: true, auto_init: true, description: "Data for Preparation Tracker" }) });
+  let repo, created = r.status === 201;
+  if (created) repo = await r.json();
+  else if (r.status === 422) { // name taken: reuse only if it is the user's own private repo
+    r = await call("/repos/" + encodeURIComponent(login) + "/" + encodeURIComponent(name));
+    if (!r.ok) throw new GhError(r.status, await ghMsg(r));
+    repo = await r.json();
+    if (!repo.private) throw new GhError(0, login + "/" + name + " already exists and is public. Pick another name.");
+  } else throw new GhError(r.status, await ghMsg(r));
+  return { created, gh: { owner: login, repo: repo.name || name, branch: repo.default_branch || "main", path: "data.json", token } };
+}
 function ghErrText(e) {
   if (e && e.code === "timeout") return "GitHub did not answer in time. Check your connection.";
   if (e instanceof GhError) {
     if (e.status === 401) return "GitHub says the token is wrong or expired (401). Update it in Storage.";
     if (e.status === 403) return "GitHub refused access (403). The token needs Contents: Read and write on this repo.";
     if (e.status === 404) return "Repo or file not found (404). Check owner, repo, branch and path.";
-    return "GitHub error " + (e.status || "") + ": " + e.message;
+    if (!e.status) return e.message;
+    return "GitHub error " + e.status + ": " + e.message;
   }
   return "Network error: " + ((e && e.message) || e);
 }
@@ -2923,7 +2980,7 @@ const textOut = (title, text, note) => openDlg(
 /* ---------- display: width + text size ---------- */
 const WIDTHS = [["narrow", "Narrow"], ["medium", "Medium"], ["wide", "Wide"], ["full", "Full screen"]];
 const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["xl", "Extra large"]];
-const THEMES = [["light", "Light", "#F5F7FB", "#2563EB"], ["dark", "Dark", "#0E1312", "#63CDB2"], ["neetcode", "NeetCode", "#181818", "#36C76A"]];
+const THEMES = [["light", "Light", "#F5F7FB", "#2563EB"], ["dark", "Dark", "#0E1312", "#63CDB2"], ["neetcode", "NeetCode", "#181818", "#36C76A"], ["notebook", "Notebook", "#EEE6DF", "#276A75"]];
 function applyTheme() {
   // Retired themes move to the closest one that remains, once, and the choice is saved.
   const retired = { leetcode: "neetcode", algomonster: "neetcode", tuf: "neetcode", classic: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" };
@@ -3536,6 +3593,12 @@ function renderData() {
     <ul class="conflicts">${conflicts.map((c, n) => `<li><span><b>${esc(c.name || c.id)}</b> · ${new Date(c.at).toLocaleString()}</span><button type="button" class="btn sm" data-act="cfdl" data-n="${n}">Download</button></li>`).join("")}</ul>
     <div class="acts"><button type="button" class="btn sm danger" data-act="cfclear">Discard all backups</button></div></div>` : "";
   main.innerHTML = `<div class="layout">${conflictCard}
+  ${ghOn() ? "" : `<div class="card quick"><h3>Quick setup: new private repo</h3><p>Two steps. Your data stays in a private repo only you can see.</p>
+    <ol class="qsteps"><li><a class="btn" href="${GH_TOKEN_URL}" target="_blank" rel="noopener">1. Get a token on GitHub</a><span class="note">The page opens with the scope set. Click <b>Generate token</b> and copy it.</span></li>
+    <li class="ghform"><label class="wide">2. Paste the token<input type="password" id="gh_qtoken" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
+      <label>Repo name<input type="text" id="gh_qrepo" value="prep-tracker-data" autocomplete="off" spellcheck="false"></label></li></ol>
+    <div class="acts"><button type="button" class="btn pri" data-act="ghcreate">Create private repo and connect</button></div>
+    <p class="note" id="ghQOut"></p></div>`}
   <div class="card"><h3>GitHub storage</h3><p id="storeState">${storeLine()}</p>
     <div class="ghform">
       <label>Owner (user or org)<input type="text" id="gh_owner" value="${esc(GH.owner)}" autocomplete="off" spellcheck="false"></label>
@@ -4010,7 +4073,7 @@ document.addEventListener("click", async e => {
     case "display": displayDlg(); break;
     case "theme": {
       const theme = b.value;
-      if (["leetcode", "classic", "light", "algomonster", "neetcode", "tuf"].includes(theme)) {
+      if (["leetcode", "classic", "light", "algomonster", "neetcode", "tuf", "notebook"].includes(theme)) {
         ui.theme = theme; saveUi(); applyTheme();
       }
       break;
@@ -4108,6 +4171,25 @@ document.addEventListener("click", async e => {
     case "ghsave": {
       GH = { owner: $("#gh_owner").value.trim(), repo: $("#gh_repo").value.trim(), branch: $("#gh_branch").value.trim() || "main", path: ($("#gh_path").value.trim() || "data.json").replace(/^\/+/, ""), token: $("#gh_token").value.trim() };
       lsSet(GHK, GH); R.sha = null; await initRemote(); if (R.state === "synced") toast("Connected to GitHub"); render(); break;
+    }
+    case "ghcreate": {
+      const out = $("#ghQOut"), tok = $("#gh_qtoken").value.trim(), name = $("#gh_qrepo").value.trim() || "prep-tracker-data";
+      if (!tok) { out.textContent = "Paste the token from step 1 first."; $("#gh_qtoken").focus(); break; }
+      if (!/^[A-Za-z0-9._-]{1,100}$/.test(name)) { out.textContent = "Repo name can use letters, numbers, . _ and - only."; break; }
+      b.disabled = true; out.textContent = "Creating private repo…";
+      try {
+        const res = await ghCreateRepo(tok, name);
+        GH = res.gh; lsSet(GHK, GH); R.sha = null;
+        // brand-new repo has no data.json: write this browser's tracker there, even if it is empty
+        if (res.created) { R.col = true; R.missing = true; markAllDirty(); persistLocal(); await flush(); }
+        else await initRemote(); // existing repo: pull and merge, never overwrite blindly
+        if (R.state === "synced") toast((res.created ? "Created " : "Connected to ") + GH.owner + "/" + GH.repo);
+        render();
+      } catch (err) {
+        out.textContent = err instanceof GhError && err.status === 403 ? "GitHub refused (403). The token needs the 'repo' scope; use the link in step 1." : ghErrText(err);
+        b.disabled = false;
+      }
+      break;
     }
     case "ghtest": {
       const prev = GH, out = $("#ghOut");
