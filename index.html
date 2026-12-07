@@ -320,15 +320,15 @@ html[data-theme^="notebook"] body .sec:not(.addsec) :is(.nm,.mt,.sv-sec-name,.sv
 html[data-theme^="notebook"] body .sec:not(.addsec) :is(.mt,.sv-sec-meta){opacity:.82}
 html[data-theme^="notebook"] body .sec:not(.addsec)[aria-current="true"]{background:var(--sec-bg,var(--surface));color:var(--sec-ink,var(--ink));border-color:transparent;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nb-head)}
 html[data-theme^="notebook"] body .sec:not(.addsec)[aria-current="true"] :is(.mt,.sv-sec-meta){opacity:.9}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+1 of .sec:not(.addsec)){--sec-bg:#F8C6A3;--sec-ink:#3A2A20}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+2 of .sec:not(.addsec)){--sec-bg:#A0536A;--sec-ink:#FFFFFF}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+3 of .sec:not(.addsec)){--sec-bg:#B35B55;--sec-ink:#FFFFFF}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+4 of .sec:not(.addsec)){--sec-bg:#FBE3A0;--sec-ink:#3A3020}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+5 of .sec:not(.addsec)){--sec-bg:#D8EDB0;--sec-ink:#2F3A20}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+6 of .sec:not(.addsec)){--sec-bg:#3A7883;--sec-ink:#FFFFFF}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+7 of .sec:not(.addsec)){--sec-bg:#2E6684;--sec-ink:#FFFFFF}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+8 of .sec:not(.addsec)){--sec-bg:#CFE4F4;--sec-ink:#23364A}
-html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+9 of .sec:not(.addsec)){--sec-bg:#7D619D;--sec-ink:#FFFFFF}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+1), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+1 of .sec:not(.addsec))){--sec-bg:#F8C6A3;--sec-ink:#3A2A20}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+2), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+2 of .sec:not(.addsec))){--sec-bg:#A0536A;--sec-ink:#FFFFFF}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+3), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+3 of .sec:not(.addsec))){--sec-bg:#B35B55;--sec-ink:#FFFFFF}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+4), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+4 of .sec:not(.addsec))){--sec-bg:#FBE3A0;--sec-ink:#3A3020}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+5), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+5 of .sec:not(.addsec))){--sec-bg:#D8EDB0;--sec-ink:#2F3A20}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+6), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+6 of .sec:not(.addsec))){--sec-bg:#3A7883;--sec-ink:#FFFFFF}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+7), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+7 of .sec:not(.addsec))){--sec-bg:#2E6684;--sec-ink:#FFFFFF}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+8), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+8 of .sec:not(.addsec))){--sec-bg:#CFE4F4;--sec-ink:#23364A}
+html[data-theme^="notebook"] body :is(.sv-secwrap:nth-child(9n+9), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+9 of .sec:not(.addsec))){--sec-bg:#7D619D;--sec-ink:#FFFFFF}
 :root[data-theme^="notebook"] .btn.pri{box-shadow:0 1px 0 rgba(0,0,0,.08)}
 
 /* Notebook dark: slate-navy page like a dark note app, lavender-blue headings, bright pastel chapter cards */
@@ -340,15 +340,15 @@ html[data-theme^="notebook"] body .sec:not(.addsec):nth-child(9n+9 of .sec:not(.
   --nb-head:#C9D6FF;--shadow:0 12px 40px rgba(0,0,0,.5);
   color-scheme:dark;
 }
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+1 of .sec:not(.addsec)){--sec-bg:#FFC9A3;--sec-ink:#3A2414}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+2 of .sec:not(.addsec)){--sec-bg:#F4A3AE;--sec-ink:#3B151C}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+3 of .sec:not(.addsec)){--sec-bg:#F5AE85;--sec-ink:#3A1E0F}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+4 of .sec:not(.addsec)){--sec-bg:#FFEFAE;--sec-ink:#3A300C}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+5 of .sec:not(.addsec)){--sec-bg:#D4F0B4;--sec-ink:#22330F}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+6 of .sec:not(.addsec)){--sec-bg:#93DCCB;--sec-ink:#0E3029}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+7 of .sec:not(.addsec)){--sec-bg:#93D8EA;--sec-ink:#0D2C36}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+8 of .sec:not(.addsec)){--sec-bg:#CFE6FA;--sec-ink:#14293B}
-html[data-theme="notebook-dark"] body .sec:not(.addsec):nth-child(9n+9 of .sec:not(.addsec)){--sec-bg:#CDB2F5;--sec-ink:#2A1747}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+1), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+1 of .sec:not(.addsec))){--sec-bg:#FFC9A3;--sec-ink:#3A2414}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+2), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+2 of .sec:not(.addsec))){--sec-bg:#F4A3AE;--sec-ink:#3B151C}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+3), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+3 of .sec:not(.addsec))){--sec-bg:#F5AE85;--sec-ink:#3A1E0F}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+4), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+4 of .sec:not(.addsec))){--sec-bg:#FFEFAE;--sec-ink:#3A300C}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+5), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+5 of .sec:not(.addsec))){--sec-bg:#D4F0B4;--sec-ink:#22330F}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+6), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+6 of .sec:not(.addsec))){--sec-bg:#93DCCB;--sec-ink:#0E3029}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+7), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+7 of .sec:not(.addsec))){--sec-bg:#93D8EA;--sec-ink:#0D2C36}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+8), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+8 of .sec:not(.addsec))){--sec-bg:#CFE6FA;--sec-ink:#14293B}
+html[data-theme="notebook-dark"] body :is(.sv-secwrap:nth-child(9n+9), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+9 of .sec:not(.addsec))){--sec-bg:#CDB2F5;--sec-ink:#2A1747}
 /* "Track completion" off = notebook mode: no ticks, Done, counts, bars or % (Revise keeps its round bar) */
 body.no-prog :is(.top>.overall,.progress-segments,.progress-caption,.sv-prog,.sv-prog-row,.sec .mini,.pring,.tbar,.sec .mt,.sv-sec-meta,.cnt,.sv-tn,.th .n,
   .ck,.sv-ck,.fm-mark,.fm-done-ic,[data-act="filter"][data-f="todo"],[data-act="filter"][data-f="done"],.rv-stats .rv-c,.focusbar .nm .fc,.fm-progress,.fm-nav-title>span:last-child,.fm-dot){display:none!important}
@@ -388,6 +388,9 @@ a.wl:hover{border-bottom-style:solid}
 .rd-tab span{font-size:.75rem;color:var(--muted);font-weight:600}
 .rd-tab[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .rd-tab-add{color:var(--accent);border-style:dashed}
+.sv:has(.rd) .sv-mid-head [data-act="sv-filters"],.sv:has(.rd) .sv-more{display:none!important}
+[data-act="rdmode"] svg{width:16px;height:16px}
+[data-act="rdmode"][aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .rd-head [data-act="rdclose"]{display:inline-flex;align-items:center;gap:6px}
 .rd-head [data-act="rdclose"] svg{width:14px;height:14px}
 .qrow-menu{flex:none;width:36px;height:36px;font-size:1.1rem}
@@ -453,6 +456,44 @@ body.ed-full-on{overflow:hidden}
 .sv-subt:hover{background:var(--sunk);color:var(--ink)}
 .sv-subt[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .sv-subt:focus-visible{outline:3px solid var(--accent)}
+.sv-secwrap{position:relative}
+/* Notebook sidebar: each chapter is one coloured folder block; its topics sit inside with a guide line */
+.sv-secwrap.nb{background:var(--sec-bg,var(--surface));color:var(--sec-ink,var(--ink));border-radius:10px;margin:0 0 6px;border:1px solid color-mix(in srgb,var(--sec-ink,var(--ink)) 10%,transparent)}
+html body .sv-secwrap.nb>.sec{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;min-height:0;padding:9px 12px 9px 36px!important;border-radius:10px}
+html body .sv-secwrap.nb>.sec .sv-sec-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+html body .sv-secwrap.nb>.sec :is(.sv-sec-ini,.pring,.sv-sec-meta){display:none!important}
+.sv-secwrap.nb:has(>.sec[aria-current="true"]){box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--nb-head,var(--accent))}
+.sv-secwrap.nb .sv-chev{left:6px;right:auto;top:6px;color:inherit;opacity:.75}
+.sv-secwrap.nb .sv-chev:hover{opacity:1}
+html body .sv-secwrap.nb .sv-chev .chev,html body .sv-secwrap.nb .sv-chev svg{color:inherit!important;stroke:currentColor}
+html body .sv-secs:has(.sv-secwrap.nb){gap:5px!important;display:grid}
+html body .sv-secwrap.nb{margin:0}
+.sv-secwrap.nb .sv-sub{margin:0 8px 8px 22px;padding-left:10px;border-left:1px solid color-mix(in srgb,currentColor 28%,transparent);gap:1px}
+.sv-secwrap.nb .sv-subt{color:inherit;opacity:.88;padding:5px 8px}
+.sv-secwrap.nb .sv-subt:hover{background:color-mix(in srgb,currentColor 10%,transparent);color:inherit;opacity:1}
+.sv-secwrap.nb .sv-subt[aria-current="true"]{background:color-mix(in srgb,#fff 45%,transparent);color:inherit;opacity:1;font-weight:700}
+html[data-theme="notebook-dark"] .sv-secwrap.nb .sv-subt[aria-current="true"]{background:color-mix(in srgb,#fff 30%,transparent)}
+.sv-secwrap.nb .sv-subtool{color:inherit;opacity:.7}
+.sv-secwrap.nb .sv-subadd{color:inherit;opacity:.75;font-weight:600}
+.sv-secwrap.nb .sv-sub-empty{color:inherit;opacity:.7}
+.sv-secwrap.nb .sv-subrow.drop-before{box-shadow:inset 0 2px 0 currentColor}
+.sv-secwrap.nb .sv-subrow.drop-after{box-shadow:inset 0 -2px 0 currentColor}
+html body .sv-secwrap>.sec{width:100%;box-sizing:border-box}
+/* tidy, NeetCode-like list rhythm */
+html body .sv .sv-q{padding:7px 4px;min-height:38px}
+html body .sv .sv-tt{min-height:46px}
+.sv-notags{color:var(--muted);font-size:.85rem;font-weight:500}
+body.no-prog .sv-chips{display:none}
+body.no-prog .sv-more{border:0;background:transparent;padding:0 2px;margin:0 0 10px}
+body.no-prog .fm-tags,body.no-prog .fm-main.fm-panel .fm-tags{margin-left:0}
+body.no-prog .sv-mid-head{margin-bottom:6px}
+.sv-secwrap.nb .sec{padding-right:40px}
+.sv-chev{position:absolute;top:8px;right:6px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--sec-ink,var(--ink));padding:0;z-index:1}
+.sv-chev:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+.sv-chev svg{width:14px;height:14px;transition:transform .15s}
+.sv-chev[aria-expanded="true"] svg{transform:rotate(90deg)}
+.sv-chev:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.sv-sub-empty{margin:4px 8px;color:var(--muted);font-size:.85rem}
 .sv-subrow{display:flex;align-items:center;gap:2px;border-radius:7px}
 .sv-subrow .sv-subt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sv-subtools{display:flex;gap:1px;opacity:0;transition:opacity .15s}
@@ -3536,6 +3577,7 @@ function ringHtml(pct) {
   const c = 2 * Math.PI * 8, off = c * (1 - shown / 100);
   return `<svg class="pring" viewBox="0 0 20 20" aria-hidden="true"><circle class="pring-track" cx="10" cy="10" r="8"/><circle class="pring-fill" cx="10" cy="10" r="8" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 10 10)"/></svg>`;
 }
+const chOpen = (sid, cur) => ui.chOpen && sid in ui.chOpen ? !!ui.chOpen[sid] : sid === cur;
 function svSideHtml(cur) {
   const secs = sections(), rail = !!ui.svRail;
   const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
@@ -3553,7 +3595,7 @@ function svSideHtml(cur) {
     <div class="sv-side-label">${NB() ? "Chapters" : "Topics"} (${secs.length})</div>
     <div class="sv-secs">${secs.map(s => {
       const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length, pct = it.length ? Math.round(d * 100 / it.length) : 0;
-      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length}<span class="sv-dot"> · </span><b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>${NB() && !rail && s.id === cur && s.topics.length ? `<div class="sv-sub" role="group" aria-label="Topics in ${esc(s.name)}">${s.topics.map((t, k) => `<div class="sv-subrow" data-tid="${t.id}" draggable="true"><button type="button" class="sv-subt" data-act="stjump" data-tid="${t.id}" aria-current="${ui.readT === t.id || ui.stCur === t.id}" title="Go to ${esc(t.name)} (double-click to rename)">${esc(t.name)}</button><span class="sv-subtools"><button type="button" class="sv-subtool" data-act="stmenu" data-tid="${t.id}" aria-haspopup="menu" title="Topic actions" aria-label="Actions for ${esc(t.name)}">⋯</button><button type="button" class="sv-subtool" data-act="stren" data-tid="${t.id}" hidden tabindex="-1" aria-hidden="true"></button></span></div>`).join("")}<button type="button" class="sv-subadd" data-act="addtopic">+ Add topic</button></div>` : ""}`;
+      return `<div class="sv-secwrap${NB() && !rail ? " nb" : ""}"><button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length}<span class="sv-dot"> · </span><b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>${NB() && !rail ? `<button type="button" class="sv-chev" data-act="chtoggle" data-sid="${s.id}" aria-expanded="${chOpen(s.id, cur)}" aria-label="${chOpen(s.id, cur) ? "Collapse" : "Expand"} ${esc(s.name)}" title="${chOpen(s.id, cur) ? "Collapse" : "Expand"}">${CHEV}</button>` : ""}${NB() && !rail && chOpen(s.id, cur) ? `<div class="sv-sub" role="group" data-sid="${s.id}" aria-label="Topics in ${esc(s.name)}">${s.topics.map((t, k) => `<div class="sv-subrow" data-tid="${t.id}" draggable="true"><button type="button" class="sv-subt" data-act="stjump" data-sid="${s.id}" data-tid="${t.id}" aria-current="${ui.readT === t.id || ui.stCur === t.id}" title="Go to ${esc(t.name)} (double-click to rename)">${esc(t.name)}</button><span class="sv-subtools"><button type="button" class="sv-subtool" data-act="stmenu" data-sid="${s.id}" data-tid="${t.id}" aria-haspopup="menu" title="Topic actions" aria-label="Actions for ${esc(t.name)}">⋯</button><button type="button" class="sv-subtool" data-act="stren" data-sid="${s.id}" data-tid="${t.id}" hidden tabindex="-1" aria-hidden="true"></button></span></div>`).join("")}${!s.topics.length ? `<p class="sv-sub-empty">No topics yet</p>` : ""}<button type="button" class="sv-subadd" data-act="addtopic" data-sid="${s.id}">+ Add topic</button></div>` : ""}</div>`;
     }).join("")}</div>`;
 }
 function svRowHtml(s, t, i) {
@@ -3611,7 +3653,7 @@ function renderStudy3(s) {
   if (!searchFocused || !head.querySelector("#q")) {
     head.innerHTML = `
       <nav class="sv-crumb" aria-label="Location"><span>Study</span>${SV_ICON.chev}<span>${esc(s.name)}</span></nav>
-      <div class="sv-title-row"><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Click to rename">${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
+      <div class="sv-title-row"><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Click to rename">${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="rdmode" aria-pressed="${!!readTopic(s)}" title="Read every note in the current topic">${FM_ICON.notes}<span>${readTopic(s) ? "Close read mode" : "Read mode"}</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
       ${s.desc ? `<p class="sv-desc inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Click to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add sv-desc-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}
       <div class="sv-prog-row"><span>${dn} of ${all.length} done • ${all.length - dn} remaining</span><span>${pct}%</span></div>
       <span class="sv-prog"><i style="width:${pct}%"></i></span>
@@ -3621,7 +3663,7 @@ function renderStudy3(s) {
       </div>`;
   }
   const chips = `<div class="sv-chips" role="group" aria-label="Filter questions">${chip("all", "All", all.length)}${chip("todo", "To Do", all.length - dn)}${chip("done", "Done", dn)}${chip("flag", "Starred", starred)}</div>
-    ${ui.svFilters || ui.tag ? `<div class="sv-more" role="group" aria-label="Tags and view options">${tags.length ? `<span class="sv-more-label">Tags</span>${tags.map(t => `<button type="button" class="sv-chip sv-chip-sm t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t)}</button>`).join("")}` : `<span class="sv-more-label">No tags yet</span>`}<span class="sv-grow"></span><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse all" : "Expand all"}</button></div>` : ""}`;
+    ${ui.svFilters || ui.tag ? `<div class="sv-more" role="group" aria-label="Tags and view options">${tags.length ? `<span class="sv-more-label">Tags</span>${tags.map(t => `<button type="button" class="sv-chip sv-chip-sm t-${esc(t)}" data-act="tag" data-t="${esc(t)}" aria-pressed="${ui.tag === t}">${esc(t)}</button>`).join("")}` : `<span class="sv-notags">No tags in this chapter yet. Add tags on a question to filter by them.</span>`}<span class="sv-grow"></span><button type="button" class="link" data-act="expand">${s.topics.every(t => topicIsOpen(t, filtering)) ? "Collapse all" : "Expand all"}</button></div>` : ""}`;
   { const rt = readTopic(s); if (rt) {
       const pick = !ui.svNone && rt.items.find(i => i.id === ui.focusItem);
       c.innerHTML = readHtml(s, rt, true); rdHighlight(c);
@@ -3703,7 +3745,7 @@ function renderStudy(id) {
   c.innerHTML = `
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> <span class="fc">(${dn} / ${all.length})</span></span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
     <div class="sechead"><div><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Tap to rename">${esc(s.name)}</h2>${s.desc ? `<p class="inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Tap to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> starred` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
-      <div class="acts"><button type="button" class="btn pri" data-act="revsec">Review section</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="smenu" aria-label="Section options"><span class="more-dots" aria-hidden="true">⋯</span><span class="more-label">Options</span></button></div></div>
+      <div class="acts"><button type="button" class="btn pri" data-act="revsec">Review section</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="rdmode">Read mode</button><button type="button" class="btn" data-act="smenu" aria-label="Section options"><span class="more-dots" aria-hidden="true">⋯</span><span class="more-label">Options</span></button></div></div>
     <div class="filters${fOpen ? " open" : ""}" aria-label="Study filters">
       <button type="button" class="chip fbtn" data-act="ftoggle" aria-expanded="${fOpen}" aria-pressed="${filtering}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${filtering ? esc([ui.filter === "todo" ? "To do" : ui.filter === "flag" ? "Starred" : "", ui.tag === "cv" ? "CV" : ui.tag].filter(Boolean).join(" · ")) : "Filter"}</button>
       <div class="filter-group status-filters" role="group" aria-label="Progress status" ${NB() ? "hidden" : ""}>
@@ -3764,7 +3806,6 @@ function readHtml(s, t, side) {
   return `<article class="rd" data-sid="${s.id}" data-rtid="${t.id}" aria-label="${esc(t.name)}: read mode">
     <nav class="rd-crumb" aria-label="Location"><span>${esc(s.name)}</span><span aria-hidden="true">›</span><span>${esc(t.name)}</span></nav>
     <div class="rd-find" role="status" hidden><span class="rd-find-n"></span><button type="button" class="link" data-act="rdsearchall">Search all chapters</button></div>
-    ${NB() ? `<nav class="rd-tabs" aria-label="Topics in ${esc(s.name)}">${s.topics.map(x => `<button type="button" class="rd-tab" data-act="readtopic" data-tid="${x.id}" aria-current="${x.id === t.id}">${esc(x.name)}<span>${x.items.length}</span></button>`).join("")}<button type="button" class="rd-tab rd-tab-add" data-act="addtopic" title="Add topic">+ Topic</button></nav>` : ""}
     <div class="rd-head"><h2 class="inl-t" data-act="irtopic" data-tid="${t.id}" tabindex="0" title="Click to rename">${esc(t.name)}</h2><div class="rd-acts">
       <button type="button" class="btn sm" data-act="rdclose" title="Close read mode (back to the list)">${FM_ICON.x}<span>Close read mode</span></button>
       <button type="button" class="btn sm" data-act="rdrev" data-tid="${t.id}" ${t.items.length ? "" : "disabled"}>Revise topic</button></div></div>
@@ -4354,12 +4395,24 @@ document.addEventListener("click", async e => {
     case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg("Add a section", [{ name: "n", label: "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; go("sec-" + nid); break; }
     case "stjump": { if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
-      const tid0 = b.dataset.tid; ui.readT = null; ui.rdAll = false; ui.stCur = tid0; ui.openT[tid0] = 1; saveUi(); render();
+      if (b.dataset.sid && b.dataset.sid !== route().id) { const sid1 = b.dataset.sid, tid1 = b.dataset.tid; ui.stCur = tid1; ui.openT[tid1] = 1; if (ui.readT) ui.readT = tid1; saveUi(); go("sec-" + sid1);
+        setTimeout(() => { const tp = $(`#content .topic[data-tid="${tid1}"]`); if (tp) tp.scrollIntoView({ block: "start" }); }, 60); break; } // topic in another chapter: open that chapter there
+      const tid0 = b.dataset.tid; ui.stCur = tid0; ui.rdAll = false;
+      if (ui.readT) { ui.readT = tid0; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [route().id]: tid0 }); saveUi(); render(); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break; } // reading: switch topic
+      ui.openT[tid0] = 1; saveUi(); render();
       const tp = $(`#content .topic[data-tid="${tid0}"]`); if (tp) { tp.scrollIntoView({ block: "start", behavior: "smooth" }); const h = tp.querySelector('[data-act="topic"]'); if (h) h.focus({ preventScroll: true }); }
       break; }
     case "readtopic": if (e.detail === 2 && b.classList.contains("sv-subt")) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; } // double-click renames (the first click re-renders, so no dblclick event fires)
-      ui.readT = b.dataset.tid; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [route().id]: b.dataset.tid }); saveUi(); render(); window.scrollTo(0, 0); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break;
+      ui.readT = b.dataset.tid; ui.stCur = b.dataset.tid; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [route().id]: b.dataset.tid }); saveUi(); render(); window.scrollTo(0, 0); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break;
     case "rdclose": ui.readT = null; saveUi(); render(); break;
+    case "chtoggle": { const sid0 = b.dataset.sid; ui.chOpen = ui.chOpen || {}; ui.chOpen[sid0] = b.getAttribute("aria-expanded") !== "true"; saveUi(); render(); const nb = $(`.sv-chev[data-sid="${sid0}"]`); if (nb) nb.focus({ preventScroll: true }); break; }
+    case "rdmode": { const s0 = sec(sid); if (!s0) break;
+      if (ui.readT && s0.topics.some(t => t.id === ui.readT)) { ui.readT = null; saveUi(); render(); break; } // toggles off while reading
+      if (!s0.topics.length) { toast("Add a topic first"); break; }
+      const has = id => id && s0.topics.find(t => t.id === id);
+      const fi = ui.focusItem && s0.topics.find(t => t.items.some(i => i.id === ui.focusItem));
+      const pick = has(ui.stCur) || fi || has(ui.rdLast && ui.rdLast[s0.id]) || s0.topics[0];
+      ui.readT = pick.id; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [s0.id]: pick.id }); saveUi(); render(); window.scrollTo(0, 0); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break; }
     case "wikilink": { e.preventDefault(); const f = wikiFind(b.dataset.q); if (!f) { toast("No note called “" + b.dataset.q + "” yet"); break; }
       ui.focus = false; ui.svSel = null; ui.readT = f.kind === "chapter" ? null : f.t.id;
       if (f.kind === "note") { ui.focusItem = f.i.id; ui.svNone = !svWide(); } else ui.svNone = true;
@@ -4367,18 +4420,17 @@ document.addEventListener("click", async e => {
     case "rdsearchall": ui.rdAll = true; if (!NB()) ui.readT = null; saveUi(); render(); break;
     case "rdsel": { const id0 = b.dataset.id; if (!findItem(id0)) break; if (ui.focusItem === id0 && !ui.svNone) { const ta = fmEditMode("n"); if (ta) ta.focus(); break; }
       ui.focusItem = id0; ui.svNone = false; ui.svSel = null; ui.focusTab = "notes"; saveUi(); render(); setTimeout(() => { const ta = fmEditMode("n"); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 30); break; }
-    case "stmenu": { if (Date.now() - (b._menuClosedAt || 0) < 300) break; const tid0 = b.dataset.tid, s0 = sec(sid), t0 = s0 && s0.topics.find(t => t.id === tid0); if (!t0) break;
-      const r = await menu(b, t0.name, [["read", "Read topic"], ["rename", "Rename"], ["addq", L_ADDQ()], ["del", "Delete topic", 1]], "Topic actions");
-      if (r === "read") { ui.readT = tid0; ui.svNone = true; saveUi(); render(); }
-      else if (r === "rename") { const x = $(`.sv-subtool[data-act="stren"][data-tid="${tid0}"]`); if (x) x.click(); }
-      else if (r === "addq") addQuestions(sid, tid0);
-      else if (r === "del") await deleteTopic(sid, tid0);
+    case "stmenu": { const SX = b.dataset.sid || sid; if (Date.now() - (b._menuClosedAt || 0) < 300) break; const tid0 = b.dataset.tid, s0 = sec(SX), t0 = s0 && s0.topics.find(t => t.id === tid0); if (!t0) break;
+      const r = await menu(b, t0.name, [["rename", "Rename"], ["addq", L_ADDQ()], ["del", "Delete topic", 1]], "Topic actions");
+      if (r === "rename") { const x = $(`.sv-subtool[data-act="stren"][data-tid="${tid0}"]`); if (x) x.click(); }
+      else if (r === "addq") addQuestions(SX, tid0);
+      else if (r === "del") await deleteTopic(SX, tid0);
       break; }
-    case "stren": { const tid0 = b.dataset.tid, s0 = sec(sid), t0 = s0 && s0.topics.find(t => t.id === tid0), el = $(`.sv-subt[data-tid="${tid0}"]`); if (!t0 || !el) break;
-      inlineEdit(el, { value: t0.name, label: "Topic name", plain: true, onSave: v => touchSec(sid, x => { const y = x.topics.find(z => z.id === tid0); if (y) y.name = v; }), after: () => { const h = $(`.sv-subt[data-tid="${tid0}"]`); if (h) h.focus({ preventScroll: true }); } }); break; }
-    case "stmove": { const tid0 = b.dataset.tid, d = +b.dataset.dir, s0 = sec(sid); if (!s0) break; const ti = s0.topics.findIndex(t => t.id === tid0), j = ti + d; if (ti < 0 || j < 0 || j >= s0.topics.length) break;
-      touchSec(sid, x => { [x.topics[ti], x.topics[j]] = [x.topics[j], x.topics[ti]]; }); render(); { const h = $(`.sv-subtool[data-act="stmove"][data-tid="${tid0}"][data-dir="${d}"]:not(:disabled)`) || $(`.sv-subt[data-tid="${tid0}"]`); if (h) h.focus({ preventScroll: true }); } break; }
-    case "stdel": await deleteTopic(sid, b.dataset.tid); break;
+    case "stren": { const SX = b.dataset.sid || sid; const tid0 = b.dataset.tid, s0 = sec(SX), t0 = s0 && s0.topics.find(t => t.id === tid0), el = $(`.sv-subt[data-tid="${tid0}"]`); if (!t0 || !el) break;
+      inlineEdit(el, { value: t0.name, label: "Topic name", plain: true, onSave: v => touchSec(SX, x => { const y = x.topics.find(z => z.id === tid0); if (y) y.name = v; }), after: () => { const h = $(`.sv-subt[data-tid="${tid0}"]`); if (h) h.focus({ preventScroll: true }); } }); break; }
+    case "stmove": { const tid0 = b.dataset.tid, d = +b.dataset.dir, s0 = sec(SX); if (!s0) break; const ti = s0.topics.findIndex(t => t.id === tid0), j = ti + d; if (ti < 0 || j < 0 || j >= s0.topics.length) break;
+      touchSec(SX, x => { [x.topics[ti], x.topics[j]] = [x.topics[j], x.topics[ti]]; }); render(); { const h = $(`.sv-subtool[data-act="stmove"][data-tid="${tid0}"][data-dir="${d}"]:not(:disabled)`) || $(`.sv-subt[data-tid="${tid0}"]`); if (h) h.focus({ preventScroll: true }); } break; }
+    case "stdel": await deleteTopic(SX, b.dataset.tid); break;
     case "irtopic": { const s0 = sec(sid), t0 = s0 && s0.topics.find(t => t.id === b.dataset.tid); if (!t0) break;
       inlineEdit(b, { value: t0.name, label: "Topic name", onSave: v => touchSec(sid, x => { const tt = x.topics.find(y => y.id === t0.id); if (tt) tt.name = v; }), after: () => { const h = $(`[data-act="irtopic"][data-tid="${t0.id}"]`); if (h) h.focus({ preventScroll: true }); } }); break; }
     case "rdopen": { const f = findItem(b.dataset.id); if (!f) break; ui.readT = null; ui.openT[f.t.id] = 1; ui.focusItem = f.i.id; ui.svSel = null; ui.svNone = false; if (!svWide()) ui.focus = true; saveUi(); render(); break; }
@@ -4387,7 +4439,8 @@ document.addEventListener("click", async e => {
       if (!v) break; touchSec(sid, x => { const tt = x.topics.find(t => t.id === t0.id); if (!tt) return; const n = v.n.trim(); if (n) tt.n = n; else delete tt.n; }); render(); break; }
     case "rdrev": { const o = { scope: sid, topic: b.dataset.tid, pick: NB() ? "notes" : "all", shuffle: false, size: 0 }; if (!rvPool(o).length) o.pick = "all"; if (!rvPool(o).length) break; go("revise"); rvStart(o); break; }
     case "addsample": { const nid = addSample(); searchQ = ""; go("sec-" + nid); toast("Sample section added"); break; }
-    case "addtopic": if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; if (NB()) { ui.readT = nt; ui.svNone = true; } saveUi(); render(); break; }
+    case "addtopic": if (b.dataset.sid && b.dataset.sid !== sid) { const sid2 = b.dataset.sid; go("sec-" + sid2); const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) break; const nt = newId("t"); touchSec(sid2, x => x.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; ui.chOpen = Object.assign(ui.chOpen || {}, { [sid2]: true }); saveUi(); render(); break; }
+      if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; if (NB()) { ui.readT = nt; ui.svNone = true; } saveUi(); render(); break; }
     case "outline": pasteOutline(sid); break;
     case "addq": if (b.closest(".topic") && inlineAddQ(sid, tid, b)) break; addQuestions(sid, tid || b.dataset.tid); break;
     case "iq": { const f = findItem(b.dataset.id); if (!f) break; inlineEdit(b, { value: f.i.q, multiline: true, label: "Question", cls: "inl-q", onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === f.i.id); if (it) it.q = v.replace(/\s*\n\s*/g, " "); }), after: v => { const h = $(`[data-act="iq"][data-id="${f.i.id}"]`); if (h) h.focus({ preventScroll: true }); if (v) toast("Question updated"); } }); break; }
@@ -4755,11 +4808,11 @@ document.addEventListener("dragstart", e => {
   const n = e.target.closest && e.target.closest(".rd-note[draggable='true'], .sv-subrow[draggable='true']"); if (!n) return;
   const note = n.classList.contains("rd-note"), grab = pressTarget && pressTarget.closest && pressTarget.closest(note ? ".rd-grip, .rd-nh" : ".sv-subt");
   if (!grab || !n.contains(pressTarget) || pressTarget.closest(".inl, button.rd-tool")) { e.preventDefault(); return; }
-  dragRd = { note, id: note ? n.dataset.id : n.dataset.tid, sid: route().id, tid: note ? n.closest(".rd").dataset.rtid : null };
+  dragRd = { note, id: note ? n.dataset.id : n.dataset.tid, sid: note ? route().id : (n.closest(".sv-sub") || {}).dataset?.sid || route().id, tid: note ? n.closest(".rd").dataset.rtid : null };
   n.classList.add("is-dragging");
   if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragRd.id); }
 });
-const rdDropTarget = e => { const t = e.target.closest && e.target.closest(dragRd.note ? ".rd-note" : ".sv-subrow"); return t && (dragRd.note ? t.dataset.id : t.dataset.tid) !== dragRd.id ? t : null; };
+const rdDropTarget = e => { const t = e.target.closest && e.target.closest(dragRd.note ? ".rd-note" : ".sv-subrow"); if (t && !dragRd.note && (t.closest(".sv-sub") || {}).dataset?.sid !== dragRd.sid) return null; return t && (dragRd.note ? t.dataset.id : t.dataset.tid) !== dragRd.id ? t : null; };
 document.addEventListener("dragover", e => {
   if (!dragRd) return; const t = rdDropTarget(e); if (!t) return;
   e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
