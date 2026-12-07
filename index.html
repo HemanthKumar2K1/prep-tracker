@@ -331,6 +331,9 @@ html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+8 of .sec:not(.a
 html[data-theme="notebook"] body .sec:not(.addsec):nth-child(9n+9 of .sec:not(.addsec)){--sec-bg:#7D619D;--sec-ink:#FFFFFF}
 :root[data-theme="notebook"] .btn.pri{box-shadow:0 1px 0 rgba(0,0,0,.08)}
 
+/* "Show progress bars" off: hide bars, rings and % in Study (Revise keeps its own bar) */
+body.no-prog :is(.top>.overall,.progress-segments,.progress-caption,.sv-prog,.sv-prog-row>span:last-child,.sec .mini,.pring,.tbar,.sec .mt>span:last-child,.sv-sec-meta b,.sv-sec-meta .sv-dot){display:none!important}
+
 .theme-control{display:inline-flex;align-items:center;gap:7px;margin-left:12px;vertical-align:middle}
 .theme-control label{font-size:.82rem;color:var(--muted);font-weight:700}
 .theme-control select{max-width:175px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:6px 9px;font-size:.84rem}
@@ -2992,7 +2995,7 @@ function applyTheme() {
   const select = $("#themeSelect");
   if (select) select.value = ui.theme;
 }
-function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; document.documentElement.dataset.fs = ui.fs || "m"; document.body.classList.toggle("mobile-enhanced", !!ui.mobileEnhanced); applyTheme(); }
+function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; document.documentElement.dataset.fs = ui.fs || "m"; document.body.classList.toggle("mobile-enhanced", !!ui.mobileEnhanced); document.body.classList.toggle("no-prog", !!ui.hideProg); applyTheme(); }
 function displayDlg() {
   const row = (key, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-r="${key}:${v}" aria-pressed="${cur === v}">${l}</button>`).join("");
   const themeChoices = THEMES.map(([v, l, bg, ac]) => `<button type="button" class="theme-choice" data-r="theme:${v}" aria-pressed="${ui.theme === v}"><span class="theme-swatch" aria-hidden="true" style="--sw-bg:${bg};--sw-ac:${ac}"></span><span>${l}</span></button>`).join("");
@@ -3007,16 +3010,25 @@ function displayDlg() {
         <span class="track" aria-hidden="true"></span>
       </label>
     </div>
-    <p class="note">Mobile layout is applied on phone-sized screens only. Your preference is saved on this device.</p>
+    <div class="mobile-setting">
+      <div class="copy"><b>Show progress bars</b><span>Bars, rings and % across Study. Turn off to use it as a plain notebook. Revise keeps its own bar.</span></div>
+      <label class="switch" aria-label="Show progress bars">
+        <input type="checkbox" data-r="prog" ${ui.hideProg ? "" : "checked"}>
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </div>
+    <p class="note">Mobile layout is applied on phone-sized screens only. Your preferences are saved on this device.</p>
     <div class="foot"><button type="button" class="btn ghost" data-r="reset">Reset</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
     (r, fin, el) => {
       if (r === "done") return fin(true);
-      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; ui.theme = "neetcode"; }
+      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; delete ui.hideProg; ui.theme = "neetcode"; }
       else if (r === "mobile") ui.mobileEnhanced = !!el.checked;
+      else if (r === "prog") ui.hideProg = !el.checked;
       else { const [k, v] = r.split(":"); ui[k] = v; }
       saveUi(); applyDisplay();
       dlg.querySelectorAll("[data-r]").forEach(b => {
         if (b.dataset.r === "mobile") b.checked = !!ui.mobileEnhanced;
+        else if (b.dataset.r === "prog") b.checked = !ui.hideProg;
         else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); else if (k === "theme") b.setAttribute("aria-pressed", String(v === ui.theme)); }
       });
     });
@@ -3346,7 +3358,7 @@ function svSideHtml(cur) {
     <div class="sv-side-label">Topics (${secs.length})</div>
     <div class="sv-secs">${secs.map(s => {
       const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length, pct = it.length ? Math.round(d * 100 / it.length) : 0;
-      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length} · <b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>`;
+      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length}<span class="sv-dot"> · </span><b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>`;
     }).join("")}</div>`;
 }
 function svRowHtml(s, t, i) {
@@ -3383,7 +3395,7 @@ function renderStudy3(s) {
   const head = $(".sv-mid-head"), c = $("#content"), detail = $("#svDetail");
   if (!s) {
     head.innerHTML = "";
-    c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><button type="button" class="btn pri" data-act="addsec">Create section</button></div>`;
+    c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><div class="acts" style="justify-content:center"><button type="button" class="btn pri" data-act="addsec">Create section</button><button type="button" class="btn" data-act="addsample">Add sample: How to use</button></div></div>`;
     detail.innerHTML = ui.svSel === "general" ? svGeneralHtml() : "";
     $(".sv").classList.toggle("sv-noside", ui.svSel !== "general");
     $(".sv").classList.toggle("sv-rail", !!ui.svRail);
@@ -3468,7 +3480,7 @@ function renderStudy(id) {
   $(".layout").classList.toggle("side-off", !!ui.sideOff); { const sb = $("#sideBtn"); sb.innerHTML = ui.sideOff ? '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Sections</span>' : '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Hide sections</span>'; sb.setAttribute("aria-expanded", String(!ui.sideOff)); }
   const c = $("#content");
   if (searchQ.trim()) { c.innerHTML = searchHtml(); return; }
-  if (!s) { c.innerHTML = `<div class="blank"><b>No sections yet.</b> Add one to start.</div><div class="below"><button type="button" class="add" data-act="addsec">+ Add section</button></div>`; return; }
+  if (!s) { c.innerHTML = `<div class="blank"><b>No sections yet.</b> Add one to start.</div><div class="below"><button type="button" class="add" data-act="addsec">+ Add section</button><button type="button" class="add" data-act="addsample">+ Add sample: How to use</button></div>`; return; }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, fl = all.filter(i => isRev(i.id)).length;
   const tags = [...new Set(all.flatMap(i => i.tags || []))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
   if (ui.focus) { renderFocus(s, all, dn); return; }
@@ -3512,6 +3524,34 @@ function searchHtml() {
   return `<div class="sechead"><div><h2>Search</h2><div class="cnt">${n ? `<b>${n}${n >= 60 ? "+" : ""}</b> match${n === 1 ? "" : "es"} for “${esc(searchQ.trim())}”` : `Nothing found for “${esc(searchQ.trim())}”`}</div></div><div class="acts"><button type="button" class="btn" data-act="clearq">Clear search</button></div></div>${n ? `<section class="topic open"><div class="tbody" style="border-top:0">${out}</div></section>` : ""}`;
 }
 
+/* ---------- sample "How to use" section ---------- */
+const SAMPLE = { name: "How to use Prep Tracker", desc: "A short tour. Tick, edit or delete anything here.", topics: [
+  ["Getting started", [
+    ["Tick a question when you know it", "Click the circle (or checkbox) next to a question. Ticks count toward the progress bars and the % in the header."],
+    ["Star a question to revise it again", "Click the **star**. Starred questions can be picked in **Revise → Starred to revise again**."],
+    ["Add topics and questions", "Use **+ Add question** under a topic, or the **⋯** menu on a section to add topics. Paste several lines to add many questions at once."],
+    ["Rename anything in place", "Click a section, topic or question title (or the app name at the top) to edit it. Enter saves, Esc cancels."]]],
+  ["Taking notes", [
+    ["Write notes in your own words", "Open a question and use the **My Notes** tab. It is Markdown: `**bold**`, lists, code blocks and tables. Notes save as you type.", "Example note: explain it like you would in the interview.\n\n- Key idea\n- One example"],
+    ["Keep general notes", "**General Notes** in the side panel holds anything that does not belong to one question: plans, links, reminders."],
+    ["Use it only as a notebook", "Open **Display (Aa)** and turn off **Show progress bars**. Ticks still work; bars, rings and % are hidden."]]],
+  ["Revise", [
+    ["Run a revision round", "Go to **Revise**, pick the sections and which questions, then **Start**. Say the answer in your head, show it, then choose **Got it** or **Revise again**."],
+    ["Revise your notes as flashcards", "In **Revise**, choose **Questions with my notes**. Each card shows your notes as the answer, with a progress bar for the round.", "This question has a note, so it shows up in that round."]]],
+  ["Save and look", [
+    ["Save to GitHub", "**Storage → Quick setup**: get a token with the link, paste it, then **Create private repo and connect**. Every change then saves to `data.json` in your private repo."],
+    ["Back up or export", "**Storage** can download or import `data.json`, and export Markdown notes for Obsidian."],
+    ["Change the look", "**Display (Aa)** has the themes (Light, Dark, NeetCode, Notebook), page width and text size."]]]] };
+function addSample() {
+  const nid = newId("s");
+  const topics = SAMPLE.topics.map(([name, qs]) => ({ id: newId("t"), name, items: qs.map(([q, a, n]) => Object.assign({ id: newId("q"), q, a, tags: ["guide"] }, n ? { n } : {})) }));
+  S.secs[nid] = { id: nid, name: SAMPLE.name, desc: SAMPLE.desc, topics, u: Date.now() };
+  S.dirty["sec." + nid] = S.secs[nid].u;
+  touchMeta(m => m.order.push(nid));
+  if (topics[0]) { ui.openT[topics[0].id] = 1; saveUi(); }
+  return nid;
+}
+
 /* ---------- revise view ---------- */
 function rvPool(o) {
   const out = [];
@@ -3520,6 +3560,7 @@ function rvPool(o) {
     for (const t of s.topics) for (const i of t.items) {
       if (o.pick === "todo" && isDone(i.id)) continue;
       if (o.pick === "flag" && !isRev(i.id)) continue;
+      if (o.pick === "notes" && !(i.n || "").trim()) continue;
       if (o.pick.startsWith("tag:") && !(i.tags || []).includes(o.pick.slice(4))) continue;
       out.push(i.id);
     }
@@ -3538,13 +3579,14 @@ function renderRevise() {
   const allQ = sections().flatMap(itemsOf), doneN = allQ.filter(i => isDone(i.id)).length;
   main.innerHTML = `<div class="layout"><div class="card">
     ${rv && rv.finished ? `<h2>Round finished</h2><div class="stat"><div><b>${rv.got}</b><span>Got it</span></div><div><b>${rv.again}</b><span>Revise again</span></div><div><b>${rv.skip}</b><span>Skipped</span></div></div>` : `<h2>Revise</h2><p class="note">One question at a time. Say the answer in your head, then check it.</p>`}
-    <div class="rv-stats" aria-label="Revision overview"><span><b>${allQ.length - doneN}</b> not done</span><span><b>${flagged}</b> starred</span><span><b>${doneN}</b> done</span></div>
+    <div class="rv-stats" aria-label="Revision overview"><span><b>${allQ.length - doneN}</b> not done</span><span><b>${flagged}</b> starred</span><span><b>${doneN}</b> done</span><span><b>${allQ.filter(i => (i.n || "").trim()).length}</b> with notes</span></div>
     <div class="rv-grid">
     <div class="fld"><label for="rv_scope">From</label><select id="rv_scope" data-chg="rv"><option value="all">All sections</option>${sections().map(s => `<option value="${s.id}" ${o.scope === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
     <div class="fld"><label for="rv_pick">Which questions</label><select id="rv_pick" data-chg="rv">
       <option value="todo" ${o.pick === "todo" ? "selected" : ""}>Not done yet</option>
       <option value="flag" ${o.pick === "flag" ? "selected" : ""}>Starred to revise again</option>
       <option value="all" ${o.pick === "all" ? "selected" : ""}>All questions</option>
+      <option value="notes" ${o.pick === "notes" ? "selected" : ""}>Questions with my notes</option>
       ${tags.map(t => `<option value="tag:${esc(t)}" ${o.pick === "tag:" + t ? "selected" : ""}>Tag: ${esc(t)}</option>`).join("")}</select></div>
     </div>
     <div class="fld"><span class="lbl-like" id="rv_size_l">Round size</span><div class="rv-size" role="group" aria-labelledby="rv_size_l">${RV_SIZES.map(k => `<button type="button" class="chip" data-act="rvsize" data-n="${k}" aria-pressed="${o.size === k}" ${k && k >= pool && o.size !== k ? 'title="Fewer questions match"' : ""}>${k || "All"}</button>`).join("")}</div></div>
@@ -3561,7 +3603,7 @@ function renderCard() {
   main.innerHTML = `<div class="layout"><div class="rvtop"><span>Question <b>${rv.pos + 1}</b> of ${rv.queue.length}</span><button type="button" class="link" data-act="rvend">End round</button></div>
     <div class="bar"><i style="width:${rv.pos * 100 / rv.queue.length}%"></i></div>
     <div class="card"><span class="crumb">${esc(f.s.name)} › ${esc(f.t.name)}</span><h2>${esc(i.q)}</h2><div style="margin-top:6px">${tagHtml(i.tags).replace('class="tags"', 'class="tags" style="margin-left:0"')}</div>
-    ${rv.shown ? `<div style="margin-top:14px">${i.a && i.a.trim() ? md(i.a) : `<p class="empty">No answer written yet.</p>`}${i.n && i.n.trim() ? `<div class="mynotes"><div class="lbl">My notes</div>${md(i.n)}</div>` : ""}</div>
+    ${rv.shown ? `<div style="margin-top:14px">${i.a && i.a.trim() ? md(i.a) : i.n && i.n.trim() ? "" : `<p class="empty">No answer written yet.</p>`}${i.n && i.n.trim() ? `<div class="mynotes"><div class="lbl">My notes</div>${md(i.n)}</div>` : ""}</div>
       ${fuHtml(i)}<div class="rvbtns stick"><button type="button" class="btn again" data-act="rvagain">Revise again</button><button type="button" class="btn pri" data-act="rvgot">Got it</button></div>
       <div class="acts" style="margin-top:10px"><button type="button" class="btn sm ghost" data-act="rvedit">Edit this answer</button></div><div class="kbd"><kbd>1</kbd> revise again <span aria-hidden="true">·</span> <kbd>2</kbd> got it</div>`
       : `<div class="rvbtns"><button type="button" class="btn pri wide" data-act="rvshow">Show answer</button><button type="button" class="btn ghost wide" data-act="rvskip">Skip</button></div><div class="kbd"><kbd>Space</kbd> show answer <span aria-hidden="true">·</span> <kbd>S</kbd> skip</div>`}
@@ -3592,7 +3634,8 @@ function renderData() {
   const conflictCard = conflicts.length ? `<div class="card"><h3>Edits kept from sync conflicts</h3><p>Another device saved newer changes to these sections while this browser had unsynced edits. Your version was kept here so nothing is lost. Download it to compare or copy text back.</p>
     <ul class="conflicts">${conflicts.map((c, n) => `<li><span><b>${esc(c.name || c.id)}</b> · ${new Date(c.at).toLocaleString()}</span><button type="button" class="btn sm" data-act="cfdl" data-n="${n}">Download</button></li>`).join("")}</ul>
     <div class="acts"><button type="button" class="btn sm danger" data-act="cfclear">Discard all backups</button></div></div>` : "";
-  main.innerHTML = `<div class="layout">${conflictCard}
+  const sampleCard = sections().length ? "" : `<div class="card"><h3>New here?</h3><p>Add a short sample section that shows how ticks, notes, Revise and GitHub saving work. Edit or delete it any time.</p><div class="acts"><button type="button" class="btn" data-act="addsample">Add sample: How to use</button></div></div>`;
+  main.innerHTML = `<div class="layout">${conflictCard}${sampleCard}
   ${ghOn() ? "" : `<div class="card quick"><h3>Quick setup: new private repo</h3><p>Two steps. Your data stays in a private repo only you can see.</p>
     <ol class="qsteps"><li><a class="btn" href="${GH_TOKEN_URL}" target="_blank" rel="noopener">1. Get a token on GitHub</a><span class="note">The page opens with the scope set. Click <b>Generate token</b> and copy it.</span></li>
     <li class="ghform"><label class="wide">2. Paste the token<input type="password" id="gh_qtoken" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
@@ -4034,6 +4077,7 @@ document.addEventListener("click", async e => {
       break;
     case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg("Add a section", [{ name: "n", label: "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; go("sec-" + nid); break; }
+    case "addsample": { const nid = addSample(); searchQ = ""; go("sec-" + nid); toast("Sample section added"); break; }
     case "addtopic": if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
     case "outline": pasteOutline(sid); break;
     case "addq": if (b.closest(".topic") && inlineAddQ(sid, tid, b)) break; addQuestions(sid, tid); break;
