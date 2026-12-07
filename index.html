@@ -388,6 +388,9 @@ a.wl:hover{border-bottom-style:solid}
 .rd-tab span{font-size:.75rem;color:var(--muted);font-weight:600}
 .rd-tab[aria-current="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .rd-tab-add{color:var(--accent);border-style:dashed}
+.rd-head [data-act="rdclose"]{display:inline-flex;align-items:center;gap:6px}
+.rd-head [data-act="rdclose"] svg{width:14px;height:14px}
+.qrow-menu{flex:none;width:36px;height:36px;font-size:1.1rem}
 .rd-crumb{display:flex;gap:6px;color:var(--muted);font-size:.85rem}
 .rd-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
 .rd-head h2{margin:0}
@@ -3337,6 +3340,7 @@ function itemHtml(f, crumb) {
       <label class="ck" title="Mark as done"><input type="checkbox" data-act="done" ${done ? "checked" : ""} aria-label="Done: ${esc(i.q)}"></label>
       <button type="button" class="qb" data-act="toggle" aria-expanded="${!!open}">${crumb ? `<span class="crumb">${esc(crumb)}</span><br>` : ""}<span class="qt">${esc(i.q)}</span>${tagHtml(i.tags)}</button>
       <button type="button" class="fl" data-act="flag" aria-pressed="${rvv}" title="Star to revise again" aria-label="Star to revise again: ${esc(i.q)}">${FLAG}</button>
+      ${NB() ? `<button type="button" class="icon qrow-menu" data-act="qmenu" data-id="${i.id}" aria-haspopup="menu" title="More actions" aria-label="More actions: ${esc(i.q)}">⋯</button>` : ""}
     </div>${body}</div>`;
 }
 function segmentHtml(s, compact = false) {
@@ -3549,7 +3553,7 @@ function svSideHtml(cur) {
     <div class="sv-side-label">${NB() ? "Chapters" : "Topics"} (${secs.length})</div>
     <div class="sv-secs">${secs.map(s => {
       const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length, pct = it.length ? Math.round(d * 100 / it.length) : 0;
-      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length}<span class="sv-dot"> · </span><b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>${NB() && !rail && s.id === cur && s.topics.length ? `<div class="sv-sub" role="group" aria-label="Topics in ${esc(s.name)}">${s.topics.map((t, k) => `<div class="sv-subrow" data-tid="${t.id}" draggable="true"><button type="button" class="sv-subt" data-act="readtopic" data-tid="${t.id}" aria-current="${ui.readT === t.id}" title="Read ${esc(t.name)} (double-click to rename)">${esc(t.name)}</button><span class="sv-subtools"><button type="button" class="sv-subtool" data-act="stmenu" data-tid="${t.id}" aria-haspopup="menu" title="Topic actions" aria-label="Actions for ${esc(t.name)}">⋯</button><button type="button" class="sv-subtool" data-act="stren" data-tid="${t.id}" hidden tabindex="-1" aria-hidden="true"></button></span></div>`).join("")}<button type="button" class="sv-subadd" data-act="addtopic">+ Add topic</button></div>` : ""}`;
+      return `<button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length}<span class="sv-dot"> · </span><b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>${NB() && !rail && s.id === cur && s.topics.length ? `<div class="sv-sub" role="group" aria-label="Topics in ${esc(s.name)}">${s.topics.map((t, k) => `<div class="sv-subrow" data-tid="${t.id}" draggable="true"><button type="button" class="sv-subt" data-act="stjump" data-tid="${t.id}" aria-current="${ui.readT === t.id || ui.stCur === t.id}" title="Go to ${esc(t.name)} (double-click to rename)">${esc(t.name)}</button><span class="sv-subtools"><button type="button" class="sv-subtool" data-act="stmenu" data-tid="${t.id}" aria-haspopup="menu" title="Topic actions" aria-label="Actions for ${esc(t.name)}">⋯</button><button type="button" class="sv-subtool" data-act="stren" data-tid="${t.id}" hidden tabindex="-1" aria-hidden="true"></button></span></div>`).join("")}<button type="button" class="sv-subadd" data-act="addtopic">+ Add topic</button></div>` : ""}`;
     }).join("")}</div>`;
 }
 function svRowHtml(s, t, i) {
@@ -3726,13 +3730,9 @@ function searchHtml() {
 const NB = () => !!ui.hideProg;                       // notebook mode: Chapter / Topic / Note wording
 const L_ADDQ = () => NB() ? "Add note" : "Add question";
 function readTopic(s) {
-  if (!s) return null;
+  if (!s || !ui.readT) return null;
   if (searchQ.trim() && ui.rdAll) return null; // "Search all chapters" while reading
-  const t = ui.readT && s.topics.find(x => x.id === ui.readT);
-  if (t) return t;
-  if (!NB() || !s.topics.length) return null; // tracking mode keeps the list; empty chapter shows its empty state
-  const last = ui.rdLast && ui.rdLast[s.id], pick = s.topics.find(x => x.id === last) || s.topics[0];
-  ui.readT = pick.id; return pick;
+  return s.topics.find(x => x.id === ui.readT) || null;
 }
 // Search while reading: mark every match inside the topic page instead of leaving it.
 function rdHighlight(root) {
@@ -3756,24 +3756,23 @@ function readHtml(s, t, side) {
   const sel = side && !ui.svNone ? ui.focusItem : null;
   const tags = [...new Set(t.items.flatMap(i => i.tags || []))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
   const tag = tags.includes(ui.tag) ? ui.tag : "", shownItems = tag ? t.items.filter(i => (i.tags || []).includes(tag)) : t.items;
-  const tagBar = tags.length && (!side || ui.svFilters || tag) ? `<div class="rd-tags" role="group" aria-label="Filter notes by tag"><span class="rd-tags-l">Tags</span><button type="button" class="sv-chip sv-chip-sm" data-act="tag" data-t="${esc(tag)}" aria-pressed="${!tag}">All (${t.items.length})</button>${tags.map(x => `<button type="button" class="sv-chip sv-chip-sm t-${esc(x)}" data-act="tag" data-t="${esc(x)}" aria-pressed="${tag === x}">${esc(x === "cv" ? "CV" : x)} (${t.items.filter(i => (i.tags || []).includes(x)).length})</button>`).join("")}</div>` : "";
+  const tagBar = tags.length ? `<div class="rd-tags" role="group" aria-label="Filter notes by tag"><span class="rd-tags-l">Tags</span><button type="button" class="sv-chip sv-chip-sm" data-act="tag" data-t="${esc(tag)}" aria-pressed="${!tag}">All (${t.items.length})</button>${tags.map(x => `<button type="button" class="sv-chip sv-chip-sm t-${esc(x)}" data-act="tag" data-t="${esc(x)}" aria-pressed="${tag === x}">${esc(x === "cv" ? "CV" : x)} (${t.items.filter(i => (i.tags || []).includes(x)).length})</button>`).join("")}</div>` : "";
   const ans = i => !(i.n || "").trim() && (i.a || "").trim() ? `<div class="rd-ans"><div class="rd-src">Answer</div>${md(i.a)}</div>` : "";
   const body = i => side
     ? `<div class="rd-static md" data-act="rdsel" data-id="${i.id}" tabindex="0" title="Click to write in the side panel">${rdStatic(i)}</div>` + ans(i)
     : fmEditor(i, "n", i.n || "", "Write your notes…", "n-" + i.id, { emptyText: "No notes yet. Click to write." }) + ans(i);
-  return `<article class="rd" data-sid="${s.id}" data-rtid="${t.id}" aria-label="${esc(t.name)}: all notes">
+  return `<article class="rd" data-sid="${s.id}" data-rtid="${t.id}" aria-label="${esc(t.name)}: read mode">
     <nav class="rd-crumb" aria-label="Location"><span>${esc(s.name)}</span><span aria-hidden="true">›</span><span>${esc(t.name)}</span></nav>
     <div class="rd-find" role="status" hidden><span class="rd-find-n"></span><button type="button" class="link" data-act="rdsearchall">Search all chapters</button></div>
     ${NB() ? `<nav class="rd-tabs" aria-label="Topics in ${esc(s.name)}">${s.topics.map(x => `<button type="button" class="rd-tab" data-act="readtopic" data-tid="${x.id}" aria-current="${x.id === t.id}">${esc(x.name)}<span>${x.items.length}</span></button>`).join("")}<button type="button" class="rd-tab rd-tab-add" data-act="addtopic" title="Add topic">+ Topic</button></nav>` : ""}
     <div class="rd-head"><h2 class="inl-t" data-act="irtopic" data-tid="${t.id}" tabindex="0" title="Click to rename">${esc(t.name)}</h2><div class="rd-acts">
-      ${NB() ? "" : `<button type="button" class="btn sm" data-act="rdclose" title="Back to the question list">List view</button>`}
+      <button type="button" class="btn sm" data-act="rdclose" title="Close read mode (back to the list)">${FM_ICON.x}<span>Close read mode</span></button>
       <button type="button" class="btn sm" data-act="rdrev" data-tid="${t.id}" ${t.items.length ? "" : "disabled"}>Revise topic</button></div></div>
     <section class="rd-ov"><div class="rd-ov-h"><b>Topic overview</b></div>${fmEditor({}, "tn", t.n || "", "One paragraph that ties this topic together…", "tn-" + t.id, { emptyText: "+ Add topic overview", attrs: `data-sid="${s.id}" data-tid="${t.id}"` })}</section>
     ${tagBar}${tag ? `<p class="rd-filtered">Showing ${shownItems.length} of ${t.items.length} notes tagged “${esc(tag === "cv" ? "CV" : tag)}”. <button type="button" class="link" data-act="tag" data-t="${esc(tag)}">Show all</button></p>` : ""}
-    ${t.items.map((i, k) => (tag && !(i.tags || []).includes(tag)) ? "" : `<section class="rd-note${sel === i.id ? " sel" : ""}" id="rd-${i.id}" data-id="${i.id}" tabindex="0" aria-label="${k + 1}. ${esc(i.q)}"><div class="rd-nh"><span class="rd-grip" title="Drag to reorder" aria-hidden="true">${FM_ICON.grip}</span><h3><span class="rd-num">${k + 1}.</span> <span class="rd-qt inl-t" data-act="iq" data-id="${i.id}" tabindex="0" title="Click to rename">${esc(i.q)}</span>${(i.tags || []).length ? `<span class="rd-qtags">${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</span>` : ""}</h3>
+    ${t.items.map((i, k) => (tag && !(i.tags || []).includes(tag)) ? "" : `<section class="rd-note${sel === i.id ? " sel" : ""}" id="rd-${i.id}" data-id="${i.id}" tabindex="0" aria-label="${k + 1}. ${esc(i.q)}"><div class="rd-nh"><h3><span class="rd-num">${k + 1}.</span> <span class="rd-qt inl-t" data-act="iq" data-id="${i.id}" tabindex="0" title="Click to rename">${esc(i.q)}</span>${(i.tags || []).length ? `<span class="rd-qtags">${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</span>` : ""}</h3>
       <div class="rd-tools" role="group" aria-label="Note actions">
         <button type="button" class="rd-tool" data-act="rdfull" data-id="${i.id}" title="Write in full screen" aria-label="Full screen editor: ${esc(i.q)}">${FM_ICON.expand}</button>
-        <button type="button" class="rd-tool" data-act="qmenu" data-id="${i.id}" aria-haspopup="menu" title="More actions" aria-label="More actions: ${esc(i.q)}">${FM_ICON.more}</button>
       </div></div><div class="rd-body">${body(i)}</div></section>`).join("")}
     ${!t.items.length ? `<p class="rd-empty">This topic has no ${NB() ? "notes" : "questions"} yet.</p>` : ""}
     <button type="button" class="rd-add" data-act="addq" data-tid="${t.id}">+ ${L_ADDQ()}</button>
@@ -4354,6 +4353,10 @@ document.addEventListener("click", async e => {
       break;
     case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg("Add a section", [{ name: "n", label: "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; go("sec-" + nid); break; }
+    case "stjump": { if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
+      const tid0 = b.dataset.tid; ui.readT = null; ui.rdAll = false; ui.stCur = tid0; ui.openT[tid0] = 1; saveUi(); render();
+      const tp = $(`#content .topic[data-tid="${tid0}"]`); if (tp) { tp.scrollIntoView({ block: "start", behavior: "smooth" }); const h = tp.querySelector('[data-act="topic"]'); if (h) h.focus({ preventScroll: true }); }
+      break; }
     case "readtopic": if (e.detail === 2 && b.classList.contains("sv-subt")) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; } // double-click renames (the first click re-renders, so no dblclick event fires)
       ui.readT = b.dataset.tid; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [route().id]: b.dataset.tid }); saveUi(); render(); window.scrollTo(0, 0); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break;
     case "rdclose": ui.readT = null; saveUi(); render(); break;
@@ -4415,7 +4418,8 @@ document.addEventListener("click", async e => {
     case "filter": ui.filter = b.dataset.f; if (b.dataset.f === "all") ui.tag = ""; saveUi(); render(); break;
     case "tag": ui.tag = ui.tag === b.dataset.t ? "" : b.dataset.t; saveUi(); render(); break;
     case "clearq": searchQ = ""; $("#q").value = ""; render(); break;
-    case "toggle": if (editing && editing.id === id) return; if (openI.has(id)) openI.delete(id); else openI.add(id); render(); break;
+    case "toggle": if (NB() && id) { ui.focusItem = id; ui.focusTab = "notes"; ui.focus = true; saveUi(); render(); setTimeout(() => { const ta = fmEditMode("n"); if (ta) ta.focus(); }, 30); break; } // notebook: open the note editor
+      if (editing && editing.id === id) return; if (openI.has(id)) openI.delete(id); else openI.add(id); render(); break;
     case "answer-tab": { const itemId = b.dataset.id, tab = b.dataset.tab; if (!ui.answerTab) ui.answerTab = {}; ui.answerTab[itemId] = ["deep", "interview"].includes(tab) ? tab : "revision"; saveUi(); render(); break; }
     case "done": touchMeta(m => { if (b.checked) m.done[id] = 1; else delete m.done[id]; }); render(); break;
     case "flag": touchMeta(m => { if (m.rev[id]) delete m.rev[id]; else m.rev[id] = 1; }); render(); break;
@@ -4645,9 +4649,6 @@ document.addEventListener("dragend", () => {
 });
 // dragstart's target is the draggable row itself, so remember where the press began to know which part was grabbed.
 document.addEventListener("pointerdown", e => { pressTarget = e.target;
-  // A Read-page note is draggable only while its header is pressed, so text inside its editor stays selectable.
-  document.querySelectorAll(".rd-note[draggable]").forEach(n => n.removeAttribute("draggable"));
-  const h = e.target.closest && e.target.closest(".rd-nh"); if (h && !e.target.closest(".inl, .rd-tool")) h.closest(".rd-note").setAttribute("draggable", "true");
 }, true);
 document.addEventListener("dragstart", e => {
   const item = e.target.closest(".item[draggable='true'][data-id]");
@@ -4734,14 +4735,9 @@ function rdKey(e) {
   const cur = document.activeElement && document.activeElement.closest ? document.activeElement.closest(".rd-note") : null, at = cur ? notes.indexOf(cur) : -1;
   const focusNote = id => { const n = $("#rd-" + id); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); } };
   if (k === "Escape" && wide && !ui.svNone) { e.preventDefault(); const id = ui.focusItem; ui.svNone = true; saveUi(); render(); focusNote(id); return true; }
+  if (k === "Escape") { e.preventDefault(); const tid = ui.readT; ui.readT = null; saveUi(); render(); const h = $(`.topic[data-tid="${tid}"] [data-act="readtopic"]`); if (h) h.focus({ preventScroll: true }); return true; }
   if (!notes.length) return false;
-  if (e.altKey && (k === "ArrowUp" || k === "ArrowDown")) {
-    if (!cur) return false; e.preventDefault();
-    const id = cur.dataset.id, tid = $(".rd").dataset.rtid, d = k === "ArrowUp" ? -1 : 1, sid = route().id;
-    const t0 = (sec(sid) || { topics: [] }).topics.find(t => t.id === tid), from = t0 ? t0.items.findIndex(i => i.id === id) : -1, to = from + d;
-    if (from < 0 || to < 0 || to >= t0.items.length) return true;
-    touchSec(sid, x => { const it = x.topics.find(t => t.id === tid).items; [it[from], it[to]] = [it[to], it[from]]; }); render(); focusNote(id); return true;
-  }
+  if (e.altKey && (k === "ArrowUp" || k === "ArrowDown")) return false; // read mode is read-only: reorder in the list
   if (e.altKey || e.shiftKey) return false;
   if (k === "ArrowDown" || k === "j") { e.preventDefault(); const n = notes[Math.min(notes.length - 1, at + 1)]; focusNote(n.dataset.id); return true; }
   if (k === "ArrowUp" || k === "k") { e.preventDefault(); const n = notes[Math.max(0, at - 1)]; focusNote(n.dataset.id); return true; }
