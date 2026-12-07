@@ -2256,6 +2256,8 @@ body[data-w="full"]{--page-col:1200px}
 .inl-t:focus-visible{outline:2px solid var(--accent)}
 .inl{display:block;width:100%;box-sizing:border-box;margin:0;border:1px solid var(--accent);border-radius:8px;background:var(--surface);color:var(--ink);padding:4px 8px;outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);resize:none;overflow:hidden;font-size:max(16px,1rem)}
 textarea.inl{line-height:1.3}
+.brand h1 .inl-title{min-width:0;max-width:100%;padding:2px 6px}
+#appTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inl-q{flex:1;min-width:0}
 .fm-title-row .inl-q{font-size:inherit}
 .inl-topic{flex:1;min-width:0;margin:6px 8px;font-weight:700}
@@ -2318,13 +2320,54 @@ body.bulk-on .wrap,body.bulk-on .sv-mid{padding-bottom:120px!important}
 }
 #main[data-v="data"] .acts [data-act="ghforget"]{margin-left:auto}
 #main[data-v="data"] .card p{max-width:68ch}
+
+/* ---- Phone: compact top so questions appear on the first screen ---- */
+.filters .fbtn{display:none}
+@media (max-width:700px){
+  .top>.brand{grid-template-columns:minmax(0,1fr) 40px 40px 40px!important;grid-template-rows:auto!important}
+  .top>.brand h1{font-size:1rem!important}
+  .top>.brand #sync{grid-column:2!important;grid-row:1!important;justify-self:stretch!important;width:40px;height:40px;min-height:40px;padding:0!important;display:grid!important;place-items:center;position:relative;border:1px solid var(--line);border-radius:10px}
+  .top>.brand #sync #syncTxt{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  html body .wrap .top>.brand{grid-template-rows:40px!important;row-gap:0!important}
+  .top>.brand #sync .gh-ico{width:20px!important;height:20px!important}
+  #main[data-v="study"] .filters{padding-left:0!important;padding-right:0!important}
+  html body .wrap .top>.brand #sync>i{position:absolute;right:4px;top:4px;width:7px;height:7px;margin:0;box-shadow:0 0 0 2px var(--surface,var(--bg))}
+  html body .wrap .top>.brand #sync,html body .wrap .top>.brand #ghRefresh,html body .wrap .top>.brand #dispBtn{color:var(--ink)!important;display:grid!important;place-items:center!important;align-content:center!important;padding:0!important;line-height:0!important}
+  html body .wrap .top>.brand #sync .gh-ico,html body .wrap .top>.brand #ghRefresh svg{width:20px!important;height:20px!important;margin:0!important;opacity:1!important}
+  html body .wrap .top>.brand #dispBtn b{display:none!important}
+  html body .wrap .top>.brand #dispBtn::before{content:""!important;display:block!important;width:20px!important;height:20px!important;margin:0!important;font-size:0!important;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E") center/contain no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2'/%3E%3Ccircle cx='8' cy='17' r='2'/%3E%3C/svg%3E") center/contain no-repeat!important}
+  #main[data-v="study"] .filters{align-items:center!important}
+  #main[data-v="study"] .filters .fbtn,#main[data-v="study"] .filters .filter-actions .link{height:40px;min-height:40px!important;border-radius:10px!important;padding:0 12px!important;display:inline-flex!important;align-items:center;margin:0!important}
+  .top>.brand #ghRefresh{grid-column:3!important}
+  .top>.brand #dispBtn{grid-column:4!important}
+  .wrap:has(#main[data-v="study"]) .top>.overall{display:none!important}
+  html body .wrap .top{gap:6px!important;min-height:0!important;height:auto!important;margin-bottom:4px!important}
+  #main[data-v="study"] .strip .sec{min-height:0!important;padding:7px 11px!important}
+  #main[data-v="study"] .strip .addsec{flex:0 0 48px!important;min-width:48px!important;width:48px!important;padding:0!important;display:grid!important;place-items:center}
+  #main[data-v="study"] .strip .addsec svg{width:20px;height:20px}
+  #main[data-v="study"] .strip{scroll-padding-inline:12px}
+  #main[data-v="study"] .sechead{margin:8px 0 4px!important;padding:0!important;gap:8px!important}
+  #main[data-v="study"] .sechead h2{font-size:1.3rem!important;margin:0!important}
+  #main[data-v="study"] .sechead p.inl-t{margin:2px 0 0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem}
+  #main[data-v="study"] .sechead .inl-add[data-act="isdesc"],#main[data-v="study"] .sechead .progress-caption{display:none!important}
+  #main[data-v="study"] .sechead .cnt{margin:4px 0!important;font-size:.82rem}
+  #main[data-v="study"] .sechead .acts .btn{min-height:40px!important;padding-top:6px!important;padding-bottom:6px!important}
+  #main[data-v="study"] .filters{flex-wrap:wrap!important;overflow:visible!important;margin:8px 0 6px!important;gap:6px!important}
+  #main[data-v="study"] .filters .fbtn{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:40px!important}
+  #main[data-v="study"] .filters .filter-actions .link{min-height:40px!important}
+  #main[data-v="study"] .filters .fbtn svg{width:15px;height:15px}
+  #main[data-v="study"] .filters:not(.open) .filter-group{display:none!important}
+  #main[data-v="study"] .filters.open .filter-group{flex:1 1 100%;display:flex!important;flex-wrap:wrap;gap:6px;order:2}
+  #main[data-v="study"] .filters .filter-actions{margin-left:auto;display:flex;gap:6px}
+  #main[data-v="study"] .filters .filter-actions .link{flex:0 0 auto!important}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12l9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Preparation Tracker</span></h1>
+      <h1><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12l9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="appTitle" class="inl-t" data-act="ititle" tabindex="0" title="Click to rename">Preparation Tracker</span></h1>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button" title="Saved on this device"><svg class="gh-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><i></i><span id="syncTxt">Saved on this device</span></button>
       <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh from GitHub" title="Refresh from GitHub">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
@@ -2377,11 +2420,12 @@ const newId = p => p + Date.now().toString(36).slice(-4) + Math.random().toStrin
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, off: (m && typeof m.off === "object" && m.off) || {} });
+const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {} });
 let S = { meta: normMeta(null), secs: {}, dirty: {} };
 let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true, theme: "neetcode" }, lsGet(LSUI, {}));
 const openI = new Set();
 let editing = null;          // {id, draft}
+let fOpen = false;           // phone: filter chips shown under the "Filter" button
 let bulk = null;             // {tid, ids:Set} while picking several questions in one topic
 let searchQ = "";
 let rv = null;               // revise session
@@ -2448,6 +2492,7 @@ function mergeMeta(a, b) {
   out.order = seq.filter(id => !removed(id));
   out.known = [...new Set([...(a.known || []), ...(b.known || [])])];
   const notesFrom = (a.notesU || 0) >= (b.notesU || 0) ? a : b; out.notes = notesFrom.notes || ""; out.notesU = notesFrom.notesU || 0;
+  const titleFrom = (a.titleU || 0) >= (b.titleU || 0) ? a : b; out.title = titleFrom.title || ""; out.titleU = titleFrom.titleU || 0;
   out.u = Math.max(a.u || 0, b.u || 0);
   return out;
 }
@@ -3388,7 +3433,8 @@ function renderStudy(id) {
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> (${dn} / ${all.length})</span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
     <div class="sechead"><div><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Tap to rename">${esc(s.name)}</h2>${s.desc ? `<p class="inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Tap to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> starred` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
       <div class="acts"><button type="button" class="btn pri" data-act="revsec">Review section</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="smenu" aria-label="Section options"><span class="more-dots" aria-hidden="true">⋯</span><span class="more-label">Options</span></button></div></div>
-    <div class="filters" aria-label="Study filters">
+    <div class="filters${fOpen ? " open" : ""}" aria-label="Study filters">
+      <button type="button" class="chip fbtn" data-act="ftoggle" aria-expanded="${fOpen}" aria-pressed="${filtering}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>${filtering ? esc([ui.filter === "todo" ? "To do" : ui.filter === "flag" ? "Starred" : "", ui.tag === "cv" ? "CV" : ui.tag].filter(Boolean).join(" · ")) : "Filter"}</button>
       <div class="filter-group status-filters" role="group" aria-label="Progress status">
         <span class="filter-label">Status</span>${fchip("all", "All")}${fchip("todo", "To do")}${fchip("flag", "★ Starred")}
       </div>
@@ -3640,7 +3686,11 @@ async function exportZip() {
 }
 
 /* ---------- header ---------- */
+const APP_TITLE = "Preparation Tracker";
+const appTitle = () => (S.meta.title || "").trim() || APP_TITLE;
 function renderHeader() {
+  const at = $("#appTitle"); if (at && at.textContent !== appTitle()) at.textContent = appTitle();
+  if (document.title !== appTitle()) document.title = appTitle();
   const all = sections().flatMap(itemsOf), d = all.filter(i => isDone(i.id)).length, f = all.filter(i => isRev(i.id)).length;
   $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovPct").textContent = (all.length ? (d * 100 / all.length).toFixed(1) : "0.0") + "%"; $("#ovFlag").textContent = f ? f + " starred" : "";
   $("#ovBar").style.width = (all.length ? d * 100 / all.length : 0) + "%";
@@ -3926,6 +3976,9 @@ document.addEventListener("click", async e => {
     case "addq": if (b.closest(".topic") && inlineAddQ(sid, tid, b)) break; addQuestions(sid, tid); break;
     case "iq": { const f = findItem(b.dataset.id); if (!f) break; inlineEdit(b, { value: f.i.q, multiline: true, label: "Question", cls: "inl-q", onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === f.i.id); if (it) it.q = v.replace(/\s*\n\s*/g, " "); }), after: v => { const h = $(`[data-act="iq"][data-id="${f.i.id}"]`); if (h) h.focus({ preventScroll: true }); if (v) toast("Question updated"); } }); break; }
     case "isname": inlineSec(b.dataset.sid, "name"); break;
+    case "ititle": inlineEdit(b, { value: appTitle(), label: "App name", placeholder: APP_TITLE, allowEmpty: true, cls: "inl-title",
+      onSave: v => touchMeta(m => { m.title = v === APP_TITLE ? "" : v.slice(0, 60); m.titleU = Date.now(); }),
+      after: () => { renderHeader(); const h = $("#appTitle"); if (h) h.focus({ preventScroll: true }); } }); break;
     case "isdesc": inlineSec(b.dataset.sid, "desc"); break;
     case "addtag": inlineTag(b.dataset.id, b); break;
     case "rmtag": { const f = findItem(b.dataset.id); if (!f) break; const tg = b.dataset.t; touchSec(f.s.id, x => { const it = x.topics.find(y => y.id === f.t.id).items.find(y => y.id === f.i.id); it.tags = (it.tags || []).filter(z => z !== tg); }); render(); toast("Removed tag " + tg); { const a = $(`[data-act="addtag"][data-id="${f.i.id}"]`); if (a) a.focus({ preventScroll: true }); } break; }
@@ -3944,6 +3997,7 @@ document.addEventListener("click", async e => {
       s.topics.forEach(t => { ui.openT[t.id] = allOpen ? 0 : 1; });
       saveUi(); render(); break;
     }
+    case "ftoggle": fOpen = !fOpen; render(); break;
     case "showans": ui.showAns = !ui.showAns; if (!ui.showAns) openI.clear(); saveUi(); render(); break;
     case "filter": ui.filter = b.dataset.f; if (b.dataset.f === "all") ui.tag = ""; saveUi(); render(); break;
     case "tag": ui.tag = ui.tag === b.dataset.t ? "" : b.dataset.t; saveUi(); render(); break;
