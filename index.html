@@ -354,7 +354,7 @@ body.no-prog :is(.top>.overall,.progress-segments,.progress-caption,.sv-prog,.sv
   .ck,.sv-ck,.fm-mark,.fm-done-ic,[data-act="filter"][data-f="todo"],[data-act="filter"][data-f="done"],.rv-stats .rv-c,.focusbar .nm .fc,.fm-progress,.fm-nav-title>span:last-child,.fm-dot){display:none!important}
 /* Notebook mode keeps Study to notes only: revise-only controls (Review, stars, Revision/Resources tabs,
    expand buttons) live in the Revise tab instead. */
-body.no-prog #main:not([data-v="revise"]) :is([data-act="revsec"],[data-act="flag"],[data-act="focus-flag"],[data-act="filter"][data-f="flag"],
+body.no-prog #main:not([data-v="revise"]) :is([data-act="revsec"],
   .fm-tab[data-tab="resources"],.fm-tab[data-tab="revision"],[data-act="showans"],[data-act="expand"]){display:none!important}
 
 /* notes, answers and Revise cards use the full panel width (tables and code need it) */
@@ -456,6 +456,15 @@ body.ed-full-on{overflow:hidden}
 .sv-subt:hover{background:var(--sunk);color:var(--ink)}
 .sv-subt[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .sv-subt:focus-visible{outline:3px solid var(--accent)}
+.sv-tools{display:flex;justify-content:center;gap:4px;padding:6px 0 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}
+.sv-tool{width:38px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--muted);padding:0}
+.sv-tool svg{width:20px;height:20px}
+.sv-tool:hover{background:var(--sunk);color:var(--ink)}
+.sv-tool:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.q-ic{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);margin:0 2px 0 8px}
+.q-ic svg{width:18px;height:18px}
+.q-ic.has{color:var(--accent)}
+.item .row .q-ic{margin:0 4px 0 2px;align-self:center}
 .sv-secwrap{position:relative}
 /* Notebook sidebar: each chapter is one coloured folder block; its topics sit inside with a guide line */
 .sv-secwrap.nb{background:var(--sec-bg,var(--surface));color:var(--sec-ink,var(--ink));border-radius:10px;margin:0 0 6px;border:1px solid color-mix(in srgb,var(--sec-ink,var(--ink)) 10%,transparent)}
@@ -484,7 +493,7 @@ html body .sv-secwrap>.sec{width:100%;box-sizing:border-box}
 html body .sv .sv-q{padding:7px 4px;min-height:38px}
 html body .sv .sv-tt{min-height:46px}
 .sv-notags{color:var(--muted);font-size:.85rem;font-weight:500}
-body.no-prog .sv-chips{display:none}
+body.no-prog .sv-chips{margin-bottom:8px}
 body.no-prog .sv-more{border:0;background:transparent;padding:0 2px;margin:0 0 10px}
 body.no-prog .fm-tags,body.no-prog .fm-main.fm-panel .fm-tags{margin-left:0}
 body.no-prog .sv-mid-head{margin-bottom:6px}
@@ -3225,7 +3234,7 @@ function applyTheme() {
   const select = $("#themeSelect");
   if (select) select.value = ui.theme;
 }
-function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; document.documentElement.dataset.fs = ui.fs || "m"; document.body.classList.toggle("mobile-enhanced", !!ui.mobileEnhanced); document.body.classList.toggle("no-prog", !!ui.hideProg); if (ui.hideProg && (ui.filter === "todo" || ui.filter === "done" || ui.filter === "flag")) { ui.filter = "all"; saveUi(); } applyTheme(); }
+function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.body.dataset.fs = ui.fs || "m"; document.documentElement.dataset.fs = ui.fs || "m"; document.body.classList.toggle("mobile-enhanced", !!ui.mobileEnhanced); document.body.classList.toggle("no-prog", !!ui.hideProg); if (ui.hideProg && (ui.filter === "todo" || ui.filter === "done")) { ui.filter = "all"; saveUi(); } applyTheme(); }
 function displayDlg() {
   const row = (key, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-r="${key}:${v}" aria-pressed="${cur === v}">${l}</button>`).join("");
   const themeChoices = THEMES.map(([v, l, bg, ac]) => `<button type="button" class="theme-choice" data-r="theme:${v}" aria-pressed="${ui.theme === v}"><span class="theme-swatch" aria-hidden="true" style="--sw-bg:${bg};--sw-ac:${ac}"></span><span>${l}</span></button>`).join("");
@@ -3379,7 +3388,7 @@ function itemHtml(f, crumb) {
       <button type="button" class="qb" data-act="bsel" data-id="${i.id}" tabindex="-1"><span class="qt">${esc(i.q)}</span>${done ? ` <span class="tag">done</span>` : ""}${tagHtml(i.tags)}</button></div></div>`; }
   return `<div class="item ${done && !ui.hideProg ? "done" : ""} ${rvv ? "rev" : ""}" draggable="true" data-id="${i.id}" data-tid="${f.t.id}" id="it-${i.id}">
     <div class="row">
-      <label class="ck" title="Mark as done"><input type="checkbox" data-act="done" ${done ? "checked" : ""} aria-label="Done: ${esc(i.q)}"></label>
+      <label class="ck" title="Mark as done"><input type="checkbox" data-act="done" ${done ? "checked" : ""} aria-label="Done: ${esc(i.q)}"></label>${NB() ? noteIcon(i) : ""}
       <button type="button" class="qb" data-act="toggle" aria-expanded="${!!open}">${crumb ? `<span class="crumb">${esc(crumb)}</span><br>` : ""}<span class="qt">${esc(i.q)}</span>${tagHtml(i.tags)}</button>
       <button type="button" class="fl" data-act="flag" aria-pressed="${rvv}" title="Star to revise again" aria-label="Star to revise again: ${esc(i.q)}">${FLAG}</button>
       ${NB() ? `<button type="button" class="icon qrow-menu" data-act="qmenu" data-id="${i.id}" aria-haspopup="menu" title="More actions" aria-label="More actions: ${esc(i.q)}">⋯</button>` : ""}
@@ -3405,7 +3414,15 @@ function stripHtml(cur) {
     return `<button type="button" class="sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" title="Drag to reorder"><span class="nm">${esc(s.name)}</span><span class="mt"><span>${d}/${it.length}</span><span>${pct}%</span></span>${ringHtml(pct)}</button>`;
   }).join("");
 }
+// Notebook mode: one topic open per chapter (the one you picked, else the one holding the open note, else the first).
+function nbOpenTopic(s) {
+  const m = ui.nbOpen || {};
+  if (s.id in m) return m[s.id] && s.topics.some(t => t.id === m[s.id]) ? m[s.id] : (m[s.id] === "" ? "" : (s.topics[0] || {}).id);
+  const f = ui.focusItem && s.topics.find(t => t.items.some(i => i.id === ui.focusItem));
+  return (f || s.topics[0] || {}).id;
+}
 function topicIsOpen(t, filtering) {
+  if (NB() && !filtering && !searchQ.trim()) { const s = sections().find(x => x.topics.includes(t)); if (s) return nbOpenTopic(s) === t.id; }
   // Explicit open/closed choice wins over automatic opening for filters or focus.
   if (ui.openT[t.id] === 0) return false;
   if (ui.openT[t.id] === 1) return true;
@@ -3583,6 +3600,7 @@ function svSideHtml(cur) {
   const secs = sections(), rail = !!ui.svRail;
   const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
   return `<button type="button" class="sv-rail-btn" data-act="sv-rail" aria-expanded="${!rail}" aria-controls="strip" aria-label="${rail ? "Expand sidebar" : "Collapse sidebar"}" title="${rail ? "Expand sidebar" : "Collapse sidebar"} ( [ )">${rail ? SV_ICON.railOpen : SV_ICON.railClose}</button>
+    ${NB() && !rail ? `<div class="sv-tools" role="toolbar" aria-label="Notebook actions"><button type="button" class="sv-tool" data-act="sv-newnote" title="New note in the current topic" aria-label="New note in the current topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="sv-tool" data-act="addsec" title="New chapter" aria-label="New chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button><button type="button" class="sv-tool" data-act="sv-newtopic" title="New topic in this chapter" aria-label="New topic in this chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7"/><path d="M18 14v6M15 17h6"/></svg></button><button type="button" class="sv-tool" data-act="outline" title="Paste an outline" aria-label="Paste an outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/></svg></button><button type="button" class="sv-tool" data-act="sv-sort" title="Sort chapters" aria-label="Sort chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3"/><path d="M13 8h7M13 12h5M13 16h3"/></svg></button><button type="button" class="sv-tool" data-act="sv-foldall" title="Collapse or expand all chapters" aria-label="Collapse or expand all chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button></div>` : `
     <div class="sv-create">
       <button type="button" class="sv-create-main" data-act="sv-create" title="${NB() ? "New chapter" : "New question in the current topic"}" aria-label="${NB() ? "Create chapter" : "Create question"}">${SV_ICON.plus}<span>Create</span></button>
       <details class="sv-create-more"><summary aria-label="More create options">${SV_ICON.down}</summary>
@@ -3591,7 +3609,7 @@ function svSideHtml(cur) {
           <button type="button" role="menuitem" data-act="outline">Paste an outline</button>
         </div>
       </details>
-    </div>
+    </div>`}
     <button type="button" class="sv-general" data-act="sv-general" aria-current="${ui.svSel === "general"}" aria-label="General Notes" title="General Notes">${SV_ICON.doc}<span>General Notes</span></button>
     <div class="sv-side-label">${NB() ? "Chapters" : "Topics"} (${secs.length})</div>
     <div class="sv-secs">${secs.map(s => {
@@ -3599,6 +3617,8 @@ function svSideHtml(cur) {
       return `<div class="sv-secwrap${NB() && !rail ? " nb" : ""}"><button type="button" class="sec sv-sec" draggable="true" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}" aria-label="${esc(s.name)}, ${d} of ${it.length} done" title="${rail ? `${esc(s.name)} · ${pct}%` : "Drag to reorder"}"><span class="sv-sec-ini" aria-hidden="true">${esc(ini(s.name))}</span><span class="sv-sec-name">${esc(s.name)}</span><span class="sv-sec-meta">${d} / ${it.length}<span class="sv-dot"> · </span><b class="${d ? "started" : ""}">${pct}%</b></span>${ringHtml(pct)}</button>${NB() && !rail ? `<button type="button" class="sv-chev" data-act="chtoggle" data-sid="${s.id}" aria-expanded="${chOpen(s.id, cur)}" aria-label="${chOpen(s.id, cur) ? "Collapse" : "Expand"} ${esc(s.name)}" title="${chOpen(s.id, cur) ? "Collapse" : "Expand"}">${CHEV}</button>` : ""}${NB() && !rail && chOpen(s.id, cur) ? `<div class="sv-sub" role="group" data-sid="${s.id}" aria-label="Topics in ${esc(s.name)}">${s.topics.map((t, k) => `<div class="sv-subrow" data-tid="${t.id}" draggable="true"><button type="button" class="sv-subt" data-act="stjump" data-sid="${s.id}" data-tid="${t.id}" aria-current="${ui.readT === t.id || ui.stCur === t.id}" title="Go to ${esc(t.name)} (double-click to rename)">${esc(t.name)}</button><span class="sv-subtools"><button type="button" class="sv-subtool" data-act="stmenu" data-sid="${s.id}" data-tid="${t.id}" aria-haspopup="menu" title="Topic actions" aria-label="Actions for ${esc(t.name)}">⋯</button><button type="button" class="sv-subtool" data-act="stren" data-sid="${s.id}" data-tid="${t.id}" hidden tabindex="-1" aria-hidden="true"></button></span></div>`).join("")}${!s.topics.length ? `<p class="sv-sub-empty">No topics yet</p>` : ""}<button type="button" class="sv-subadd" data-act="addtopic" data-sid="${s.id}">+ Add topic</button></div>` : ""}</div>`;
     }).join("")}</div>`;
 }
+// Notebook rows start with a note icon: filled when the note has text, outline when it is still empty.
+const noteIcon = i => { const has = !!(i.n || "").trim(); return `<span class="q-ic${has ? " has" : ""}" role="img" aria-label="${has ? "Has notes" : "No notes yet"}" title="${has ? "Has notes" : "No notes yet"}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="${has ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3v5h5" fill="none" stroke="${has ? "var(--surface)" : "currentColor"}" stroke-width="1.8" stroke-linejoin="round"/>${has ? '<path d="M9 13h6M9 16.5h4" stroke="var(--surface)" stroke-width="1.8" stroke-linecap="round"/>' : ""}</svg></span>`; };
 function svRowHtml(s, t, i) {
   const done = isDone(i.id), rev = isRev(i.id), cur = ui.svSel !== "general" && !ui.svNone && i.id === ui.focusItem;
   if (bulk && bulk.tid === t.id) { const on = bulk.ids.has(i.id);
@@ -3608,7 +3628,7 @@ function svRowHtml(s, t, i) {
     </div>`; }
   return `<div class="item sv-row ${done && !ui.hideProg ? "done" : ""}" draggable="true" data-id="${i.id}" data-tid="${t.id}" id="it-${i.id}" aria-current="${cur}">
       <button type="button" class="sv-ck" data-act="sv-done" data-id="${i.id}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}: ${esc(i.q)}">${FM_ICON.check}</button>
-      <button type="button" class="qb sv-q" data-act="focus-item" data-id="${i.id}"><span class="sv-qt">${esc(i.q)}</span>${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</button>
+      ${NB() ? noteIcon(i) : ""}<button type="button" class="qb sv-q" data-act="focus-item" data-id="${i.id}"><span class="sv-qt">${esc(i.q)}</span>${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</button>
       <button type="button" class="sv-star" data-act="flag" data-id="${i.id}" aria-pressed="${rev}" title="${rev ? "Starred to revise" : "Star to revise"}" aria-label="Star to revise: ${esc(i.q)}">${FM_ICON.star}</button>
     </div>`;
 }
@@ -3684,7 +3704,7 @@ function renderStudy3(s) {
       const its = t.items.filter(matches); shown += its.length;
       if (filtering && !its.length) return "";
       // The topic of the open (or just-closed) question stays expanded, so closing a question doesn't collapse the list.
-      const open = topicIsOpen(t, filtering) || (!filtering && ui.openT[t.id] === undefined && t.items.some(i => i.id === (selected ? selected.id : ui.focusItem)));
+      const open = topicIsOpen(t, filtering) || (!NB() && !filtering && ui.openT[t.id] === undefined && t.items.some(i => i.id === (selected ? selected.id : ui.focusItem)));
       const td = t.items.filter(i => isDone(i.id)).length;
       return `<section class="topic sv-topic ${open ? "open" : ""}" data-tid="${t.id}" draggable="${!filtering}">
           <div class="sv-th"><button type="button" class="sv-tt" data-act="topic" aria-expanded="${open}">${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="sv-tn">${td} / ${t.items.length}</span></button><button type="button" class="sv-tread" data-act="readtopic" data-tid="${t.id}" title="Read every note in this topic" aria-label="Read ${esc(t.name)}">${FM_ICON.notes}<span>Read</span></button><button type="button" class="sv-tmenu" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">${FM_ICON.more}</button></div>
@@ -4396,11 +4416,11 @@ document.addEventListener("click", async e => {
     case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg(NB() ? "New chapter" : "Add a section", [{ name: "n", label: NB() ? "Chapter name" : "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; ui.readT = null; ui.rdAll = false; ui.chOpen = Object.assign(ui.chOpen || {}, { [nid]: true }); saveUi(); go("sec-" + nid); break; }
     case "stjump": { if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
-      if (b.dataset.sid && b.dataset.sid !== route().id) { const sid1 = b.dataset.sid, tid1 = b.dataset.tid; ui.stCur = tid1; ui.openT[tid1] = 1; if (ui.readT) ui.readT = tid1; saveUi(); go("sec-" + sid1);
+      if (b.dataset.sid && b.dataset.sid !== route().id) { const sid1 = b.dataset.sid, tid1 = b.dataset.tid; ui.stCur = tid1; ui.openT[tid1] = 1; ui.nbOpen = Object.assign(ui.nbOpen || {}, { [sid1]: tid1 }); if (ui.readT) ui.readT = tid1; saveUi(); go("sec-" + sid1);
         setTimeout(() => { const tp = $(`#content .topic[data-tid="${tid1}"]`); if (tp) tp.scrollIntoView({ block: "start" }); }, 60); break; } // topic in another chapter: open that chapter there
       const tid0 = b.dataset.tid; ui.stCur = tid0; ui.rdAll = false;
       if (ui.readT) { ui.readT = tid0; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [route().id]: tid0 }); saveUi(); render(); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break; } // reading: switch topic
-      ui.openT[tid0] = 1; saveUi(); render();
+      ui.openT[tid0] = 1; ui.nbOpen = Object.assign(ui.nbOpen || {}, { [route().id]: tid0 }); saveUi(); render();
       const tp = $(`#content .topic[data-tid="${tid0}"]`); if (tp) { tp.scrollIntoView({ block: "start", behavior: "smooth" }); const h = tp.querySelector('[data-act="topic"]'); if (h) h.focus({ preventScroll: true }); }
       break; }
     case "readtopic": if (e.detail === 2 && b.classList.contains("sv-subt")) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; } // double-click renames (the first click re-renders, so no dblclick event fires)
@@ -4458,6 +4478,7 @@ document.addEventListener("click", async e => {
       const s = sec(sid), filtering = ui.filter !== "all" || !!ui.tag;
       const t = s && s.topics.find(x => x.id === tid);
       if (!t) break;
+      if (NB() && !filtering) { ui.nbOpen = Object.assign(ui.nbOpen || {}, { [s.id]: topicIsOpen(t, filtering) ? "" : tid }); ui.stCur = tid; saveUi(); render(); break; } // accordion
       ui.openT[tid] = topicIsOpen(t, filtering) ? 0 : 1;
       saveUi(); render(); break;
     }
@@ -4531,6 +4552,12 @@ document.addEventListener("click", async e => {
     case "sv-general": if (editing && !saveEdit(true)) return; if (ui.svSel === "general") { ui.svSel = null; ui.svNone = true; } else ui.svSel = "general"; saveUi(); render(); break;
     case "sv-filters": ui.svFilters = !ui.svFilters; saveUi(); render(); break;
     case "sv-newnote": { const cs = sec(sid); if (!cs) break; const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); break; }
+    case "sv-newtopic": { if (!sec(sid)) { toast("Open a chapter first"); break; } const a = document.createElement("button"); a.dataset.act = "addtopic"; a.dataset.sid = sid; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
+    case "sv-foldall": { const secs = sections(), cur = route().id, anyOpen = secs.some(x => chOpen(x.id, cur)); ui.chOpen = Object.fromEntries(secs.map(x => [x.id, !anyOpen])); saveUi(); render(); toast(anyOpen ? "All chapters collapsed" : "All chapters expanded"); break; }
+    case "sv-sort": { const r = await menu(b, "Sort chapters", [["az", "Name (A to Z)"], ["za", "Name (Z to A)"], ["big", "Most notes first"]], "Sort chapters"); if (!r) break;
+      touchMeta(m => { const a = order().slice(), name = id => (sec(id) || {}).name || "", cnt = id => itemsOf(sec(id) || { topics: [] }).length;
+        a.sort((x, y) => r === "big" ? cnt(y) - cnt(x) : (r === "az" ? 1 : -1) * name(x).localeCompare(name(y), undefined, { sensitivity: "base", numeric: true })); m.order = a; });
+      render(); toast("Chapters sorted"); break; }
     case "sv-create": {
       if (NB()) { const a = document.createElement("button"); a.dataset.act = "addsec"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; } // notebook: + Create makes a new chapter
       const cs = sec(sid); if (!cs) { $('[data-act="addsec"]') && $('[data-act="addsec"]').click(); break; }
@@ -4894,6 +4921,7 @@ document.addEventListener("input", e => {
         if (item) { const value = t.value; if (value.trim()) item[field] = value; else delete item[field]; item.ut = Date.now(); }
       });
       const state = $("#fm-save"); const ed = state && state.querySelector(".fm-edited"); if (ed) ed.textContent = "Last edited just now";
+      if (field === "n") { const qi = $(`#it-${fid} .q-ic`); if (qi) { const f3 = findItem(fid); if (f3 && qi.classList.contains("has") !== !!(f3.i.n || "").trim()) qi.outerHTML = noteIcon(f3.i); } }
       if (field === "n") { const rb = $(`#rd-${fid} .rd-static`); if (rb) { clearTimeout(rb._t); rb._t = setTimeout(() => { const f2 = findItem(fid); if (f2) rb.innerHTML = rdStatic(f2.i); }, 150); } }
     }
     autosize(t);
@@ -4950,7 +4978,7 @@ document.addEventListener("keydown", e => {
     if (!typing && ["j","ArrowRight"].includes(e.key) && (!e.altKey || e.key === "j")) { e.preventDefault(); const b = $('[data-act="focus-next"]:not(:disabled)'); if (b) b.click(); return; }
     if (!typing && ["k","ArrowLeft"].includes(e.key) && (!e.altKey || e.key === "k")) { e.preventDefault(); const b = $('[data-act="focus-prev"]:not(:disabled)'); if (b) b.click(); return; }
     if (!typing && e.key.toLowerCase() === "d") { e.preventDefault(); const b = $('[data-act="focus-done"]:not(:disabled)'); if (b) b.click(); return; }
-    if (!typing && !ui.hideProg && e.key.toLowerCase() === "r") { e.preventDefault(); const b = $('[data-act="focus-flag"]'); if (b) b.click(); return; }
+    if (!typing && e.key.toLowerCase() === "r") { e.preventDefault(); const b = $('[data-act="focus-flag"]'); if (b) b.click(); return; }
     if (typing && (e.metaKey || e.ctrlKey) && ["b","i"].includes(e.key.toLowerCase()) && e.target.dataset.focusField) {
       e.preventDefault(); const field = e.key.toLowerCase() === "b" ? "bold" : "italic"; const btn = $('[data-act="focus-format"][data-field="' + (e.target.dataset.key || e.target.dataset.focusField) + '"][data-format="' + field + '"]'); if (btn) btn.click(); return;
     }
