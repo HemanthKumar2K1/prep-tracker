@@ -2256,11 +2256,9 @@ body.focus .top,body.focus .views{display:none!important}
 .fm-head .fm-progress{grid-column:auto;grid-row:auto;width:min(240px,40%);justify-self:auto}
 .fm-nav{align-self:stretch;max-height:none;position:static}
 .fm-body{align-items:stretch}
-.fm-view>.md>*{margin-left:18px;margin-right:0}
-.fm-view>.md>h1,.fm-view>.md>h2,.fm-view>.md>h3,.fm-view>.md>h4{margin:16px 0 3px!important;padding:0 0 0 15px!important;border:0!important;border-left:3px solid var(--accent)!important;line-height:1.3;color:var(--ink)!important}
 .fm-view>.md>:first-child{margin-top:2px!important}
 .fm-view>.md>p{margin-top:0;margin-bottom:6px}
-.fm-view>.md>ul,.fm-view>.md>ol{margin:2px 0 8px 18px;padding-left:18px}
+.fm-view>.md>ul,.fm-view>.md>ol{margin:2px 0 10px;padding-left:1.5em}
 .fm-view li{margin:1px 0}
 .fm-view .codewrap{margin-top:6px}
 .md .codehead{background:var(--sunk)}
@@ -2887,6 +2885,43 @@ body.mob #main[data-v="todo"]{padding:0}
 @media (max-width:767px){.td-go{flex:1 1 100%;min-height:44px}.td-row{min-height:56px}.td-opts-l{display:none}}
 body.mob .td-head h2{display:none}
 body.mob .td-head p{margin:0}
+
+/* ---------- Notes: one heading scale (# > ## > ### > ####), no indent under headings ---------- */
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md :is(h1,h2,h3,h4,h5,h6),html body :is(.fm-view,.fm-read) :is(h1,h2,h3,h4,h5,h6):not(.fm-title-row h1){border-left:0!important;padding-left:0!important;margin-left:0!important;font-family:inherit;letter-spacing:-.01em}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h1{font-size:1.5rem!important;font-weight:800!important;line-height:1.25;margin:26px 0 10px!important;padding-bottom:6px!important;border-bottom:1px solid var(--line)!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h2{font-size:1.28rem!important;font-weight:760!important;line-height:1.3;margin:24px 0 8px!important;padding-bottom:5px!important;border-bottom:1px solid var(--line)!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h3{font-size:1.1rem!important;font-weight:720!important;line-height:1.35;margin:20px 0 6px!important;padding-bottom:0!important;border-bottom:0!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h4{font-size:1rem!important;font-weight:700!important;line-height:1.4;margin:16px 0 4px!important;border-bottom:0!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h5{font-size:.94rem!important;font-weight:700!important;margin:14px 0 4px!important;color:var(--muted)!important;border-bottom:0!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h6{font-size:.82rem!important;font-weight:700!important;margin:14px 0 4px!important;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)!important;border-bottom:0!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md>:first-child{margin-top:0!important}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md :is(ul,ol){padding-left:1.5em;margin-left:0}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md :is(ul,ol) :is(ul,ol){margin:2px 0;padding-left:1.4em}
+html body :is(.fm-view,.fm-read,.rd,.mob-read) .md>:is(p,ul,ol,blockquote,pre,table,.codewrap){margin-left:0!important}
+@media (max-width:700px){html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h1{font-size:1.32rem!important}html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h2{font-size:1.16rem!important}html body :is(.fm-view,.fm-read,.rd,.mob-read) .md h3{font-size:1.04rem!important}}
+
+/* ---------- Live Markdown editor ---------- */
+.fm-editor-box{position:relative}
+.fm-hl{position:absolute;z-index:2;margin:0;border:0;border-style:solid;border-color:transparent;box-sizing:border-box;pointer-events:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;color:var(--ink);background:transparent}
+.fm-hl[hidden]{display:none!important}
+textarea.fm-text.fm-live{font-family:inherit;font-size:1rem;line-height:1.75;color:transparent!important;-webkit-text-fill-color:transparent;caret-color:var(--ink)}
+textarea.fm-text.fm-live::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:.75}
+textarea.fm-text.fm-live::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.fm-hl .hl-m{color:var(--muted);opacity:.6;text-shadow:none}
+.fm-hl .hl-h{text-shadow:.6px 0 0 currentColor,-.25px 0 0 currentColor}
+.fm-hl .hl-h1,.fm-hl .hl-h2{color:var(--accent)}
+.fm-hl .hl-h3{color:var(--cv)}
+.fm-hl .hl-h4,.fm-hl .hl-h5,.fm-hl .hl-h6{color:var(--ink)}
+.fm-hl .hl-b{text-shadow:.55px 0 0 currentColor,-.2px 0 0 currentColor}
+.fm-hl .hl-i{color:color-mix(in srgb,var(--ink) 78%,var(--accent))}
+.fm-hl .hl-s{color:var(--muted);text-decoration:line-through}
+.fm-hl .hl-code{background:var(--code-bg);border-radius:4px;box-shadow:0 0 0 2px var(--code-bg);color:var(--cv)}
+.fm-hl .hl-cb{color:var(--cv);background:var(--code-bg)}
+.fm-hl .hl-fence{color:var(--muted)}
+.fm-hl .hl-link{color:var(--accent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);text-underline-offset:2px}
+.fm-hl .hl-url{color:var(--muted)}
+.fm-hl .hl-li,.fm-hl .hl-task{color:var(--accent);text-shadow:.4px 0 0 currentColor}
+.fm-hl .hl-q{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3586,6 +3621,13 @@ function displayDlg() {
     <div class="fld"><label>Color theme</label><div class="theme-grid">${themeChoices}</div></div>
     <div class="fld"><label>Page width</label><div class="chips">${row("w", WIDTHS, ui.w || "wide")}</div></div>
     <div class="fld"><label>Text size</label><div class="chips">${row("fs", SIZES, ui.fs || "m")}</div></div>
+    <div class="mobile-setting">
+      <div class="copy"><b>Live Markdown while typing</b><span>Headings, bold, code and links are styled in the note editor; the # and ** marks are dimmed.</span></div>
+      <label class="switch" aria-label="Live Markdown while typing">
+        <input type="checkbox" data-r="livemd" ${ui.liveMd !== false ? "checked" : ""}>
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </div>
     <h4 class="set-h">Workspace</h4>
     <div class="mobile-setting">
       <div class="copy"><b>App-style mobile view</b><span>Phones and upright tablets get their own screens: bottom tabs, big rows, full-screen notes, swipe back.</span></div>
@@ -3619,9 +3661,10 @@ function displayDlg() {
     <div class="foot set-foot"><button type="button" class="btn ghost" data-r="reset" title="Reset theme, width, text size and layout">Reset to defaults</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
     (r, fin, el) => {
       if (r === "done") return fin(true);
-      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; delete ui.mobApp; delete ui.hideProg; ui.theme = "neetcode"; }
+      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; delete ui.mobApp; delete ui.liveMd; delete ui.hideProg; ui.theme = "neetcode"; }
       else if (r === "mobile") ui.mobileEnhanced = !!el.checked;
       else if (r === "mobapp") { ui.mobApp = !!el.checked; setTimeout(render, 0); }
+      else if (r === "livemd") { ui.liveMd = !!el.checked; setTimeout(hlAll, 0); }
       else if (r === "keys") { fin(true); setTimeout(shortcutsDlg, 0); return; }
       else if (r === "sample") { ui.showSample = !!el.checked; if (ui.showSample) SAMPLE_V = null; setTimeout(() => { render(); if (ui.showSample) toast("Sample chapter shown (not saved)"); }, 0); }
       else if (r === "prog") { ui.hideProg = !el.checked; if (!ui.hideProg) { ui.readT = null; ui.rdAll = false; } if (ui.rv && ui.rv.pick === "todo" && ui.hideProg) ui.rv.pick = "due"; setTimeout(render, 0); }
@@ -3630,6 +3673,7 @@ function displayDlg() {
       dlg.querySelectorAll("[data-r]").forEach(b => {
         if (b.dataset.r === "mobile") b.checked = !!ui.mobileEnhanced;
         else if (b.dataset.r === "mobapp") b.checked = ui.mobApp !== false;
+        else if (b.dataset.r === "livemd") b.checked = ui.liveMd !== false;
         else if (b.dataset.r === "prog") b.checked = !ui.hideProg;
         else if (b.dataset.r === "sample") b.checked = !!ui.showSample;
         else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); else if (k === "theme") b.setAttribute("aria-pressed", String(v === ui.theme)); }
@@ -3837,6 +3881,7 @@ function fmEditor(i, field, value, placeholder, key, opts) {
     ${fmToolbar(key)}
     <div class="fm-view md${quiet ? " fm-view-empty" : ""}" id="focus-preview-${key}" data-act="fm-edit" data-field="${key}" tabindex="0" title="Click to edit" ${has || quiet ? "" : "hidden"}>${has ? md(value) : quiet ? esc(opts.emptyText) : ""}</div>
     <textarea class="fm-text" id="focus-${key}" data-focus-field="${field}" data-key="${key}" data-id="${i.id || ""}" ${opts.attrs || ""} placeholder="${esc(placeholder)}" ${has || quiet ? "hidden" : ""}>${esc(value)}</textarea>
+    <pre class="fm-hl" aria-hidden="true" hidden></pre>
   </div>`;
 }
 function focusPanelHtml(found) {
@@ -4619,6 +4664,65 @@ function renderHeader() {
   const r = route();
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
+
+/* ---------- Live Markdown: the textarea stays the real editor (paste, drop, [[links]], undo, autosave);
+   a styled copy of its text is drawn on top, kept in the same place, size and scroll. ---------- */
+const liveMd = () => ui.liveMd !== false;
+function mdHl(src) {
+  const E = x => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const sp = (c, x) => `<span class="${c}">${x}</span>`, M = x => sp("hl-m", E(x));
+  const INL = /(`+)([^`\n]*?)\1|!?\[\[[^\]\n]+\]\]|!?\[[^\]\n]*\]\([^)\s]*\)|\*\*(?=\S)[^*\n]*?\S\*\*|__(?=\S)[^_\n]*?\S__|~~(?=\S)[^~\n]*?\S~~|(?<![*\w])\*(?=[^\s*])[^*\n]*?\*(?![*\w])|(?<![_\w])_(?=[^\s_])[^_\n]*?_(?![_\w])|https?:\/\/[^\s)<>\]]+/g;
+  const inline = x => {
+    let out = "", last = 0, m; INL.lastIndex = 0;
+    while ((m = INL.exec(x))) {
+      out += E(x.slice(last, m.index)); const t = m[0]; last = m.index + t.length;
+      if (t[0] === "`") out += sp("hl-code", M(m[1]) + E(m[2]) + M(m[1]));
+      else if (/^!?\[\[/.test(t)) { const b = t[0] === "!" ? 3 : 2; out += M(t.slice(0, b)) + sp("hl-link", E(t.slice(b, -2))) + M("]]"); }
+      else if (/^!?\[/.test(t)) { const b = t[0] === "!" ? 2 : 1, j = t.indexOf("]("); out += M(t.slice(0, b)) + sp("hl-link", E(t.slice(b, j))) + M("](") + sp("hl-url", E(t.slice(j + 2, -1))) + M(")"); }
+      else if (t.startsWith("**") || t.startsWith("__")) out += sp("hl-b", M(t.slice(0, 2)) + E(t.slice(2, -2)) + M(t.slice(-2)));
+      else if (t.startsWith("~~")) out += sp("hl-s", M("~~") + E(t.slice(2, -2)) + M("~~"));
+      else if (t[0] === "*" || t[0] === "_") out += sp("hl-i", M(t[0]) + E(t.slice(1, -1)) + M(t[0]));
+      else out += sp("hl-link", E(t));
+    }
+    return out + E(x.slice(last));
+  };
+  let fence = null;
+  return String(src).split("\n").map(line => {
+    const f = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fence) { if (f && f[1][0] === fence[0] && f[1].length >= fence.length) { fence = null; return sp("hl-fence", E(line)); } return sp("hl-cb", E(line)); }
+    if (f) { fence = f[1]; return sp("hl-fence", E(line)); }
+    let m;
+    if ((m = line.match(/^(#{1,6})(\s+)(.*)$/))) return sp("hl-h hl-h" + m[1].length, M(m[1] + m[2]) + inline(m[3]));
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) return M(line);
+    if ((m = line.match(/^(\s*>+\s?)(.*)$/))) return M(m[1]) + sp("hl-q", inline(m[2]));
+    if ((m = line.match(/^(\s*)([-*+]|\d+[.)])(\s+)(\[[ xX]\]\s)?(.*)$/))) return E(m[1]) + sp("hl-li", E(m[2])) + m[3] + (m[4] ? sp("hl-task", E(m[4])) : "") + inline(m[5]);
+    if (/^\s*\|/.test(line)) return inline(line).replace(/\|/g, M("|"));
+    return inline(line);
+  }).join("\n");
+}
+const HL_COPY = ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontStretch", "fontFeatureSettings", "fontVariantLigatures", "lineHeight", "letterSpacing", "wordSpacing", "tabSize", "textIndent", "textTransform", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft", "borderTopWidth", "borderLeftWidth"];
+const hlSeen = new WeakSet();
+const hlRO = typeof ResizeObserver === "function" ? new ResizeObserver(es => es.forEach(e => hlSync(e.target))) : null;
+function hlSync(ta) {
+  const pre = ta && ta.nextElementSibling; if (!pre || !pre.classList.contains("fm-hl")) return;
+  const on = liveMd() && !ta.hidden && !!ta.offsetParent;
+  ta.classList.toggle("fm-live", on); pre.hidden = !on; if (!on) return;
+  if (!hlSeen.has(ta)) { hlSeen.add(ta); if (hlRO) hlRO.observe(ta); }
+  if (pre._v !== ta.value) { pre.innerHTML = mdHl(ta.value) + "​"; pre._v = ta.value; }
+  const cs = getComputedStyle(ta); HL_COPY.forEach(k => { pre.style[k] = cs[k]; });
+  pre.style.left = ta.offsetLeft + "px"; pre.style.top = ta.offsetTop + "px";
+  pre.style.width = ta.clientWidth + "px"; pre.style.height = ta.clientHeight + "px";
+  pre.scrollTop = ta.scrollTop;
+}
+const hlAll = () => document.querySelectorAll("textarea.fm-text").forEach(hlSync);
+const isFm = t => t && t.classList && t.classList.contains("fm-text");
+let hlPoll = null;
+document.addEventListener("input", e => { if (isFm(e.target)) hlSync(e.target); });
+document.addEventListener("scroll", e => { if (isFm(e.target)) { const pre = e.target.nextElementSibling; if (pre && pre.classList.contains("fm-hl")) pre.scrollTop = e.target.scrollTop; } }, true);
+// Toolbar buttons, pasted images and undo change the value without an input event: check while the editor has focus.
+document.addEventListener("focusin", e => { if (!isFm(e.target)) return; const ta = e.target; hlSync(ta); clearInterval(hlPoll); hlPoll = setInterval(() => { if (!ta.isConnected || document.activeElement !== ta) { clearInterval(hlPoll); hlSync(ta); return; } if (ta.nextElementSibling && ta.nextElementSibling._v !== ta.value) hlSync(ta); }, 200); });
+document.addEventListener("focusout", e => { if (isFm(e.target)) setTimeout(() => hlSync(e.target), 0); });
+window.addEventListener("resize", () => requestAnimationFrame(hlAll));
 /* ---------- To-do list (stored in meta.tasks, synced with the rest; never touches chapters or notes) ---------- */
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const dayOff = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymd(d); };
@@ -4833,6 +4937,7 @@ function render() {
   else if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else if (r.v === "todo") renderTodo(); else renderStudy(r.id);
   tdBadges();
   renderBulkBar();
+  requestAnimationFrame(hlAll);
   const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_resources")); autosize($("#e_f")); }
 }
 const autosize = ta => { if (!ta) return; ta.style.height = "auto"; ta.style.height = Math.min(Math.max(ta.scrollHeight + 4, 90), 900) + "px"; };
