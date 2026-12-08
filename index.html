@@ -476,6 +476,7 @@ html[data-theme="notebook-dark"] .sv-secwrap.nb .sv-subt[aria-current="true"]{ba
 .sv-secwrap.nb .sv-subtool{color:inherit;opacity:.7}
 .sv-secwrap.nb .sv-subadd{color:inherit;opacity:.75;font-weight:600}
 .sv-secwrap.nb .sv-sub-empty{color:inherit;opacity:.7}
+.sv-secwrap.nb.drop-target{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 .sv-secwrap.nb .sv-subrow.drop-before{box-shadow:inset 0 2px 0 currentColor}
 .sv-secwrap.nb .sv-subrow.drop-after{box-shadow:inset 0 -2px 0 currentColor}
 html body .sv-secwrap>.sec{width:100%;box-sizing:border-box}
@@ -3583,10 +3584,10 @@ function svSideHtml(cur) {
   const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
   return `<button type="button" class="sv-rail-btn" data-act="sv-rail" aria-expanded="${!rail}" aria-controls="strip" aria-label="${rail ? "Expand sidebar" : "Collapse sidebar"}" title="${rail ? "Expand sidebar" : "Collapse sidebar"} ( [ )">${rail ? SV_ICON.railOpen : SV_ICON.railClose}</button>
     <div class="sv-create">
-      <button type="button" class="sv-create-main" data-act="sv-create" title="New question in the current topic" aria-label="Create question">${SV_ICON.plus}<span>Create</span></button>
+      <button type="button" class="sv-create-main" data-act="sv-create" title="${NB() ? "New chapter" : "New question in the current topic"}" aria-label="${NB() ? "Create chapter" : "Create question"}">${SV_ICON.plus}<span>Create</span></button>
       <details class="sv-create-more"><summary aria-label="More create options">${SV_ICON.down}</summary>
         <div class="sv-menu" role="menu">
-          <button type="button" role="menuitem" data-act="addsec">New section</button>
+          ${NB() ? `<button type="button" role="menuitem" data-act="sv-newnote">New note in current topic</button>` : `<button type="button" role="menuitem" data-act="addsec">New section</button>`}
           <button type="button" role="menuitem" data-act="outline">Paste an outline</button>
         </div>
       </details>
@@ -4297,7 +4298,7 @@ function inlineAddTopic(sid) {
   const holder = document.createElement("div"); holder.className = "inl-holder"; c.appendChild(holder);
   holder.scrollIntoView({ block: "nearest" });
   inlineEdit(holder, { value: "", label: "New topic name", placeholder: "New topic name, then Enter", cls: "inl-newtopic", plain: true, alwaysRender: true,
-    onSave: v => { const nt = newId("t"); touchSec(sid, x => x.topics.push({ id: nt, name: v, items: [] })); ui.openT[nt] = 1; if (NB()) { ui.readT = nt; ui.svNone = true; } saveUi(); toast("Added topic " + v); } });
+    onSave: v => { const nt = newId("t"); touchSec(sid, x => x.topics.push({ id: nt, name: v, items: [] })); ui.openT[nt] = 1; saveUi(); toast("Added topic " + v); } });
   return true;
 }
 /* ---------- bulk selection (one topic at a time) ---------- */
@@ -4393,7 +4394,7 @@ document.addEventListener("click", async e => {
       else toast(syncDetail());
       break;
     case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
-    case "addsec": { const v = await formDlg("Add a section", [{ name: "n", label: "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; go("sec-" + nid); break; }
+    case "addsec": { const v = await formDlg(NB() ? "New chapter" : "Add a section", [{ name: "n", label: NB() ? "Chapter name" : "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; ui.readT = null; ui.rdAll = false; ui.chOpen = Object.assign(ui.chOpen || {}, { [nid]: true }); saveUi(); go("sec-" + nid); break; }
     case "stjump": { if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
       if (b.dataset.sid && b.dataset.sid !== route().id) { const sid1 = b.dataset.sid, tid1 = b.dataset.tid; ui.stCur = tid1; ui.openT[tid1] = 1; if (ui.readT) ui.readT = tid1; saveUi(); go("sec-" + sid1);
         setTimeout(() => { const tp = $(`#content .topic[data-tid="${tid1}"]`); if (tp) tp.scrollIntoView({ block: "start" }); }, 60); break; } // topic in another chapter: open that chapter there
@@ -4440,7 +4441,7 @@ document.addEventListener("click", async e => {
     case "rdrev": { const o = { scope: sid, topic: b.dataset.tid, pick: NB() ? "notes" : "all", shuffle: false, size: 0 }; if (!rvPool(o).length) o.pick = "all"; if (!rvPool(o).length) break; go("revise"); rvStart(o); break; }
     case "addsample": { const nid = addSample(); searchQ = ""; go("sec-" + nid); toast("Sample section added"); break; }
     case "addtopic": if (b.dataset.sid && b.dataset.sid !== sid) { const sid2 = b.dataset.sid; go("sec-" + sid2); const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) break; const nt = newId("t"); touchSec(sid2, x => x.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; ui.chOpen = Object.assign(ui.chOpen || {}, { [sid2]: true }); saveUi(); render(); break; }
-      if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; if (NB()) { ui.readT = nt; ui.svNone = true; } saveUi(); render(); break; }
+      if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
     case "outline": pasteOutline(sid); break;
     case "addq": if (b.closest(".topic") && inlineAddQ(sid, tid, b)) break; addQuestions(sid, tid || b.dataset.tid); break;
     case "iq": { const f = findItem(b.dataset.id); if (!f) break; inlineEdit(b, { value: f.i.q, multiline: true, label: "Question", cls: "inl-q", onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === f.i.id); if (it) it.q = v.replace(/\s*\n\s*/g, " "); }), after: v => { const h = $(`[data-act="iq"][data-id="${f.i.id}"]`); if (h) h.focus({ preventScroll: true }); if (v) toast("Question updated"); } }); break; }
@@ -4529,7 +4530,9 @@ document.addEventListener("click", async e => {
     case "sv-done": { const did = b.dataset.id; touchMeta(m => { if (m.done[did]) delete m.done[did]; else m.done[did] = 1; }); render(); break; }
     case "sv-general": if (editing && !saveEdit(true)) return; if (ui.svSel === "general") { ui.svSel = null; ui.svNone = true; } else ui.svSel = "general"; saveUi(); render(); break;
     case "sv-filters": ui.svFilters = !ui.svFilters; saveUi(); render(); break;
+    case "sv-newnote": { const cs = sec(sid); if (!cs) break; const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); break; }
     case "sv-create": {
+      if (NB()) { const a = document.createElement("button"); a.dataset.act = "addsec"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; } // notebook: + Create makes a new chapter
       const cs = sec(sid); if (!cs) { $('[data-act="addsec"]') && $('[data-act="addsec"]').click(); break; }
       const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0];
       if (!topic) { toast("Add a topic first"); break; }
@@ -4633,15 +4636,17 @@ document.addEventListener("dragstart", e => {
   if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", draggedSectionId); }
 });
 document.addEventListener("dragover", e => {
-  const target = e.target.closest(".sec[draggable='true'][data-id]");
+  const target = secDropTarget(e);
   if (!target || !draggedSectionId || target.dataset.id === draggedSectionId) return;
   e.preventDefault();
   if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-  document.querySelectorAll(".sec.drop-target").forEach(x => x.classList.remove("drop-target"));
-  target.classList.add("drop-target");
+  document.querySelectorAll(".sec.drop-target,.sv-secwrap.drop-target").forEach(x => x.classList.remove("drop-target"));
+  target.classList.add("drop-target"); const w = target.closest(".sv-secwrap"); if (w) w.classList.add("drop-target");
 });
+// A chapter's folder block (title, topics, add-topic) counts as the chapter when dropping another chapter on it.
+function secDropTarget(e) { const t = e.target.closest && e.target.closest(".sec[draggable='true'][data-id]"); if (t) return t; const w = e.target.closest && e.target.closest(".sv-secwrap"); return w ? w.querySelector(".sec[draggable='true'][data-id]") : null; }
 document.addEventListener("drop", e => {
-  const target = e.target.closest(".sec[draggable='true'][data-id]");
+  const target = secDropTarget(e);
   if (!target || !draggedSectionId) return;
   e.preventDefault();
   const fromId = draggedSectionId, toId = target.dataset.id;
@@ -4656,11 +4661,11 @@ document.addEventListener("drop", e => {
     render();
   }
   draggedSectionId = null;
-  document.querySelectorAll(".sec.is-dragging,.sec.drop-target").forEach(x => x.classList.remove("is-dragging","drop-target"));
+  document.querySelectorAll(".sec.is-dragging,.sec.drop-target,.sv-secwrap.drop-target").forEach(x => x.classList.remove("is-dragging","drop-target"));
 });
 document.addEventListener("dragend", () => {
   draggedSectionId = null;
-  document.querySelectorAll(".sec.is-dragging,.sec.drop-target").forEach(x => x.classList.remove("is-dragging","drop-target"));
+  document.querySelectorAll(".sec.is-dragging,.sec.drop-target,.sv-secwrap.drop-target").forEach(x => x.classList.remove("is-dragging","drop-target"));
 });
 let draggedQuestion = null, pressTarget = null, draggedTopic = null;
 /* topic drag-and-drop: grab a topic by its header, drop on another topic header in the same section */
@@ -4782,6 +4787,16 @@ document.addEventListener("keydown", e => {
 }, true);
 document.addEventListener("mousedown", e => { const o = e.target.closest && e.target.closest(".wl-opt"); if (o) { e.preventDefault(); wlPick(o.dataset.title); } else if (wlBox && !e.target.closest(".wl-pop")) wlClose(); }, true);
 document.addEventListener("focusout", e => { if (wlBox && e.target === wlBox._ta) setTimeout(() => { if (wlBox && document.activeElement !== wlBox._ta) wlClose(); }, 0); });
+// Move a whole topic (with its notes, ticks and stars) into another chapter, next to `beside` or at the end.
+function moveTopicTo(fromSid, tid, toSid, beside, after) {
+  const from = sec(fromSid), t0 = from && from.topics.find(t => t.id === tid), to = sec(toSid); if (!t0 || !to) return;
+  const moved = JSON.parse(JSON.stringify(t0));
+  touchSec(fromSid, x => { const i = x.topics.findIndex(t => t.id === tid); if (i >= 0) x.topics.splice(i, 1); });
+  touchSec(toSid, x => { const i = beside ? x.topics.findIndex(t => t.id === beside) : -1; if (i < 0) x.topics.push(moved); else x.topics.splice(i + (after ? 1 : 0), 0, moved); });
+  if (ui.readT === tid) ui.readT = null;
+  ui.chOpen = Object.assign(ui.chOpen || {}, { [toSid]: true }); ui.stCur = tid; saveUi(); render();
+  toast("Moved “" + moved.name + "” to " + to.name);
+}
 /* Read page keyboard: ↑/↓ or J/K between notes, Enter opens for typing, Esc closes the side panel, Alt+↑/↓ moves a note */
 function rdKey(e) {
   const notes = [...document.querySelectorAll(".rd .rd-note")], k = e.key, wide = svWide();
@@ -4812,18 +4827,26 @@ document.addEventListener("dragstart", e => {
   n.classList.add("is-dragging");
   if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragRd.id); }
 });
-const rdDropTarget = e => { const t = e.target.closest && e.target.closest(dragRd.note ? ".rd-note" : ".sv-subrow"); if (t && !dragRd.note && (t.closest(".sv-sub") || {}).dataset?.sid !== dragRd.sid) return null; return t && (dragRd.note ? t.dataset.id : t.dataset.tid) !== dragRd.id ? t : null; };
+const rdDropTarget = e => {
+  const t = e.target.closest && e.target.closest(dragRd.note ? ".rd-note" : ".sv-subrow");
+  if (!dragRd.note && !t) { const w = e.target.closest && e.target.closest(".sv-secwrap"); const sc = w && w.querySelector(".sec[data-id]"); return sc && sc.dataset.id !== dragRd.sid ? w : null; } // a whole chapter block: append there
+  return t && (dragRd.note ? t.dataset.id : t.dataset.tid) !== dragRd.id ? t : null;
+};
 document.addEventListener("dragover", e => {
   if (!dragRd) return; const t = rdDropTarget(e); if (!t) return;
   e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
   const r = t.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
-  document.querySelectorAll(".drop-before,.drop-after").forEach(x => x.classList.remove("drop-before", "drop-after"));
-  t.classList.add(after ? "drop-after" : "drop-before");
+  document.querySelectorAll(".drop-before,.drop-after,.sv-secwrap.drop-target").forEach(x => x.classList.remove("drop-before", "drop-after", "drop-target"));
+  if (t.classList.contains("sv-secwrap")) t.classList.add("drop-target"); else t.classList.add(after ? "drop-after" : "drop-before");
 });
 document.addEventListener("drop", e => {
   if (!dragRd) return; const t = rdDropTarget(e), mv = dragRd; dragRd = null;
-  document.querySelectorAll(".is-dragging,.drop-before,.drop-after").forEach(x => x.classList.remove("is-dragging", "drop-before", "drop-after"));
+  document.querySelectorAll(".is-dragging,.drop-before,.drop-after,.sv-secwrap.drop-target").forEach(x => x.classList.remove("is-dragging", "drop-before", "drop-after", "drop-target"));
   if (!t) return; e.preventDefault();
+  if (!mv.note) { // topic: same chapter = reorder, other chapter = move it there
+    const toSid = t.classList.contains("sv-secwrap") ? t.querySelector(".sec[data-id]").dataset.id : (t.closest(".sv-sub") || {}).dataset?.sid;
+    if (toSid && toSid !== mv.sid) { const rr = t.getBoundingClientRect(); moveTopicTo(mv.sid, mv.id, toSid, t.classList.contains("sv-subrow") ? t.dataset.tid : null, e.clientY > rr.top + rr.height / 2); return; }
+  }
   const r = t.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2, tgt = mv.note ? t.dataset.id : t.dataset.tid;
   touchSec(mv.sid, x => {
     const list = mv.note ? (x.topics.find(y => y.id === mv.tid) || {}).items : x.topics; if (!list) return;
@@ -4833,7 +4856,7 @@ document.addEventListener("drop", e => {
   });
   render(); toast(mv.note ? "Note moved" : "Topic moved");
 });
-document.addEventListener("dragend", () => { dragRd = null; document.querySelectorAll(".is-dragging,.drop-before,.drop-after").forEach(x => x.classList.remove("is-dragging", "drop-before", "drop-after")); });
+document.addEventListener("dragend", () => { dragRd = null; document.querySelectorAll(".is-dragging,.drop-before,.drop-after,.sv-secwrap.drop-target").forEach(x => x.classList.remove("is-dragging", "drop-before", "drop-after", "drop-target")); });
 /* Focus Mode editor: switch a field from rendered preview to its textarea */
 function fmEditMode(field) {
   const ta = $("#focus-" + field), view = $("#focus-preview-" + field);
