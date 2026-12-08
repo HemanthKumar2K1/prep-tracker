@@ -19,7 +19,7 @@ async page => {
   const tgt = (P, s) => P.evaluate(x => [...document.querySelectorAll(x)].filter(e => e.offsetParent).every(e => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }), s);
   { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true });
     check('phone: own view, desktop header hidden', await P.evaluate(() => document.body.classList.contains('mob') && getComputedStyle(document.querySelector('.wrap>header.top')).display === 'none'));
-    check('phone: bottom tabs Notes, Search, Revise, More', (await P.locator('#mobTabs .mob-tab').allInnerTexts()).map(t => t.trim()).join() === 'Notes,Search,Revise,More');
+    check('phone: bottom tabs Notes, To-do, Search, Revise, More', (await P.locator('#mobTabs .mob-tab span').allInnerTexts()).map(t => t.trim()).join() === 'Notes,To-do,Search,Revise,More');
     check('phone: home lists chapters as big cards with counts', (await P.locator('.mob-ch').count()) === 2 && /2 topics · 3 notes/.test(await P.textContent('.mob-ch[data-id="sb"]')));
     check('phone: tabs, cards and FAB are touch-sized', await tgt(P, '.mob-tab, .mob-ch, .mob-fab, .mob-card'));
     await P.click('.mob-ch[data-id="sb"]'); await P.waitForTimeout(350);

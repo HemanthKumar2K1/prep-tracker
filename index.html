@@ -628,7 +628,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
   body.mobile-enhanced .overall{max-width:none;flex-basis:100%;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
   body.mobile-enhanced .overall .txt{font-size:.82rem}
   body.mobile-enhanced .bar{height:6px;margin-top:7px}
-  body.mobile-enhanced .views{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  body.mobile-enhanced .views{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
   body.mobile-enhanced .views button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:5px 4px;border:0;border-radius:12px;font-size:.72rem;font-weight:650}
   body.mobile-enhanced .views button[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
   body.mobile-enhanced .views button svg{display:block}
@@ -824,7 +824,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
   }
   body.mobile-enhanced .views {
     display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 6px;
     padding: 7px 12px calc(7px + env(safe-area-inset-bottom,0px));
   }
@@ -1153,7 +1153,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
   body.mobile-enhanced .ans { padding:7px 10px 13px 42px; font-size:.86rem; line-height:1.6; }
   body.mobile-enhanced .views {
     display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
     gap:5px;
     padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));
   }
@@ -1341,7 +1341,7 @@ body.focus[data-w="full"] .wrap{max-width:none}
   .fl { width:36px; min-height:42px; height:42px; }
   .fl svg { width:17px; height:17px; }
   .ans { padding:7px 10px 13px 40px; font-size:.86rem; line-height:1.6; }
-  .views { left:0; right:0; bottom:0; z-index:40; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px)); background:color-mix(in srgb,var(--surface) 94%,transparent); backdrop-filter:blur(16px); border-top:1px solid var(--line); }
+  .views { left:0; right:0; bottom:0; z-index:40; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px)); background:color-mix(in srgb,var(--surface) 94%,transparent); backdrop-filter:blur(16px); border-top:1px solid var(--line); }
   .views button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; min-height:48px; padding:3px; border-radius:8px; font-size:.7rem; line-height:1.15; }
   .views button svg { width:19px; height:19px; }
   #toast { bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
@@ -1500,7 +1500,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   body.mobile-enhanced .filters .gap{display:none}
   body.mobile-enhanced .filters .link{flex:0 0 auto;min-height:34px;padding:6px 9px;font-size:.74rem}
   body.mobile-enhanced .views{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
     gap:5px;padding:5px 10px calc(5px + env(safe-area-inset-bottom,0px));
     border-radius:14px 14px 0 0;
   }
@@ -2801,7 +2801,7 @@ html[data-theme="neetcode"] .mob-chw .mob-ch{border-color:var(--line)}
 .mob-fab svg{width:26px;height:26px}
 .mob-fab:active{transform:scale(.94)}
 .mob-tabs{display:none}
-body.mob .mob-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line)}
+body.mob .mob-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line)}
 .mob-tab{display:grid;justify-items:center;gap:3px;min-height:56px;padding:6px 0;border:0;border-radius:14px;background:none;color:var(--muted);font-size:.74rem;font-weight:650}
 .mob-tab svg{width:24px;height:24px}
 .mob-tab[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
@@ -2828,6 +2828,65 @@ html body .mob-search input{border:0!important;box-shadow:none!important;backgro
 body.mob #main[data-v="revise"]{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
 
 @media (min-width:768px){.mob-body{padding:20px 28px 32px}.mob-chs{grid-template-columns:1fr 1fr}.mob-title{font-size:1.7rem}.mob-tabs{padding-left:12%!important;padding-right:12%!important}}
+
+/* ---------- To-do ---------- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#main[data-v="todo"]{padding:28px 24px 64px}
+#main[data-v="todo"]>.layout{max-width:720px;margin:0 auto;width:100%}
+body.mob #main[data-v="todo"]{padding:0}
+.td{display:grid;gap:18px}
+.td-head h2{margin:0;font-size:clamp(1.4rem,2.4vw,1.75rem);letter-spacing:-.02em;color:var(--ink)}
+.td-head p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.td-ov{color:var(--danger);font-weight:650}
+.td-add{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.td-add:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.td-in input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;padding:6px 4px;outline:none;min-height:36px}
+.td-in input::placeholder{color:var(--muted)}
+.td-opts{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.td-opts-l{font-size:.8rem;color:var(--muted);margin-right:2px}
+.td-chip{position:relative;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.84rem;font-weight:550;cursor:pointer}
+.td-chip:hover{color:var(--ink);background:var(--sunk)}
+.td-chip[aria-pressed="true"],.td-chip.on{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.td-pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.td-go{margin-left:auto;min-height:36px;padding:0 18px}
+.td-grp h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:0 4px;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.td-grp h3>span,.td-fold span{font-weight:600;letter-spacing:0;color:var(--muted);background:var(--sunk);border-radius:999px;padding:1px 8px;font-size:.74rem}
+.td-g-over h3{color:var(--danger)}
+.td-fold{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:4px 0}
+.td-fold svg{width:14px;height:14px;transition:transform .15s}
+.td-fold[aria-expanded="true"] svg{transform:rotate(90deg)}
+.td-clear{margin-left:auto;font-size:.8rem;text-transform:none;letter-spacing:0;font-weight:550}
+.td-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.td-row{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;min-height:52px}
+.td-row+.td-row{border-top:1px solid var(--line)}
+.td-row:hover{background:color-mix(in srgb,var(--sunk) 60%,transparent)}
+.td-ck{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--on-accent)}
+.td-ck::before{content:"";position:absolute;width:20px;height:20px;border:1.8px solid color-mix(in srgb,var(--muted) 70%,transparent);border-radius:50%;transition:background .12s,border-color .12s}
+.td-ck{position:relative}
+.td-ck svg{position:relative;width:13px;height:13px;opacity:0}
+.td-ck:hover::before{border-color:var(--accent)}
+.td-ck[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent)}
+.td-ck[aria-pressed="true"] svg{opacity:1}
+.td-t{flex:1;min-width:0;display:grid;gap:2px;text-align:left;border:0;background:none;padding:8px 4px;color:var(--ink);font:inherit;cursor:pointer;border-radius:8px}
+.td-tt{font-size:.96rem;line-height:1.4;overflow-wrap:anywhere}
+.td-row.done .td-tt{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.td-due{font-size:.78rem;color:var(--muted)}
+.td-due.today{color:var(--accent);font-weight:600}
+.td-due.over{color:var(--danger);font-weight:600}
+.td-more{flex:none;display:grid;place-items:center;width:36px;height:36px;border:0;background:none;color:var(--muted);border-radius:8px;cursor:pointer;opacity:.75}
+.td-more svg{width:18px;height:18px}
+.td-more:hover,.td-more[aria-expanded="true"]{opacity:1;background:var(--sunk);color:var(--ink)}
+.td-empty{display:grid;justify-items:center;gap:6px;padding:40px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.td-empty svg{width:34px;height:34px;opacity:.6}
+.td-empty b{color:var(--ink);font-size:1rem}
+.td-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--danger);color:#fff;font-size:.68rem;font-weight:700;line-height:1;margin-left:2px}
+.td-badge[hidden]{display:none!important}
+.mob-tab{position:relative}
+.mob-tab .td-badge{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
+@media (hover:none){.td-more{opacity:1}}
+@media (max-width:767px){.td-go{flex:1 1 100%;min-height:44px}.td-row{min-height:56px}.td-opts-l{display:none}}
+body.mob .td-head h2{display:none}
+body.mob .td-head p{margin:0}
 </style>
 </head>
 <body>
@@ -2854,6 +2913,7 @@ body.mob #main[data-v="revise"]{padding:calc(10px + env(safe-area-inset-top,0px)
     <nav class="views" aria-label="Views">
       <button type="button" data-act="view" data-v="study"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21M8 7h8M8 11h8"/></svg><span>Study</span></button>
       <button type="button" data-act="view" data-v="revise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 0 0-12-4L4 11M4 17v-5h5"/><path d="M5 12a7 7 0 0 0 12 4l3-3"/></svg><span>Revise</span></button>
+      <button type="button" data-act="view" data-v="todo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="m4.5 7 1.2 1.2L7.8 6"/><path d="M13 7h8M13 17h8"/><rect x="3" y="14" width="6" height="6" rx="1.5"/></svg><span>To-do</span><b class="td-badge" hidden></b></button>
       <button type="button" data-act="view" data-v="data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><span>Storage</span></button>
     </nav>
   </header>
@@ -2887,7 +2947,7 @@ const newId = p => p + Date.now().toString(36).slice(-4) + Math.random().toStrin
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {} });
+const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {}, tasks: (m && m.tasks && typeof m.tasks === "object" && !Array.isArray(m.tasks) && m.tasks) || {} });
 let S = { meta: normMeta(null), secs: {}, dirty: {} };
 let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true, theme: "neetcode" }, lsGet(LSUI, {}));
 const openI = new Set();
@@ -2972,6 +3032,14 @@ function mergeMeta(a, b) {
   out.known = [...new Set([...(a.known || []), ...(b.known || [])])];
   const notesFrom = (a.notesU || 0) >= (b.notesU || 0) ? a : b; out.notes = notesFrom.notes || ""; out.notesU = notesFrom.notesU || 0;
   const titleFrom = (a.titleU || 0) >= (b.titleU || 0) ? a : b; out.title = titleFrom.title || ""; out.titleU = titleFrom.titleU || 0;
+  // To-do tasks: newest edit wins per task; a deletion (k: time) beats any older edit.
+  out.tasks = {};
+  const ta = a.tasks || {}, tb = b.tasks || {}, kids = new Set([...Object.keys(ta), ...Object.keys(tb)]);
+  [a.off, b.off].forEach(o => Object.keys(o || {}).forEach(x => { if (x.startsWith("k:")) kids.add(x.slice(2)); }));
+  kids.forEach(id => {
+    const x = ta[id], y = tb[id], t = !x ? y : !y ? x : (y.u || 0) > (x.u || 0) ? y : x, off = Math.max((a.off || {})["k:" + id] || 0, (b.off || {})["k:" + id] || 0);
+    if (t && (t.u || 0) >= off) out.tasks[id] = clone(t); else if (off) out.off["k:" + id] = off;
+  });
   out.u = Math.max(a.u || 0, b.u || 0);
   return out;
 }
@@ -3395,13 +3463,31 @@ const MENU_ICON = {
   tags:'<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
   moveto:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/><path d="M5 5v14"/>',
   select:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><path d="m4.5 6.5 1.5 1.5 2.5-3"/><path d="M14 6.5h7"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5h7"/>',
-  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>'
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+  addsec:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5A2.5 2.5 0 0 0 4 20.5 2.5 2.5 0 0 0 6.5 23H19"/><path d="M12 7v6M9 10h6"/>',
+  "sv-newnote":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 12v6M9 15h6"/>',
+  "sv-newtopic":'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 10.5v6M9 13.5h6"/>',
+  outline:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 11h6M9 15h4"/>',
+  "sv-sort":'<path d="m3 8 4-4 4 4M7 4v16"/><path d="m21 16-4 4-4-4M17 20V4"/>',
+  "sv-foldall":'<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>',
+  addsub:'<path d="M4 4v7a3 3 0 0 0 3 3h7"/><path d="m11 10 4 4-4 4"/><path d="M19 2v6M16 5h6"/>',
+  tosub:'<path d="M4 4v7a3 3 0 0 0 3 3h11"/><path d="m14 10 4 4-4 4"/>',
+  sub:'<path d="M4 4v7a3 3 0 0 0 3 3h11"/><path d="m14 10 4 4-4 4"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  nosub:'<path d="M20 20v-7a3 3 0 0 0-3-3H6"/><path d="m10 6-4 4 4 4"/>',
+  az:'<path d="M3 16l4 4 4-4M7 20V4"/><path d="M14 4h5l-5 7h5M14 20l2.5-6 2.5 6M14.8 18h3.4"/>',
+  za:'<path d="M3 16l4 4 4-4M7 20V4"/><path d="M14 13h5l-5 7h5M14 11l2.5-6 2.5 6M14.8 9h3.4"/>',
+  big:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  today:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6"/>',
+  tomorrow:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M10 15.5h5m-2-2 2 2-2 2"/>',
+  nodate:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m10 13.5 4 4m0-4-4 4"/>',
+  hide:'<path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c7 0 10 8 10 8a17 17 0 0 1-2.2 3.4M6.6 6.6A17 17 0 0 0 2 12s3 8 10 8a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>'
 };
 const MENU_HELP = {exp:"Export this content as a Markdown file",reset:"Clear completed and revision marks only",restore:"Replace edits with the original built-in content",del:"Remove this item and its contents"};
 const sheet = (title, acts, text) => openDlg(
   '<h3>' + esc(title) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '') +
   '<div class="sheet">' + acts.filter(Boolean).map(a => {
-    const id=a[0], danger=!!a[2], icon=MENU_ICON[id] || '<path d="M5 12h14"/><path d="M12 5v14"/>';
+    const id=a[0], danger=!!a[2], icon=MENU_ICON[a[3] || id] || '<path d="M5 12h14"/><path d="M12 5v14"/>';
     return '<button type="button" data-r="' + esc(id) + '" class="sheet-action' + (danger ? ' danger' : '') + '" aria-label="' + esc(a[1]) + '">' +
       '<span class="sheet-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icon + '</svg></span>' +
       '<span class="sheet-copy"><span class="sheet-title">' + esc(a[1]) + '</span>' + (MENU_HELP[id] ? '<span class="sheet-hint">' + MENU_HELP[id] + '</span>' : '') + '</span>' +
@@ -3415,7 +3501,7 @@ function menu(anchor, title, acts, text) {
   return new Promise(res => {
     document.querySelectorAll(".popmenu").forEach(m => m.remove());
     const items = acts.filter(Boolean), safe = items.filter(a => !a[2]), danger = items.filter(a => a[2]);
-    const btn = a => `<button type="button" role="menuitem" class="popmenu-item${a[2] ? " danger" : ""}" data-r="${esc(a[0])}" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[a[0]] || '<path d="M5 12h14"/>'}</svg><span>${esc(a[1])}</span></button>`;
+    const btn = a => `<button type="button" role="menuitem" class="popmenu-item${a[2] ? " danger" : ""}" data-r="${esc(a[0])}" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[a[3] || a[0]] || '<path d="M5 12h14"/>'}</svg><span>${esc(a[1])}</span></button>`;
     const m = document.createElement("div");
     m.className = "popmenu"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", title);
     m.innerHTML = safe.map(btn).join("") + (danger.length && safe.length ? '<div class="popmenu-sep" role="separator"></div>' : "") + danger.map(btn).join("");
@@ -3461,7 +3547,7 @@ const confirmDlg = (title, text, ok, danger) => openDlg(
 const formDlg = (title, fields, ok, text) => openDlg(
   `<h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}` + fields.map((f, n) => `<div class="fld"><label for="f_${f.name}">${esc(f.label)}</label>${f.type === "textarea"
     ? `<textarea id="f_${f.name}" placeholder="${esc(f.placeholder || "")}" ${n === 0 ? "autofocus" : ""}>${esc(f.value || "")}</textarea>`
-    : `<input type="text" id="f_${f.name}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${n === 0 ? "autofocus" : ""}>`}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ""}</div>`).join("") +
+    : `<input type="${f.type === "date" ? "date" : "text"}" id="f_${f.name}" value="${esc(f.value || "")}" placeholder="${esc(f.placeholder || "")}" ${n === 0 ? "autofocus" : ""}>`}${f.hint ? `<div class="hint">${esc(f.hint)}</div>` : ""}</div>`).join("") +
   `<div class="foot"><button type="button" class="btn ghost" data-r="no">Cancel</button><button type="button" class="btn pri" data-r="ok">${esc(ok)}</button></div>`,
   (r, fin) => { if (r !== "ok") return fin(null); const v = {}; fields.forEach(f => v[f.name] = $("#f_" + f.name, dlg).value); fin(v); });
 // A destination picker: one select, grouped (e.g. topics under their section). Returns the chosen value or null.
@@ -3560,7 +3646,7 @@ const cleanLine = l => l.replace(/^\s*(?:[-*•+]|\d+[.)])\s+/, "").replace(/^#+
 /* ---------- routing ---------- */
 function route() {
   const h = (location.hash || "").slice(1);
-  if (h === "revise" || h === "data") return { v: h };
+  if (h === "revise" || h === "data" || h === "todo") return { v: h };
   const ids = order();
   if (h.startsWith("sec-") && ids.includes(h.slice(4))) return { v: "study", id: h.slice(4) };
   const last = ui.last && ids.includes(ui.last) ? ui.last : ids[0];
@@ -4533,6 +4619,78 @@ function renderHeader() {
   const r = route();
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
+/* ---------- To-do list (stored in meta.tasks, synced with the rest; never touches chapters or notes) ---------- */
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const dayOff = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymd(d); };
+const tasks = () => Object.entries(S.meta.tasks || {}).map(([id, t]) => Object.assign({ id }, t)).filter(t => t && typeof t.t === "string");
+function tdGroup(t) { if (t.done) return "done"; if (!t.due) return "none"; const td = dayOff(0); return t.due < td ? "over" : t.due === td ? "today" : "up"; }
+function tdDueLabel(due) {
+  if (!due) return ""; const td = dayOff(0);
+  if (due === td) return "Today"; if (due === dayOff(1)) return "Tomorrow"; if (due === dayOff(-1)) return "Yesterday";
+  const d = new Date(due + "T12:00:00"); if (isNaN(d)) return due;
+  if (due > td && due <= dayOff(6)) return d.toLocaleDateString(undefined, { weekday: "long" });
+  return d.toLocaleDateString(undefined, Object.assign({ day: "numeric", month: "short" }, d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}));
+}
+function touchTask(id, fn) { touchMeta(m => { m.tasks = m.tasks || {}; const t = m.tasks[id]; if (!t) return; fn(t); t.u = Date.now(); }); }
+function addTask(title, due) {
+  const t = String(title || "").trim().slice(0, 300); if (!t) return null;
+  const id = newId("k"), now = Date.now();
+  touchMeta(m => { m.tasks = m.tasks || {}; m.tasks[id] = { t, due: due || "", done: 0, at: now, u: now }; delete m.off["k:" + id]; });
+  return id;
+}
+function dropTasks(ids) { touchMeta(m => { const now = Date.now(); ids.forEach(id => { delete m.tasks[id]; m.off["k:" + id] = now; }); }); }
+const tdOpenDue = () => tasks().filter(t => ["over", "today"].includes(tdGroup(t))).length;
+function tdBadges() {
+  const n = tdOpenDue();
+  document.querySelectorAll(".td-badge").forEach(b => { b.hidden = !n; b.textContent = n > 99 ? "99+" : n; });
+  const tab = $('.views [data-v="todo"]'); if (tab) tab.setAttribute("aria-label", "To-do" + (n ? `, ${n} due` : ""));
+}
+const TD_CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
+const TD_MORE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>';
+function tdRow(t) {
+  const g = tdGroup(t), lbl = tdDueLabel(t.due);
+  return `<li class="td-row${t.done ? " done" : ""}" data-kid="${t.id}">
+    <button type="button" class="td-ck" data-act="td-ck" aria-pressed="${!!t.done}" aria-label="${t.done ? "Mark as not done" : "Mark as done"}: ${esc(t.t)}">${TD_CK}</button>
+    <button type="button" class="td-t" data-act="td-edit" title="Edit"><span class="td-tt">${esc(t.t)}</span>${lbl && !t.done ? `<span class="td-due${g === "over" ? " over" : g === "today" ? " today" : ""}">${g === "over" ? "Overdue · " : ""}${esc(lbl)}</span>` : ""}</button>
+    <button type="button" class="td-more" data-act="td-menu" aria-haspopup="menu" aria-label="Task actions: ${esc(t.t)}">${TD_MORE}</button>
+  </li>`;
+}
+function todoHtml() {
+  const all = tasks(), by = { over: [], today: [], up: [], none: [], done: [] };
+  all.forEach(t => by[tdGroup(t)].push(t));
+  const byDue = (a, b) => (a.due || "").localeCompare(b.due || "") || (a.at || 0) - (b.at || 0);
+  ["over", "today", "up"].forEach(k => by[k].sort(byDue)); by.none.sort((a, b) => (a.at || 0) - (b.at || 0)); by.done.sort((a, b) => (b.done || 0) - (a.done || 0));
+  const open = all.length - by.done.length;
+  const grp = (k, title) => by[k].length ? `<section class="td-grp td-g-${k}" aria-label="${title}"><h3>${title}<span>${by[k].length}</span></h3><ul class="td-list">${by[k].map(tdRow).join("")}</ul></section>` : "";
+  const dueSel = ui.tdDue || "";
+  const chip = (v, l) => `<button type="button" class="td-chip" data-act="td-due" data-d="${v}" aria-pressed="${dueSel === v}">${l}</button>`;
+  return `<div class="td">
+    <div class="td-head"><h2>To-do</h2><p>${open ? `${open} open${by.over.length ? ` · <b class="td-ov">${by.over.length} overdue</b>` : ""}` : all.length ? "All done" : "Plan what to do next"}</p></div>
+    <div class="td-add">
+      <label class="td-in"><span class="sr-only">New task</span><input id="td_in" type="text" placeholder="Add a task" autocomplete="off" enterkeyhint="done" maxlength="300"></label>
+      <div class="td-opts"><span class="td-opts-l">Due</span>${chip("", "No date")}${chip("today", "Today")}${chip("tomorrow", "Tomorrow")}<label class="td-chip td-pick${dueSel && !["today", "tomorrow"].includes(dueSel) ? " on" : ""}"><span>${dueSel && !["today", "tomorrow"].includes(dueSel) ? esc(tdDueLabel(dueSel)) : "Pick date"}</span><input type="date" id="td_date" aria-label="Pick a due date" value="${dueSel && !["today", "tomorrow"].includes(dueSel) ? esc(dueSel) : ""}"></label>
+      <button type="button" class="btn pri td-go" data-act="td-add">Add</button></div>
+    </div>
+    ${all.length ? grp("over", "Overdue") + grp("today", "Today") + grp("up", "Upcoming") + grp("none", "No date") +
+      (by.done.length ? `<section class="td-grp td-g-done"><h3><button type="button" class="td-fold" data-act="td-fold" aria-expanded="${!!ui.tdShowDone}">${SV_ICON.chev}Done<span>${by.done.length}</span></button><button type="button" class="link td-clear" data-act="td-cleardone">Clear done</button></h3>${ui.tdShowDone ? `<ul class="td-list">${by.done.map(tdRow).join("")}</ul>` : ""}</section>` : "")
+      : `<div class="td-empty">${MI.todo}<b>No tasks yet</b><span>Type a task above and press Enter.</span></div>`}
+  </div>`;
+}
+function renderTodo(mob) {
+  const main = $("#main"), had = document.activeElement && document.activeElement.id === "td_in", val = had ? $("#td_in").value : "";
+  main.dataset.v = "todo";
+  main.innerHTML = (mob ? mobBar("To-do", "") + `<div class="mob-body">${todoHtml()}</div>` : `<div class="layout">${todoHtml()}</div>`);
+  if (had) { const i = $("#td_in"); i.value = val; i.focus(); }
+}
+const tdResolveDue = v => v === "today" ? dayOff(0) : v === "tomorrow" ? dayOff(1) : v || "";
+function tdSubmit() {
+  const i = $("#td_in"); if (!i) return;
+  if (!i.value.trim()) { i.focus(); toast("Type a task first"); return; }
+  addTask(i.value, tdResolveDue(ui.tdDue)); i.value = ""; ui.tdDue = ""; saveUi(); render(); const n = $("#td_in"); if (n) n.focus();
+}
+document.addEventListener("keydown", e => { if (e.target && e.target.id === "td_in" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); tdSubmit(); } });
+document.addEventListener("click", e => { const i = e.target && e.target.id === "td_date" ? e.target : null; if (i && i.showPicker) { try { i.showPicker(); } catch (x) {} } });
+document.addEventListener("change", e => { if (e.target && e.target.id === "td_date") { ui.tdDue = e.target.value || ""; saveUi(); render(); } });
 /* ---------- app-style mobile view (phones, and tablets held upright) ---------- */
 const MOB_Q = window.matchMedia("(max-width: 767px), (max-width: 1100px) and (orientation: portrait)");
 MOB_Q.addEventListener("change", () => { if (typeof render === "function") render(); });
@@ -4546,13 +4704,15 @@ const MI = {
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
   pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
-  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1.5"/><path d="m4.5 7 1.2 1.2L7.8 6"/><path d="M13 7h8M13 17h8"/><rect x="3" y="14" width="6" height="6" rx="1.5"/></svg>'
 };
 // Which bottom tab is active: Revise and Storage are routes; Search and More are screens inside Study.
-const mobTab = r => r.v === "revise" ? "revise" : r.v === "data" ? "more" : ["search", "more"].includes(ui.mt) ? ui.mt : "notes";
+const mobTab = r => r.v === "revise" ? "revise" : r.v === "todo" ? "todo" : r.v === "data" ? "more" : ["search", "more"].includes(ui.mt) ? ui.mt : "notes";
 function mobTabsHtml(cur) {
   const t = (k, icon, label, act, extra = "") => `<button type="button" class="mob-tab" data-act="${act}" ${extra} aria-current="${cur === k ? "page" : "false"}">${icon}<span>${label}</span></button>`;
-  return t("notes", MI.notes, NB() ? "Notes" : "Study", "mtab", 'data-t="notes"') + t("search", SV_ICON.search, "Search", "mtab", 'data-t="search"') + t("revise", MI.revise, "Revise", "mtab", 'data-t="revise"') + t("more", MI.more, "More", "mtab", 'data-t="more"');
+  const n = tdOpenDue(), badge = `<b class="td-badge"${n ? "" : " hidden"}>${n > 99 ? "99+" : n}</b>`;
+  return t("notes", MI.notes, NB() ? "Notes" : "Study", "mtab", 'data-t="notes"') + t("todo", MI.todo + badge, "To-do", "mtab", 'data-t="todo"') + t("search", SV_ICON.search, "Search", "mtab", 'data-t="search"') + t("revise", MI.revise, "Revise", "mtab", 'data-t="revise"') + t("more", MI.more, "More", "mtab", 'data-t="more"');
 }
 const mobBar = (title, back, right = "") => `<header class="mob-bar">${back ? `<button type="button" class="mob-back" data-act="mback" aria-label="Back to ${esc(back)}">${MI.back}<span>${esc(back)}</span></button>` : ""}<h1 class="mob-title${back ? " sm" : ""}">${esc(title)}</h1><div class="mob-bar-r">${right}</div></header>`;
 const mobFab = (act, label) => `<button type="button" class="mob-fab" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${SV_ICON.plus}</button>`;
@@ -4624,6 +4784,7 @@ function renderMobile(r) {
   if (!$("#mobTabs")) document.body.insertAdjacentHTML("beforeend", `<nav class="mob-tabs" id="mobTabs" aria-label="Sections"></nav>`);
   $("#mobTabs").innerHTML = mobTabsHtml(tab);
   if (r.v === "revise") { renderRevise(); main.dataset.v = "revise"; return; }
+  if (r.v === "todo") { renderTodo(true); return; }
   if (r.v === "data") { renderData(); main.insertAdjacentHTML("afterbegin", mobBar("Storage & sync", "More")); return; }
   if (tab === "search") {
     if (main.dataset.v !== "mob-search") { main.dataset.v = "mob-search"; main.innerHTML = mobBar("Search", "") + `<div class="mob-body"><label class="mob-search">${SV_ICON.search}<input type="search" id="q" placeholder="Search notes and #tags" autocomplete="off" enterkeyhint="search" value="${esc(searchQ)}"></label><div id="mobRes"></div></div>`; }
@@ -4669,7 +4830,8 @@ function render() {
   document.body.classList.toggle("mob", mob);
   if (!mob) { const mt = $("#mobTabs"); if (mt) mt.remove(); }
   if (mob) { document.body.classList.remove("focus", "sv3", "m-nb", "m-home"); renderMobile(r); }
-  else if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else renderStudy(r.id);
+  else if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else if (r.v === "todo") renderTodo(); else renderStudy(r.id);
+  tdBadges();
   renderBulkBar();
   const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_resources")); autosize($("#e_f")); }
 }
@@ -4796,7 +4958,8 @@ async function questionMenu(id, anchor) {
   else if (r === "up" || r === "down") { touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), i = t.items.findIndex(y => y.id === id), j = i + (r === "up" ? -1 : 1); if (i >= 0 && t.items[j]) [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; }); render(); toast(r === "up" ? "Moved up" : "Moved down"); }
   else if (r === "moveto") moveQuestion(id);
   else if (r === "tosub") { const subs = f.t.subs || [], cur = f.i.sub || "";
-    const r2 = await menu(anchor, "Move to subtopic", [...subs.map(x => [x.id, (x.id === cur ? "✓ " : "") + x.name]), cur && ["", "No subtopic"]], "Move to subtopic");
+    const p2 = await menu(anchor, "Move to subtopic", [...subs.map(x => [x.id, x.name + (x.id === cur ? " (current)" : ""), 0, x.id === cur ? "check" : "sub"]), cur && ["_nosub", "No subtopic", 0, "nosub"]], "Move to subtopic");
+    const r2 = p2 === "_nosub" ? "" : p2; // a sheet can't return "" (it reads as Close), so "No subtopic" uses its own id
     if (r2 !== null && r2 !== undefined && r2 !== cur) { touchSec(f.s.id, x => { const it = x.topics.find(t => t.id === f.t.id).items.find(y => y.id === id); if (r2) it.sub = r2; else delete it.sub; }); render(); toast(r2 ? "Moved to " + subs.find(x => x.id === r2).name : "Moved out of the subtopic"); } }
   else if (r === "copy") { try { await navigator.clipboard.writeText(f.i.q); toast("Question copied"); } catch (err) { toast("Copy failed"); } }
   else if (r === "del") deleteQuestion(id);
@@ -4921,7 +5084,7 @@ async function bulkAct(act) {
 }
 async function topicMenu(sid, tid, anchor) {
   const s = sec(sid), ti = s.topics.findIndex(t => t.id === tid), t = s.topics[ti];
-  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addsub", "Add subtopic"], ["addq", NB() ? "Add notes" : "Add questions"], t.items.length && ["select", NB() ? "Select notes…" : "Select questions…"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], sections().length > 1 && ["moveto", "Move to another section…"], ["del", "Delete topic", 1]]);
+  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addsub", "Add subtopic"], ["addq", NB() ? "Add notes" : "Add questions"], t.items.length && ["select", NB() ? "Select notes…" : "Select questions…"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], sections().length > 1 && ["moveto", NB() ? "Move to another chapter…" : "Move to another section…"], ["del", "Delete topic", 1]]);
   const tt = $(`.topic[data-tid="${tid}"] [data-act="topic"]`);
   if (r === "rename" && tt) { inlineEdit(tt, { value: t.name, label: "Topic name", cls: "inl-topic", plain: true, onSave: v => touchSec(sid, x => { const y = x.topics.find(z => z.id === tid); if (y) y.name = v; }), after: () => { const b2 = $(`.topic[data-tid="${tid}"] [data-act="tmenu"]`); if (b2) b2.focus({ preventScroll: true }); } }); return; }
   if (r === "rename") { const v = await formDlg("Rename topic", [{ name: "n", label: "Topic name", value: t.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.topics[ti].name = v.n.trim()); render(); } }
@@ -4953,10 +5116,26 @@ document.addEventListener("click", async e => {
       else if (R.state === "local") go("data");
       else toast(syncDetail());
       break;
-    case "mtab": { if (editing && !saveEdit(true)) return; const t = b.dataset.t; ui.mt = t === "revise" ? "notes" : t;
+    case "mtab": { if (editing && !saveEdit(true)) return; const t = b.dataset.t; ui.mt = t === "revise" || t === "todo" ? "notes" : t;
       if (t === "notes" && mobTab(r) === "notes") { ui.mScr = "home"; ui.readT = null; ui.mGen = false; }
-      saveUi(); if (t === "revise") go("revise"); else if (r.v !== "study") go("sec-" + (ui.last || order()[0] || "")); else render();
+      saveUi(); if (t === "revise" || t === "todo") go(t); else if (r.v !== "study") go("sec-" + (ui.last || order()[0] || "")); else render();
       if (t === "search") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 50); window.scrollTo(0, 0); break; }
+    case "td-add": tdSubmit(); break;
+    case "td-due": ui.tdDue = b.dataset.d; saveUi(); render(); { const i = $("#td_in"); if (i) i.focus({ preventScroll: true }); } break;
+    case "td-ck": { const kid = b.closest("[data-kid]").dataset.kid, was = !!(S.meta.tasks[kid] || {}).done; touchTask(kid, t => { t.done = was ? 0 : Date.now(); }); render(); toast(was ? "Moved back to open" : "Done"); break; }
+    case "td-fold": ui.tdShowDone = !ui.tdShowDone; saveUi(); render(); break;
+    case "td-edit": { const kid = b.closest("[data-kid]").dataset.kid, t = S.meta.tasks[kid]; if (!t) break;
+      const v = await formDlg("Edit task", [{ name: "t", label: "Task", value: t.t }, { name: "due", label: "Due date (optional)", type: "date", value: t.due || "" }], "Save"); if (!v) break;
+      if (!v.t.trim()) { toast("A task needs a name"); break; } touchTask(kid, x => { x.t = v.t.trim().slice(0, 300); x.due = v.due || ""; }); render(); break; }
+    case "td-menu": { if (Date.now() - (b._menuClosedAt || 0) < 300) break; const kid = b.closest("[data-kid]").dataset.kid, t = S.meta.tasks[kid]; if (!t) break;
+      const c = await menu(b, t.t, [["td-edit", "Edit task", 0, "edit"], !t.done && t.due !== dayOff(0) && ["today", "Due today"], !t.done && t.due !== dayOff(1) && ["tomorrow", "Due tomorrow"], !t.done && t.due && ["nodate", "Remove due date"], ["td-del", "Delete task", 1, "del"]], "Task actions"); if (!c) break;
+      if (c === "td-edit") { const row = $(`[data-kid="${kid}"] [data-act="td-edit"]`); if (row) row.click(); }
+      else if (c === "td-del") { dropTasks([kid]); render(); toast("Task deleted"); }
+      else { touchTask(kid, x => { x.due = c === "nodate" ? "" : tdResolveDue(c); }); render(); toast(c === "nodate" ? "Due date removed" : "Due " + tdDueLabel(tdResolveDue(c)).toLowerCase()); }
+      break; }
+    case "td-cleardone": { const ids = tasks().filter(t => t.done).map(t => t.id); if (!ids.length) break;
+      if (!(await confirmDlg(`Clear ${ids.length} done task${ids.length === 1 ? "" : "s"}?`, "They are removed from every device that syncs with this tracker.", "Clear", true))) break;
+      dropTasks(ids); render(); toast("Cleared"); break; }
     case "mback": mobBack(); break;
     case "mrename": { const v = await formDlg("Rename the app", [{ name: "n", label: "App name", placeholder: APP_TITLE, value: appTitle() }], "Save"); if (!v) break; const t = v.n.trim() || APP_TITLE; touchMeta(m => { m.title = t === APP_TITLE ? "" : t.slice(0, 60); m.titleU = Date.now(); }); render(); break; }
     case "mopen": { if (editing && !saveEdit(true)) return; const f = findItem(b.dataset.id); if (!f) break; ui.focusItem = f.i.id; ui.mScr = "note"; ui.mt = "notes"; ui.svSel = null; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(f.i.id); saveUi(); if (r.id !== f.s.id) go("sec-" + f.s.id); else render(); window.scrollTo(0, 0); break; }

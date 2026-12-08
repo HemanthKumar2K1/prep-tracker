@@ -33,5 +33,7 @@ returns `passed/total` and a `PASS`/`FAIL` line per check; the runner prints a s
 | `theme-notebook`, `theme-notebook-dark` | Colours, contrast (WCAG AA), card colours |
 | `display-prefs`, `app-name`, `phone-layout`, `iphone` | Display dialog, rename the app, phone header/strip, iPhone touch |
 | `mobile-app` | App-style phone/tablet view: bottom tabs, chapter cards, chapter → note screens, star/filter/tick from list, editing, next, swipe back, FAB create, Read topic, Search, Revise, More (rename, Storage, Settings switch to classic), dark theme, tablet portrait vs landscape |
+| `todo` | To-do tab: add with Today/Tomorrow/picked date, Overdue/Today/Upcoming/No date/Done groups, tick, edit, ⋯ menu, Clear done, badge, phone tab, per-task sync merge (two devices over fake GitHub), notes left untouched |
+| `menu-icons` | Every popup and phone-sheet menu item has its own icon; subtopic picker marks the current one; No subtopic from a phone sheet; Notebook wording |
 | `ui-review` | Header utilities on the right, soft borders/rings, one active style, sidebar Note/Chapter/⋯/collapse row, topic note counts, pressed ⋯, 920px list width, editor fills panel, plain Auto-saved, Settings (✕, groups, Reset left), phone |
 | `study-3-panel`, `focus-mode`, `ux-polish`, `sidebar-rail`, `inline-edit`, `bulk-select`, `move-question`, `question-menu`, `revise-screen`, `revise-round` | Core Study, Focus, Revise and editing flows |
