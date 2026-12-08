@@ -461,6 +461,58 @@ body.ed-full-on{overflow:hidden}
 .sv-tool svg{width:20px;height:20px}
 .sv-tool:hover{background:var(--sunk);color:var(--ink)}
 .sv-tool:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.ks-list{display:grid;gap:14px;max-height:min(60vh,520px);overflow:auto;margin:10px 0}
+.ks-gl{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.ks-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;border-top:1px solid var(--line)}
+.ks-key{min-width:88px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;padding:2px 10px}
+.ks-key:hover{border-color:var(--accent)}
+.ks-key.wait{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.ks-key kbd,.ds-row kbd{font:600 .82rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--sunk);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 6px}
+.ds-row{margin:12px 0 4px}.ds-row .btn{display:inline-flex;align-items:center;gap:8px}.ds-row .btn svg{width:16px;height:16px}
+.sample-badge{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px dashed currentColor;border-radius:999px;padding:1px 7px;margin-left:8px;opacity:.75;vertical-align:middle}
+/* ---- phone notebook: drill-down screens ---- */
+body.m-nb #main[data-v="study"] .layout.two{grid-template-columns:1fr!important;display:block}
+body.m-nb #main[data-v="study"] .layout.two>.strip,body.m-nb #sideBtn{display:none!important}
+html body.m-nb #main .srow .search{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important}
+html body .m-home-screen .sv-secwrap>.sec{width:100%!important;max-width:none!important;display:block!important;min-width:0!important}
+html body .m-home-screen .sv-secwrap>.sec .sv-sec-name,html body .m-home-screen .sv-secwrap>.sec .nm{white-space:normal!important;overflow:visible!important}
+html body.m-nb #main .srow{margin:6px 0 8px;grid-template-columns:minmax(0,1fr)!important}
+.m-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 2px;margin:0 0 4px -4px;border:0;background:transparent;color:var(--accent);font-weight:700;font-size:1rem}
+.m-back svg{width:22px;height:22px}
+.m-home-screen{padding:2px 0 24px}
+.m-title{font-size:1.6rem;margin:4px 2px 8px}
+.m-home-screen .sv-rail-btn,.m-home-screen .sv-general{display:none!important}
+.m-home-screen .sv-tools{justify-content:space-between;padding:4px 2px 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.m-home-screen .sv-tool{width:44px;height:44px}
+.m-home-screen .sv-side-label{margin:6px 4px 8px}
+.m-home-screen .sv-secs{display:grid;gap:8px}
+.m-home-screen .sv-secwrap.nb>.sec{min-height:48px;padding:12px 14px 12px 44px!important;font-size:1.02rem}
+.m-home-screen .sv-chev{width:40px;height:40px;top:4px;left:4px}
+.m-home-screen .sv-subt{min-height:40px;display:flex;align-items:center;padding:8px 10px;font-size:.98rem}
+.m-home-screen .sv-subtools{opacity:1}
+.m-home-screen .sv-subtool{width:36px;height:36px}
+.m-home-screen .sv-subadd{min-height:40px;display:flex;align-items:center;padding:0 10px}
+html body .sv-title-row{flex-wrap:nowrap;align-items:center;gap:12px}
+html body .sv-title-row h2{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .sv-title-row .sv-acts{flex:none}
+.sub-g{margin:2px 0 0}
+.sub-h{display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 8px 4px 6px;margin:8px 8px 2px;border-radius:8px;background:color-mix(in srgb,var(--sunk) 70%,transparent)}
+.sub-tog{width:28px;height:28px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:6px;padding:0}
+.sub-tog svg{width:13px;height:13px;transition:transform .15s}
+.sub-g.open .sub-tog svg{transform:rotate(90deg)}
+.sub-name{font-weight:700;font-size:.88rem;letter-spacing:.02em;color:var(--nb-head,var(--ink));cursor:text}
+.sub-n{font-size:.75rem;color:var(--muted);font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.sub-tool{margin-left:auto;width:30px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:var(--muted);border-radius:7px;padding:0}
+.sub-tool+.sub-tool{margin-left:0}
+.sub-tool svg{width:16px;height:16px}
+.sub-tool:hover,.sub-tog:hover{background:var(--surface);color:var(--ink)}
+html body .sub-g>.item,html body .sv .sub-g>.sv-row{margin-left:18px;width:calc(100% - 18px)}
+.sub-empty{margin:4px 22px 8px;color:var(--muted);font-size:.85rem;font-style:italic}
+.sub-h.question-drop-target,.sub-g.question-drop-target>.sub-h{box-shadow:inset 0 0 0 2px var(--accent)}
+.sub-adds{display:flex;flex-wrap:wrap;gap:4px}
+.sub-add{opacity:.8}
+.rd-sub{margin:18px 0 2px;font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
+@media (hover:none){.sub-tool{width:40px;height:40px}.sub-tog{width:40px;height:40px}}
 .q-ic{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);margin:0 2px 0 8px}
 .q-ic svg{width:18px;height:18px}
 .q-ic.has{color:var(--accent)}
@@ -2460,6 +2512,21 @@ body[data-w="full"]{--page-col:1200px}
 .sv-sec-ini{display:none}
 .sv{transition:grid-template-columns .18s ease}
 .sv.sv-rail{grid-template-columns:72px minmax(440px,1fr) minmax(480px,1.4fr)}
+@media (max-width:1199px){
+  .sv,.sv.sv-rail{grid-template-columns:64px minmax(0,1fr) minmax(0,1.15fr)}
+  .sv.sv-noside,.sv.sv-rail.sv-noside{grid-template-columns:64px minmax(0,1fr)}
+  .sv:not(.sv-rail){grid-template-columns:240px minmax(0,1fr) minmax(0,1fr)}
+  .sv:not(.sv-rail).sv-noside{grid-template-columns:240px minmax(0,1fr)}
+  .sv-title-row h2{font-size:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .sv-title-row .sv-acts .sv-btn span{display:none}
+  .sv-title-row .sv-acts .sv-btn{min-width:40px;padding:0 10px}
+  html body.sv3 .wrap>.top{padding:10px 16px!important;flex-wrap:nowrap}
+  html body.sv3 .wrap>.top .brand{min-width:0}
+  html body.sv3 .wrap{height:calc(100dvh - 64px - env(safe-area-inset-bottom,0px))!important;min-height:0!important}
+  .sv-search input,.sv-mid-head input[type="search"]{text-overflow:ellipsis}
+  .fm-toolbar{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  .fm-toolbar::-webkit-scrollbar{display:none}
+}
 .sv.sv-rail.sv-noside{grid-template-columns:72px minmax(0,1fr)}
 .sv-rail .sv-side{padding:14px 10px;align-items:center;gap:10px;overflow-x:hidden}
 .sv-rail .sv-rail-btn{align-self:center;margin:0 0 4px}
@@ -2659,16 +2726,28 @@ function loadLocal() {
   if (d && d.meta) { S = { meta: normMeta(d.meta), secs: d.secs || {}, dirty: d.dirty || {} }; return true; }
   return false;
 }
-const persistLocal = () => lsSet(LS, S);
+// The sample chapter's ids start with "smp_": never write its ticks/stars/order to storage or GitHub.
+function cleanMeta(m) {
+  if (!m) return m; const c = JSON.parse(JSON.stringify(m)), bad = k => k.startsWith("smp_") || k === SAMPLE_ID;
+  ["done", "rev"].forEach(k => Object.keys(c[k] || {}).forEach(id => { if (bad(id)) delete c[k][id]; }));
+  Object.keys(c.off || {}).forEach(k => { if (bad(k.replace(/^[a-z]:/, ""))) delete c.off[k]; });
+  if (c.order) c.order = c.order.filter(id => id !== SAMPLE_ID); if (c.known) c.known = c.known.filter(id => id !== SAMPLE_ID);
+  return c;
+}
+const persistLocal = () => lsSet(LS, Object.assign({}, S, { meta: cleanMeta(S.meta), secs: Object.fromEntries(Object.entries(S.secs).filter(([k]) => k !== SAMPLE_ID)) }));
 const saveUi = () => lsSet(LSUI, ui);
 
 function order() {
   const m = S.meta;
   let o = m.order ? m.order.slice() : DEFAULTS.map(s => s.id);
   if (m.order) DEFAULTS.forEach(s => { if (!m.known.includes(s.id) && !o.includes(s.id)) o.push(s.id); });
-  return o.filter(id => S.secs[id] || DEF[id]);
+  if (ui.showSample && !o.includes(SAMPLE_ID)) o.unshift(SAMPLE_ID);
+  return o.filter(id => S.secs[id] || DEF[id] || (id === SAMPLE_ID && ui.showSample));
 }
-const sec = id => S.secs[id] || DEF[id];
+const SAMPLE_ID = "__sample";
+let SAMPLE_V = null;
+const sampleSec = () => SAMPLE_V || (SAMPLE_V = buildSample());
+const sec = id => S.secs[id] || DEF[id] || (id === SAMPLE_ID && ui.showSample ? sampleSec() : undefined);
 const sections = () => order().map(sec);
 const itemsOf = s => s.topics.flatMap(t => t.items);
 function findItem(id) {
@@ -2726,6 +2805,7 @@ function keepConflict(id, local) {
   lsSet(LSC, list.slice(0, 20));
 }
 function touchSec(id, fn) {
+  if (id === SAMPLE_ID) { if (ui.showSample) { const x = sampleSec(); fn(x); x.u = Date.now(); } return; } // sample: edits live in memory only
   if (!S.secs[id]) S.secs[id] = clone(DEF[id]);
   const s = S.secs[id]; fn(s); s.u = Date.now(); S.dirty["sec." + id] = s.u; commit();
 }
@@ -2799,7 +2879,7 @@ async function ghGet() {
   else { const r2 = await timeout(fetch(url, { headers: ghHead("application/vnd.github.raw+json"), cache: "no-store" }), 20000); if (!r2.ok) throw new GhError(r2.status, await ghMsg(r2)); text = await r2.text(); }
   try { return { sha: j.sha, data: JSON.parse(text) }; } catch (e) { throw new GhError(0, "The file on GitHub is not valid JSON."); }
 }
-const fileBody = () => ({ format: "prep-tracker-github", v: 1, savedAt: new Date().toISOString(), defaults: BUILT, meta: S.meta, secs: S.secs });
+const fileBody = () => ({ format: "prep-tracker-github", v: 1, savedAt: new Date().toISOString(), defaults: BUILT, meta: cleanMeta(S.meta), secs: Object.fromEntries(Object.entries(S.secs).filter(([k]) => k !== SAMPLE_ID)) });
 function commitMsg(keys) {
   const parts = [...new Set(keys.map(k => k === "meta" ? "progress" : k === "all" ? "full data" : ((S.secs[k.slice(4)] || DEF[k.slice(4)] || {}).name || "section")))];
   return "Prep tracker: " + (parts.slice(0, 4).join(", ") || "update") + (parts.length > 4 ? " +" + (parts.length - 4) + " more" : "");
@@ -3222,10 +3302,11 @@ const textOut = (title, text, note) => openDlg(
 /* ---------- display: width + text size ---------- */
 const WIDTHS = [["narrow", "Narrow"], ["medium", "Medium"], ["wide", "Wide"], ["full", "Full screen"]];
 const SIZES = [["s", "Small"], ["m", "Medium"], ["l", "Large"], ["xl", "Extra large"]];
-const THEMES = [["light", "Light", "#F5F7FB", "#2563EB"], ["dark", "Dark", "#0E1312", "#63CDB2"], ["neetcode", "NeetCode", "#181818", "#36C76A"], ["notebook", "Notebook", "#EEE6DF", "#276A75"], ["notebook-dark", "Notebook dark", "#252838", "#8FD3E8"]];
+const THEMES = [["neetcode", "NeetCode", "#181818", "#36C76A"], ["notebook", "Notebook", "#EEE6DF", "#276A75"], ["notebook-dark", "Notebook dark", "#252838", "#8FD3E8"]];
 function applyTheme() {
   // Retired themes move to the closest one that remains, once, and the choice is saved.
-  const retired = { leetcode: "neetcode", algomonster: "neetcode", tuf: "neetcode", classic: window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light" };
+  const dk = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const retired = { leetcode: "neetcode", algomonster: "neetcode", tuf: "neetcode", classic: dk ? "notebook-dark" : "notebook", light: "notebook", dark: "notebook-dark" };
   if (retired[ui.theme]) { ui.theme = retired[ui.theme]; saveUi(); }
   if (!THEMES.some(([v]) => v === ui.theme)) { ui.theme = "neetcode"; saveUi(); }
   document.documentElement.dataset.theme = ui.theme;
@@ -3256,18 +3337,29 @@ function displayDlg() {
         <span class="track" aria-hidden="true"></span>
       </label>
     </div>
+    <div class="mobile-setting">
+      <div class="copy"><b>Show sample chapter</b><span>A “How to use” chapter that shows every feature. It is never saved or synced; edits to it are thrown away.</span></div>
+      <label class="switch" aria-label="Show sample chapter">
+        <input type="checkbox" data-r="sample" ${ui.showSample ? "checked" : ""}>
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </div>
+    <div class="ds-row"><button type="button" class="btn" data-r="keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Keyboard shortcuts</span><kbd>${keyLabel(keyMap().shortcuts)}</kbd></button></div>
     <p class="note">Mobile layout is applied on phone-sized screens only. Your preferences are saved on this device.</p>
     <div class="foot"><button type="button" class="btn ghost" data-r="reset">Reset</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
     (r, fin, el) => {
       if (r === "done") return fin(true);
       if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; delete ui.hideProg; ui.theme = "neetcode"; }
       else if (r === "mobile") ui.mobileEnhanced = !!el.checked;
+      else if (r === "keys") { fin(true); setTimeout(shortcutsDlg, 0); return; }
+      else if (r === "sample") { ui.showSample = !!el.checked; if (ui.showSample) SAMPLE_V = null; setTimeout(() => { render(); if (ui.showSample) toast("Sample chapter shown (not saved)"); }, 0); }
       else if (r === "prog") { ui.hideProg = !el.checked; if (!ui.hideProg) { ui.readT = null; ui.rdAll = false; } if (ui.rv && ui.rv.pick === "todo" && ui.hideProg) ui.rv.pick = "due"; setTimeout(render, 0); }
       else { const [k, v] = r.split(":"); ui[k] = v; }
       saveUi(); applyDisplay();
       dlg.querySelectorAll("[data-r]").forEach(b => {
         if (b.dataset.r === "mobile") b.checked = !!ui.mobileEnhanced;
         else if (b.dataset.r === "prog") b.checked = !ui.hideProg;
+        else if (b.dataset.r === "sample") b.checked = !!ui.showSample;
         else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); else if (k === "theme") b.setAttribute("aria-pressed", String(v === ui.theme)); }
       });
     });
@@ -3576,7 +3668,11 @@ function renderFocus(s, all) {
 /* ---------- three-panel Study view (wide screens) ---------- */
 const SV_WIDE = window.matchMedia("(min-width: 1200px)");
 SV_WIDE.addEventListener("change", () => { if (typeof render === "function") render(); });
-const svWide = () => SV_WIDE.matches;
+const SV_TAB = window.matchMedia("(min-width: 768px)");
+SV_TAB.addEventListener("change", () => { if (typeof render === "function") render(); });
+const svWide = () => SV_WIDE.matches || (NB() && SV_TAB.matches);
+const railOn = () => !!ui.svRail || (!SV_WIDE.matches && !ui.tabSide); // tablets start with the slim rail
+const isPhoneNB = () => NB() && !SV_TAB.matches;
 let svLastSel = null;
 const SV_ICON = {
   railClose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/></svg>',
@@ -3596,8 +3692,14 @@ function ringHtml(pct) {
   return `<svg class="pring" viewBox="0 0 20 20" aria-hidden="true"><circle class="pring-track" cx="10" cy="10" r="8"/><circle class="pring-fill" cx="10" cy="10" r="8" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 10 10)"/></svg>`;
 }
 const chOpen = (sid, cur) => ui.chOpen && sid in ui.chOpen ? !!ui.chOpen[sid] : sid === cur;
-function svSideHtml(cur) {
-  const secs = sections(), rail = !!ui.svRail;
+// Phone home screen: the same chapter folders as the desktop sidebar, full width, with the Obsidian toolbar.
+function mobileHomeHtml(cur) {
+  const html = svSideHtml(cur, true);
+  const empty = !sections().length ? `<div class="sv-blank m-empty"><b>No chapters yet</b><p>Create your first chapter, or look around the sample first.</p><div class="acts" style="justify-content:center"><button type="button" class="btn pri" data-act="addsec">Create chapter</button><button type="button" class="btn" data-act="showsample">Show sample chapter</button></div></div>` : "";
+  return `<div class="m-home-screen"><h2 class="m-title">Chapters</h2>${html}${empty}</div>`;
+}
+function svSideHtml(cur, full) {
+  const secs = sections(), rail = full ? false : railOn();
   const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
   return `<button type="button" class="sv-rail-btn" data-act="sv-rail" aria-expanded="${!rail}" aria-controls="strip" aria-label="${rail ? "Expand sidebar" : "Collapse sidebar"}" title="${rail ? "Expand sidebar" : "Collapse sidebar"} ( [ )">${rail ? SV_ICON.railOpen : SV_ICON.railClose}</button>
     ${NB() && !rail ? `<div class="sv-tools" role="toolbar" aria-label="Notebook actions"><button type="button" class="sv-tool" data-act="sv-newnote" title="New note in the current topic" aria-label="New note in the current topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="sv-tool" data-act="addsec" title="New chapter" aria-label="New chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button><button type="button" class="sv-tool" data-act="sv-newtopic" title="New topic in this chapter" aria-label="New topic in this chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7"/><path d="M18 14v6M15 17h6"/></svg></button><button type="button" class="sv-tool" data-act="outline" title="Paste an outline" aria-label="Paste an outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/></svg></button><button type="button" class="sv-tool" data-act="sv-sort" title="Sort chapters" aria-label="Sort chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3"/><path d="M13 8h7M13 12h5M13 16h3"/></svg></button><button type="button" class="sv-tool" data-act="sv-foldall" title="Collapse or expand all chapters" aria-label="Collapse or expand all chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button></div>` : `
@@ -3653,10 +3755,10 @@ function renderStudy3(s) {
   const head = $(".sv-mid-head"), c = $("#content"), detail = $("#svDetail");
   if (!s) {
     head.innerHTML = "";
-    c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><div class="acts" style="justify-content:center"><button type="button" class="btn pri" data-act="addsec">Create section</button><button type="button" class="btn" data-act="addsample">Add sample: How to use</button></div></div>`;
+    c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><div class="acts" style="justify-content:center"><button type="button" class="btn pri" data-act="addsec">Create section</button><button type="button" class="btn" data-act="showsample">Show sample chapter</button></div></div>`;
     detail.innerHTML = ui.svSel === "general" ? svGeneralHtml() : "";
     $(".sv").classList.toggle("sv-noside", ui.svSel !== "general");
-    $(".sv").classList.toggle("sv-rail", !!ui.svRail);
+    $(".sv").classList.toggle("sv-rail", railOn());
     return;
   }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, starred = all.filter(i => isRev(i.id)).length;
@@ -3674,12 +3776,12 @@ function renderStudy3(s) {
   if (!searchFocused || !head.querySelector("#q")) {
     head.innerHTML = `
       <nav class="sv-crumb" aria-label="Location"><span>Study</span>${SV_ICON.chev}<span>${esc(s.name)}</span></nav>
-      <div class="sv-title-row"><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Click to rename">${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="rdmode" aria-pressed="${!!readTopic(s)}" title="Read every note in the current topic">${FM_ICON.notes}<span>${readTopic(s) ? "Close read mode" : "Read mode"}</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
+      <div class="sv-title-row"><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="${esc(s.name)} — click to rename">${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="rdmode" aria-pressed="${!!readTopic(s)}" title="Read every note in the current topic">${FM_ICON.notes}<span>Read mode</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
       ${s.desc ? `<p class="sv-desc inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Click to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add sv-desc-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}
       <div class="sv-prog-row"><span>${dn} of ${all.length} done • ${all.length - dn} remaining</span><span>${pct}%</span></div>
       <span class="sv-prog"><i style="width:${pct}%"></i></span>
       <div class="sv-search-row">
-        <label class="sv-search">${SV_ICON.search}<input type="search" id="q" placeholder="Search questions, tags or notes…" aria-label="Search questions, tags or notes" value="${esc(searchQ)}"></label>
+        <label class="sv-search">${SV_ICON.search}<input type="search" id="q" placeholder="${NB() ? "Search notes and tags…" : "Search questions, tags or notes…"}" aria-label="${NB() ? "Search notes and tags" : "Search questions, tags or notes"}" value="${esc(searchQ)}"></label>
         <button type="button" class="sv-filter-btn" data-act="sv-filters" aria-pressed="${!!ui.svFilters || !!ui.tag}" aria-label="More filters" title="Tags and view options">${SV_ICON.sliders}</button>
       </div>`;
   }
@@ -3688,7 +3790,7 @@ function renderStudy3(s) {
   { const rt = readTopic(s); if (rt) {
       const pick = !ui.svNone && rt.items.find(i => i.id === ui.focusItem);
       c.innerHTML = readHtml(s, rt, true); rdHighlight(c);
-      $(".sv").classList.toggle("sv-noside", !pick); $(".sv").classList.toggle("sv-rail", !!ui.svRail);
+      $(".sv").classList.toggle("sv-noside", !pick); $(".sv").classList.toggle("sv-rail", railOn());
       detail.innerHTML = pick ? fmCardHtml(all, findItem(pick.id), "panel") : "";
       return; } }
   if (searchQ.trim()) {
@@ -3708,7 +3810,7 @@ function renderStudy3(s) {
       const td = t.items.filter(i => isDone(i.id)).length;
       return `<section class="topic sv-topic ${open ? "open" : ""}" data-tid="${t.id}" draggable="${!filtering}">
           <div class="sv-th"><button type="button" class="sv-tt" data-act="topic" aria-expanded="${open}">${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="sv-tn">${td} / ${t.items.length}</span></button><button type="button" class="sv-tread" data-act="readtopic" data-tid="${t.id}" title="Read every note in this topic" aria-label="Read ${esc(t.name)}">${FM_ICON.notes}<span>Read</span></button><button type="button" class="sv-tmenu" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">${FM_ICON.more}</button></div>
-          ${open ? `<div class="sv-tbody">${its.map(i => svRowHtml(s, t, i)).join("")}${!t.items.length ? `<p class="sv-empty-topic">No questions here yet.</p>` : ""}<button type="button" class="sv-addq" data-act="addq">${SV_ICON.plus}${L_ADDQ()}</button></div>` : ""}
+          ${open ? `<div class="sv-tbody">${subBody(s, t, its, i => svRowHtml(s, t, i), filtering)}${!t.items.length && !(t.subs || []).length ? `<p class="sv-empty-topic">No ${NB() ? "notes" : "questions"} here yet.</p>` : ""}<div class="sub-adds"><button type="button" class="sv-addq" data-act="addq">${SV_ICON.plus}${L_ADDQ()}</button><button type="button" class="sv-addq sub-add" data-act="addsub" data-tid="${t.id}">${SV_ICON.plus}Subtopic</button></div></div>` : ""}
         </section>`;
     }).join("");
     c.innerHTML = chips + topics +
@@ -3718,7 +3820,7 @@ function renderStudy3(s) {
   if (selChanged) { const row = $("#it-" + selected.id); if (row) row.scrollIntoView({ block: "nearest" }); }
   // Nothing open: drop the empty right panel so the question list gets the room.
   $(".sv").classList.toggle("sv-noside", ui.svSel !== "general" && !selected);
-  $(".sv").classList.toggle("sv-rail", !!ui.svRail);
+  $(".sv").classList.toggle("sv-rail", railOn());
   if (ui.svSel === "general") detail.innerHTML = svGeneralHtml();
   else if (selected) detail.innerHTML = fmCardHtml(all, findItem(selected.id), "panel");
   else detail.innerHTML = `<div class="sv-detail-empty">${SV_ICON.doc}<b>No question selected</b><p>${all.length ? "Pick a question to open its notes, answer and resources." : "Add a question to this section to start writing notes."}</p></div>`;
@@ -3738,13 +3840,17 @@ function renderStudy(id) {
   const main = $("#main");
   if (!main.querySelector("#content") || main.dataset.v !== "study") {
     main.dataset.v = "study";
-    main.innerHTML = `<div class="layout two"><nav class="strip" id="strip" aria-label="Sections"></nav><div><div class="srow"><button type="button" class="btn" id="sideBtn" data-act="side" aria-controls="strip"></button><input type="search" class="search" id="q" placeholder="Search questions, answers and notes" aria-label="Search questions, answers and notes" value="${esc(searchQ)}"></div><div id="content"></div></div></div>`;
+    main.innerHTML = `<div class="layout two"><nav class="strip" id="strip" aria-label="Sections"></nav><div><div class="srow"><button type="button" class="btn" id="sideBtn" data-act="side" aria-controls="strip"></button><input type="search" class="search" id="q" placeholder="${NB() ? "Search notes" : "Search questions, answers and notes"}" aria-label="${NB() ? "Search notes" : "Search questions, answers and notes"}" value="${esc(searchQ)}"></div><div id="content"></div></div></div>`;
   }
   $("#strip").innerHTML = stripHtml(id);
   $(".layout").classList.toggle("side-off", !!ui.sideOff); { const sb = $("#sideBtn"); sb.innerHTML = ui.sideOff ? '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Sections</span>' : '<svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Hide sections</span>'; sb.setAttribute("aria-expanded", String(!ui.sideOff)); }
   const c = $("#content");
+  const mHome = isPhoneNB() && !ui.focus && (ui.mHome || !s);
+  document.body.classList.toggle("m-nb", isPhoneNB()); document.body.classList.toggle("m-home", mHome);
+  if (mHome && !searchQ.trim()) { c.innerHTML = mobileHomeHtml(s ? s.id : ""); return; }
+  if (isPhoneNB() && !ui.focus && s) c.dataset.back = "1";
   if (searchQ.trim() && !(s && readTopic(s) && !ui.focus)) { c.innerHTML = searchHtml(); return; }
-  if (!s) { c.innerHTML = `<div class="blank"><b>No sections yet.</b> Add one to start.</div><div class="below"><button type="button" class="add" data-act="addsec">+ Add section</button><button type="button" class="add" data-act="addsample">+ Add sample: How to use</button></div>`; return; }
+  if (!s) { c.innerHTML = `<div class="blank"><b>No sections yet.</b> Add one to start.</div><div class="below"><button type="button" class="add" data-act="addsec">+ Add section</button><button type="button" class="add" data-act="showsample">+ Show sample chapter</button></div>`; return; }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, fl = all.filter(i => isRev(i.id)).length;
   const tags = [...new Set(all.flatMap(i => i.tags || []))].sort((a, b) => (a === "cv" ? -1 : b === "cv" ? 1 : a.localeCompare(b)));
   if (ui.focus) { renderFocus(s, all, dn); return; }
@@ -3759,12 +3865,13 @@ function renderStudy(id) {
     const td = t.items.filter(i => isDone(i.id)).length;
     return `<section class="topic ${open ? "open" : ""}" data-tid="${t.id}" draggable="true">
       <div class="th"><button type="button" class="tt" data-act="topic" aria-expanded="${open}">${CHEV}<h3>${esc(t.name)}</h3><span class="n">(${td} / ${t.items.length})</span><span class="tbar"><i style="width:${t.items.length ? td * 100 / t.items.length : 0}%"></i></span></button><button type="button" class="icon tread" data-act="readtopic" data-tid="${t.id}" title="Read every note in this topic" aria-label="Read ${esc(t.name)}">${FM_ICON.notes}</button><button type="button" class="icon" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">⋯</button></div>
-      ${open ? `<div class="tbody">${its.map(i => itemHtml({ s, t, i })).join("")}${!t.items.length ? `<p class="note" style="padding:10px 14px 0;margin:0">No questions here yet.</p>` : ""}<div class="addrow"><button type="button" class="add" data-act="addq">+ ${L_ADDQ()}</button></div></div>` : ""}
+      ${open ? `<div class="tbody">${subBody(s, t, its, i => itemHtml({ s, t, i }), filtering)}${!t.items.length && !(t.subs || []).length ? `<p class="note" style="padding:10px 14px 0;margin:0">No ${NB() ? "notes" : "questions"} here yet.</p>` : ""}<div class="addrow"><button type="button" class="add" data-act="addq">+ ${L_ADDQ()}</button><button type="button" class="add sub-add" data-act="addsub" data-tid="${t.id}">+ Subtopic</button></div></div>` : ""}
     </section>`;
   }).join("");
   const fchip = (k, l) => `<button type="button" class="chip" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k}">${l}</button>`;
   c.innerHTML = `
     <div class="focusbar"><span class="nm"><b>${esc(s.name)}</b> <span class="fc">(${dn} / ${all.length})</span></span><span class="tbar"><i style="width:${all.length ? dn * 100 / all.length : 0}%"></i></span><button type="button" class="btn sm" data-act="display" aria-label="Display settings"><b>Aa</b></button><button type="button" class="btn sm" data-act="focus">Exit focus</button></div>
+    ${isPhoneNB() ? `<button type="button" class="m-back" data-act="mhome" aria-label="Back to chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Chapters</span></button>` : ""}
     <div class="sechead"><div><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="Tap to rename">${esc(s.name)}</h2>${s.desc ? `<p class="inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Tap to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}<div class="cnt"><b>${dn}</b> of ${all.length} done${fl ? ` · <b>${fl}</b> starred` : ""}</div><div class="progress-segments" role="img" aria-label="Completion by topic">${segmentHtml(s)}</div><div class="progress-caption"><span>${s.topics.filter(t => t.items.length && t.items.every(i => isDone(i.id))).length} topics completed</span><span>${all.length - dn} questions remaining</span></div></div>
       <div class="acts"><button type="button" class="btn pri" data-act="revsec">Review section</button><button type="button" class="btn" data-act="focus">Focus</button><button type="button" class="btn" data-act="rdmode">Read mode</button><button type="button" class="btn" data-act="smenu" aria-label="Section options"><span class="more-dots" aria-hidden="true">⋯</span><span class="more-label">Options</span></button></div></div>
     <div class="filters${fOpen ? " open" : ""}" aria-label="Study filters">
@@ -3787,6 +3894,94 @@ function searchHtml() {
     if ((i.q + "\n" + (i.a || "") + "\n" + (i.n || "") + "\n" + (i.f || "") + "\n" + (i.tags || []).join(" ")).toLowerCase().includes(q)) { n++; out += itemHtml({ s, t, i }, s.name + " › " + t.name); }
   }
   return `<div class="sechead"><div><h2>Search</h2><div class="cnt">${n ? `<b>${n}${n >= 60 ? "+" : ""}</b> match${n === 1 ? "" : "es"} for “${esc(searchQ.trim())}”` : `Nothing found for “${esc(searchQ.trim())}”`}</div></div><div class="acts"><button type="button" class="btn" data-act="clearq">Clear search</button></div></div>${n ? `<section class="topic open"><div class="tbody" style="border-top:0">${out}</div></section>` : ""}`;
+}
+
+/* ---------- keyboard shortcuts (customisable in Display → Keyboard shortcuts) ---------- */
+const KEY_DEFS = [
+  ["search", "Search", "/", "Go"], ["goStudy", "Go to Study", "alt+1", "Go"], ["goRevise", "Go to Revise", "alt+2", "Go"], ["goStorage", "Go to Storage", "alt+3", "Go"],
+  ["next", "Next note", "j", "Notes"], ["prev", "Previous note", "k", "Notes"], ["star", "Star / favourite", "r", "Notes"], ["done", "Mark as done", "d", "Notes"],
+  ["newNote", "New note", "n", "Create"], ["newChapter", "New chapter", "shift+n", "Create"], ["newTopic", "New topic", "shift+t", "Create"],
+  ["readMode", "Read mode", "m", "View"], ["focusMode", "Focus mode", "f", "View"], ["sidebar", "Collapse sidebar", "[", "View"], ["display", "Display settings", ",", "View"], ["shortcuts", "Keyboard shortcuts", "?", "View"],
+  ["save", "Save now", "mod+s", "Save"],
+  ["rvShow", "Revise: show answer", "space", "Revise"], ["rvAgain", "Revise: revise again", "1", "Revise"], ["rvGot", "Revise: got it", "2", "Revise"], ["rvSkip", "Revise: skip", "s", "Revise"]];
+const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const keyMap = () => Object.assign(Object.fromEntries(KEY_DEFS.map(d => [d[0], d[2]])), ui.keys || {});
+// "mod+shift+k"-style name of a key press; Alt uses the physical key so Option+1 on a Mac is still "alt+1".
+function comboOf(e) {
+  let k = e.key;
+  if (e.altKey && e.code) k = e.code.replace(/^Key|^Digit/, "");
+  k = k === " " ? "space" : k.length === 1 ? k.toLowerCase() : k.toLowerCase();
+  if (["shift", "control", "alt", "meta"].includes(k)) return "";
+  const p = []; if (e.metaKey || e.ctrlKey) p.push("mod"); if (e.altKey) p.push("alt"); if (e.shiftKey && /^[a-z0-9]$|^(space|enter|tab|arrow\w+)$/.test(k)) p.push("shift");
+  return [...p, k].join("+");
+}
+const keyIs = (e, id) => { const c = keyMap()[id]; return !!c && comboOf(e) === c; };
+const keyLabel = c => !c ? "—" : c.split("+").map(x => x === "mod" ? (IS_MAC ? "⌘" : "Ctrl") : x === "alt" ? (IS_MAC ? "⌥" : "Alt") : x === "shift" ? "⇧" : x === "space" ? "Space" : x.length === 1 ? x.toUpperCase() : x[0].toUpperCase() + x.slice(1)).join(IS_MAC ? "" : "+");
+function shortcutsDlg() {
+  let wait = null;
+  const rows = () => [...new Set(KEY_DEFS.map(d => d[3]))].map(g => `<div class="ks-group"><div class="ks-gl">${g}</div>${KEY_DEFS.filter(d => d[3] === g).map(([id, label]) => `<div class="ks-row"><span>${label}</span><button type="button" class="ks-key${wait === id ? " wait" : ""}" data-r="k:${id}" aria-label="${label}: ${keyLabel(keyMap()[id])}. Click to change">${wait === id ? "Press keys…" : `<kbd>${keyLabel(keyMap()[id])}</kbd>`}</button></div>`).join("")}</div>`).join("");
+  openDlg(`<h3>Keyboard shortcuts</h3><p class="note">Click a shortcut, then press the new keys. Esc cancels, Backspace clears it.</p><div class="ks-list">${rows()}</div>
+    <div class="foot"><button type="button" class="btn ghost" data-r="reset">Reset to defaults</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
+    (r, fin) => {
+      if (r === "done") return fin(true);
+      if (r === "reset") { delete ui.keys; saveUi(); wait = null; toast("Shortcuts reset"); }
+      else if (r.startsWith("k:")) wait = wait === r.slice(2) ? null : r.slice(2);
+      paint();
+    });
+  function paint() { const id = wait; $(".ks-list", dlg).innerHTML = rows(); const b = id && $(`[data-r="k:${id}"]`, dlg); if (b) b.focus({ preventScroll: true }); }
+  const onKey = e => {
+    if (!wait || !dlg.open) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === "Escape") { wait = null; paint(); return; }
+    const c = e.key === "Backspace" || e.key === "Delete" ? "" : comboOf(e); if (c === undefined || (c === "" && !["Backspace", "Delete"].includes(e.key))) return;
+    const m = keyMap(), clash = c && Object.keys(m).find(id => id !== wait && m[id] === c);
+    ui.keys = Object.assign({}, ui.keys, { [wait]: c }); if (clash) { ui.keys[clash] = ""; toast(`${keyLabel(c)} moved from “${KEY_DEFS.find(d => d[0] === clash)[1]}”`); }
+    saveUi(); wait = null; paint();
+  };
+  document.addEventListener("keydown", onKey, true);
+  const off = () => { document.removeEventListener("keydown", onKey, true); dlg.removeEventListener("close", off); }; dlg.addEventListener("close", off);
+}
+// App-wide shortcuts (outside text fields and dialogs).
+function globalKey(e) {
+  const click = sel => { const b = $(sel); if (b) { b.click(); return true; } return false; };
+  const go2 = v => { if (editing && !saveEdit(true)) return; go(v === "study" ? "sec-" + (ui.last || order()[0] || "") : v); };
+  if (keyIs(e, "search")) { const q = $("#q"); if (q) { e.preventDefault(); q.focus(); q.select(); } return !!q; }
+  if (keyIs(e, "goStudy")) { e.preventDefault(); go2("study"); return true; }
+  if (keyIs(e, "goRevise")) { e.preventDefault(); go2("revise"); return true; }
+  if (keyIs(e, "goStorage")) { e.preventDefault(); go2("data"); return true; }
+  if (keyIs(e, "display")) { e.preventDefault(); displayDlg(); return true; }
+  if (keyIs(e, "shortcuts")) { e.preventDefault(); shortcutsDlg(); return true; }
+  if (route().v !== "study") return false;
+  if (keyIs(e, "newChapter")) { e.preventDefault(); click('[data-act="addsec"]') || (() => { const a = document.createElement("button"); a.dataset.act = "addsec"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); })(); return true; }
+  if (keyIs(e, "newNote")) { e.preventDefault(); const a = document.createElement("button"); a.dataset.act = "sv-newnote"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); return true; }
+  if (keyIs(e, "newTopic")) { e.preventDefault(); const a = document.createElement("button"); a.dataset.act = "sv-newtopic"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); return true; }
+  if (keyIs(e, "readMode")) { e.preventDefault(); return click('[data-act="rdmode"]'); }
+  if (keyIs(e, "focusMode")) { e.preventDefault(); return click('#main [data-act="focus"]'); }
+  return false;
+}
+
+/* ---------- subtopics: group headings inside a topic (t.subs, item.sub) ---------- */
+const subOf = (t, i) => i.sub && (t.subs || []).find(x => x.id === i.sub) || null;
+// Display order: notes without a subtopic first, then each subtopic's notes (each group keeps the topic's order).
+const subOrder = t => { const subs = t.subs || [], ok = new Set(subs.map(x => x.id)); return [...t.items.filter(i => !i.sub || !ok.has(i.sub)), ...subs.flatMap(sb => t.items.filter(i => i.sub === sb.id))]; };
+const subIsOpen = id => !(ui.subOpen && ui.subOpen[id] === 0);
+function subBody(s, t, its, row, filtering) {
+  const subs = t.subs || [], ok = new Set(subs.map(x => x.id)), tagRow = (h, sub) => h.replace(/data-tid="([^"]+)"/, `data-tid="$1" data-sub="${sub || ""}"`);
+  const loose = its.filter(i => !i.sub || !ok.has(i.sub)).map(i => tagRow(row(i), "")).join("");
+  return loose + subs.map(sb => {
+    const mine = its.filter(i => i.sub === sb.id); if (filtering && !mine.length) return "";
+    const open = filtering || subIsOpen(sb.id), all = t.items.filter(i => i.sub === sb.id).length;
+    return `<div class="sub-g${open ? " open" : ""}" data-sub="${sb.id}" data-tid="${t.id}">
+      <div class="sub-h" data-sub="${sb.id}" data-tid="${t.id}"><button type="button" class="sub-tog" data-act="subtoggle" data-sub="${sb.id}" aria-expanded="${open}" aria-label="${open ? "Collapse" : "Expand"} ${esc(sb.name)}">${CHEV}</button><span class="sub-name inl-t" data-act="isub" data-sub="${sb.id}" data-tid="${t.id}" tabindex="0" title="Click to rename">${esc(sb.name)}</span><span class="sub-n">${all}</span>
+        <button type="button" class="sub-tool" data-act="subaddq" data-sub="${sb.id}" data-tid="${t.id}" title="Add a note to ${esc(sb.name)}" aria-label="Add a note to ${esc(sb.name)}">${SV_ICON.plus}</button><button type="button" class="sub-tool" data-act="submenu" data-sub="${sb.id}" data-tid="${t.id}" aria-haspopup="menu" title="Subtopic actions" aria-label="Actions for ${esc(sb.name)}">⋯</button></div>
+      ${open ? (mine.map(i => tagRow(row(i), sb.id)).join("") || `<p class="sub-empty">Drag notes here, or use + to add one.</p>`) : ""}</div>`;
+  }).join("");
+}
+async function addSubtopic(sid, tid) {
+  const s0 = sec(sid), t0 = s0 && s0.topics.find(t => t.id === tid); if (!t0) return;
+  const v = await formDlg("New subtopic", [{ name: "n", label: "Subtopic name (inside " + t0.name + ")", placeholder: "Annotations, Lifecycle…" }], "Add subtopic"); if (!v || !v.n.trim()) return;
+  const id = newId("u"); touchSec(sid, x => { const t = x.topics.find(y => y.id === tid); t.subs = t.subs || []; t.subs.push({ id, name: v.n.trim() }); });
+  ui.openT[tid] = 1; ui.nbOpen = Object.assign(ui.nbOpen || {}, { [sid]: tid }); saveUi(); render(); toast("Subtopic added");
 }
 
 /* ---------- chapter notebook: labels + Read topic page ---------- */
@@ -3832,7 +4027,7 @@ function readHtml(s, t, side) {
       <button type="button" class="btn sm" data-act="rdrev" data-tid="${t.id}" ${t.items.length ? "" : "disabled"}>Revise topic</button></div></div>
     <section class="rd-ov"><div class="rd-ov-h"><b>Topic overview</b></div>${fmEditor({}, "tn", t.n || "", "One paragraph that ties this topic together…", "tn-" + t.id, { emptyText: "+ Add topic overview", attrs: `data-sid="${s.id}" data-tid="${t.id}"` })}</section>
     ${tagBar}${tag ? `<p class="rd-filtered">Showing ${shownItems.length} of ${t.items.length} notes tagged “${esc(tag === "cv" ? "CV" : tag)}”. <button type="button" class="link" data-act="tag" data-t="${esc(tag)}">Show all</button></p>` : ""}
-    ${t.items.map((i, k) => (tag && !(i.tags || []).includes(tag)) ? "" : `<section class="rd-note${sel === i.id ? " sel" : ""}" id="rd-${i.id}" data-id="${i.id}" tabindex="0" aria-label="${k + 1}. ${esc(i.q)}"><div class="rd-nh"><h3><span class="rd-num">${k + 1}.</span> <span class="rd-qt inl-t" data-act="iq" data-id="${i.id}" tabindex="0" title="Click to rename">${esc(i.q)}</span>${(i.tags || []).length ? `<span class="rd-qtags">${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</span>` : ""}</h3>
+    ${(() => { let prev = null; return subOrder(t).map((i, k) => { const sb = subOf(t, i); const head = sb && (!prev || prev !== sb.id) ? `<h4 class="rd-sub">${esc(sb.name)}</h4>` : ""; prev = sb ? sb.id : null; return { i, k, head }; }); })().map(({ i, k, head }) => (tag && !(i.tags || []).includes(tag)) ? "" : head + `<section class="rd-note${sel === i.id ? " sel" : ""}" id="rd-${i.id}" data-id="${i.id}" tabindex="0" aria-label="${k + 1}. ${esc(i.q)}"><div class="rd-nh"><h3><span class="rd-num">${k + 1}.</span> <span class="rd-qt inl-t" data-act="iq" data-id="${i.id}" tabindex="0" title="Click to rename">${esc(i.q)}</span>${(i.tags || []).length ? `<span class="rd-qtags">${(i.tags || []).map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</span>` : ""}</h3>
       <div class="rd-tools" role="group" aria-label="Note actions">
         <button type="button" class="rd-tool" data-act="rdfull" data-id="${i.id}" title="Write in full screen" aria-label="Full screen editor: ${esc(i.q)}">${FM_ICON.expand}</button>
       </div></div><div class="rd-body">${body(i)}</div></section>`).join("")}
@@ -3859,6 +4054,24 @@ const SAMPLE = { name: "How to use Prep Tracker", desc: "A short tour. Tick, edi
     ["Save to GitHub", "**Storage → Quick setup**: get a token with the link, paste it, then **Create private repo and connect**. Every change then saves to `data.json` in your private repo."],
     ["Back up or export", "**Storage** can download or import `data.json`, and export Markdown notes for Obsidian."],
     ["Change the look", "**Display (Aa)** has the themes (Light, Dark, NeetCode, Notebook), page width and text size."]]]] };
+function buildSample() {
+  const q = (id, q, n, extra) => Object.assign({ id: "smp_" + id, q, a: "", tags: [] }, n ? { n } : {}, extra || {});
+  return { id: SAMPLE_ID, name: "Sample: How to use", desc: "Try anything here — this chapter is never saved. Turn it off in Display (Aa).", sample: true, u: 1, topics: [
+    { id: "smp_t1", name: "Notes basics", n: "This **topic overview** sits at the top of Read mode. Use it to tie a topic together.", items: [
+      q("n1", "Write notes in Markdown", "Click a question to open the editor on the right (or full screen on a phone).\n\n- **Bold**, *italic*, `code`\n- Lists and > quotes\n- Tables, code blocks and diagrams — see the next notes", { tags: ["guide"] }),
+      q("n2", "Tables and code", "| Feature | How |\n|---|---|\n| Table | Toolbar ▦ button |\n| Code | Toolbar </> button |\n\n```java\n@SpringBootApplication\npublic class App { }\n```", { tags: ["guide", "markdown"] }),
+      q("n3", "Link notes together", "Type `[[` to link another note, like [[Star your favourites]] or [[Spaced revision]]. A link to a note that doesn't exist yet is grey: [[Not written yet]].", { tags: ["guide"] }),
+      q("n4", "Paste images", "Paste or drop a screenshot into the editor. It is shrunk and stored with its chapter.")]},
+    { id: "smp_t2", name: "Organise", items: [
+      q("o1", "Star your favourites", "Click ☆ on a row (or press **R**). Use the **Starred** filter to see only favourites.", { tags: ["guide"] }),
+      q("o2", "Tags and the filter", "Add tags on a note (top of the editor). The sliders button next to search filters by tag.", { tags: ["markdown"] }),
+      q("o3", "Drag to reorder", "Drag questions in the list, topics in the sidebar (even into another chapter) and whole chapters."),
+      q("o4", "Delete safely", "Delete lives only in ⋯ menus and always asks first.")]},
+    { id: "smp_t3", name: "Read and revise", items: [
+      q("r1", "Read mode", "**Read mode** (next to Focus, or the Read button on a topic) shows every note of a topic as one page."),
+      q("r2", "Spaced revision", "Revise picks notes that are due: *Got it* pushes the next review out 1, 3, 7, 14, 30, 60 days.", { deep: "Revise again makes a note due right away.", f: "- Which Revise pick shows due notes?" }),
+      q("r3", "Keyboard shortcuts", "Press **?** to see and change every shortcut.")]}]};
+}
 function addSample() {
   const nid = newId("s");
   const topics = SAMPLE.topics.map(([name, qs]) => ({ id: newId("t"), name, items: qs.map(([q, a, n]) => Object.assign({ id: newId("q"), q, a, tags: ["guide"] }, n ? { n } : {})) }));
@@ -3901,11 +4114,11 @@ function renderRevise() {
   const flagged = Object.keys(S.meta.rev).filter(id => S.meta.rev[id] && findItem(id)).length;
   const allQ = sections().flatMap(itemsOf), doneN = allQ.filter(i => isDone(i.id)).length;
   main.innerHTML = `<div class="layout"><div class="card">
-    ${rv && rv.finished ? `<h2>Round finished</h2><div class="stat"><div><b>${rv.got}</b><span>Got it</span></div><div><b>${rv.again}</b><span>Revise again</span></div><div><b>${rv.skip}</b><span>Skipped</span></div></div>` : `<h2>Revise</h2><p class="note">One question at a time. Say the answer in your head, then check it.</p>`}
+    ${rv && rv.finished ? `<h2>Round finished</h2><div class="stat"><div><b>${rv.got}</b><span>Got it</span></div><div><b>${rv.again}</b><span>Revise again</span></div><div><b>${rv.skip}</b><span>Skipped</span></div></div>` : `<h2>Revise</h2><p class="note">${NB() ? "One note at a time. Recall it in your head, then check your notes." : "One question at a time. Say the answer in your head, then check it."}</p>`}
     <div class="rv-stats" aria-label="Revision overview"><span class="rv-c"><b>${allQ.length - doneN}</b> not done</span><span><b>${flagged}</b> starred</span><span class="rv-c"><b>${doneN}</b> done</span><span><b>${allQ.filter(i => (i.n || "").trim()).length}</b> with notes</span><span><b>${allQ.filter(i => i.sr && i.sr.due && i.sr.due <= Date.now()).length}</b> due</span></div>
     <div class="rv-grid">
-    <div class="fld"><label for="rv_scope">From</label><select id="rv_scope" data-chg="rv"><option value="all">All sections</option>${sections().map(s => `<option value="${s.id}" ${o.scope === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
-    <div class="fld"><label for="rv_pick">Which questions</label><select id="rv_pick" data-chg="rv">
+    <div class="fld"><label for="rv_scope">From</label><select id="rv_scope" data-chg="rv"><option value="all">${NB() ? "All chapters" : "All sections"}</option>${sections().map(s => `<option value="${s.id}" ${o.scope === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></div>
+    <div class="fld"><label for="rv_pick">${NB() ? "Which notes" : "Which questions"}</label><select id="rv_pick" data-chg="rv">
       ${ui.hideProg ? "" : `<option value="todo" ${o.pick === "todo" ? "selected" : ""}>Not done yet</option>`}
       <option value="flag" ${o.pick === "flag" ? "selected" : ""}>Starred to revise again</option>
       <option value="all" ${o.pick === "all" ? "selected" : ""}>All questions</option>
@@ -3915,9 +4128,9 @@ function renderRevise() {
     </div>
     <div class="fld"><span class="lbl-like" id="rv_size_l">Round size</span><div class="rv-size" role="group" aria-labelledby="rv_size_l">${RV_SIZES.map(k => `<button type="button" class="chip" data-act="rvsize" data-n="${k}" aria-pressed="${o.size === k}" ${k && k >= pool && o.size !== k ? 'title="Fewer questions match"' : ""}>${k || "All"}</button>`).join("")}</div></div>
     <div class="fld"><label style="display:flex;gap:8px;align-items:center;font-size:1rem;color:var(--ink);font-weight:400"><input type="checkbox" id="rv_shuffle" data-chg="rv" ${o.shuffle ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--accent)"> Shuffle the order</label></div>
-    <div class="acts" style="margin-top:16px"><button type="button" class="btn pri" data-act="rvstart" ${n ? "" : "disabled"}>Start with ${n} question${n === 1 ? "" : "s"}</button>${n && n < pool ? `<span class="note rv-of">of ${pool} matching</span>` : ""}</div>
+    <div class="acts" style="margin-top:16px"><button type="button" class="btn pri" data-act="rvstart" ${n ? "" : "disabled"}>Start with ${n} ${NB() ? "note" : "question"}${n === 1 ? "" : "s"}</button>${n && n < pool ? `<span class="note rv-of">of ${pool} matching</span>` : ""}</div>
   </div>
-  <div class="card"><h3>Start a fresh revision</h3><p>Reset clears ticks and stars. Your questions, answers and notes stay.</p><div class="acts"><button type="button" class="btn" data-act="resetall">Reset revision progress</button></div></div></div>`;
+  <div class="card"><h3>Start a fresh revision</h3><p>${NB() ? "Reset clears stars and review schedules. Your notes stay." : "Reset clears ticks and stars. Your questions, answers and notes stay."}</p><div class="acts"><button type="button" class="btn" data-act="resetall">Reset revision progress</button></div></div></div>`;
 }
 function renderCard() {
   const main = $("#main"); let f = null;
@@ -3963,7 +4176,7 @@ function renderData() {
   const conflictCard = conflicts.length ? `<div class="card"><h3>Edits kept from sync conflicts</h3><p>Another device saved newer changes to these sections while this browser had unsynced edits. Your version was kept here so nothing is lost. Download it to compare or copy text back.</p>
     <ul class="conflicts">${conflicts.map((c, n) => `<li><span><b>${esc(c.name || c.id)}</b> · ${new Date(c.at).toLocaleString()}</span><button type="button" class="btn sm" data-act="cfdl" data-n="${n}">Download</button></li>`).join("")}</ul>
     <div class="acts"><button type="button" class="btn sm danger" data-act="cfclear">Discard all backups</button></div></div>` : "";
-  const sampleCard = sections().length ? "" : `<div class="card"><h3>New here?</h3><p>Add a short sample section that shows how ticks, notes, Revise and GitHub saving work. Edit or delete it any time.</p><div class="acts"><button type="button" class="btn" data-act="addsample">Add sample: How to use</button></div></div>`;
+  const sampleCard = sections().length ? "" : `<div class="card"><h3>New here?</h3><p>Add a short sample section that shows how ticks, notes, Revise and GitHub saving work. Edit or delete it any time.</p><div class="acts"><button type="button" class="btn" data-act="showsample">Show sample chapter</button></div></div>`;
   main.innerHTML = `<div class="layout">${conflictCard}${sampleCard}
   ${ghOn() ? "" : `<div class="card quick"><h3>Quick setup: new private repo</h3><p>Two steps. Your data stays in a private repo only you can see.</p>
     <ol class="qsteps"><li><a class="btn" href="${GH_TOKEN_URL}" target="_blank" rel="noopener">1. Get a token on GitHub</a><span class="note">The page opens with the scope set. Click <b>Generate token</b> and copy it.</span></li>
@@ -4111,11 +4324,12 @@ async function saveFile(filename, data, asText) {
   else toast("Downloads are not available here");
   return false;
 }
+const userSections = () => sections().filter(s => s.id !== SAMPLE_ID);
 async function exportZip() {
-  const all = sections().map(s => secToMd(s, false)).join("\n");
+  const all = userSections().map(s => secToMd(s, false)).join("\n");
   if (!window.JSZip) return saveFile("Interview prep.md", all, all);
   const zip = new window.JSZip(), names = new Set();
-  sections().forEach(s => { let n = safeName(s.name), k = 2; while (names.has(n.toLowerCase())) n = safeName(s.name) + " " + k++; names.add(n.toLowerCase()); zip.file("Interview prep/" + n + ".md", secToMd(s, true)); });
+  userSections().forEach(s => { let n = safeName(s.name), k = 2; while (names.has(n.toLowerCase())) n = safeName(s.name) + " " + k++; names.add(n.toLowerCase()); zip.file("Interview prep/" + n + ".md", secToMd(s, true)); });
   const blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
   await saveFile("interview-prep-obsidian.zip", blob, all);
 }
@@ -4167,12 +4381,13 @@ function saveEdit(silent) {
   return true;
 }
 function startEdit(id) { if (editing && editing.id !== id) saveEdit(true); const f = findItem(id); if (!f) return; editing = { id, draft: draftOf(f), dest: f.s.id + "|" + f.t.id }; }
-async function addQuestions(sid, tid) {
+async function addQuestions(sid, tid, sub) {
   const v = await formDlg("Add questions", [{ name: "q", label: "Questions, one per line", type: "textarea", placeholder: "What is a deadlock?\nHow does HashMap resize?" }, { name: "tags", label: "Tags for all of them (optional)", placeholder: "cv must" }], "Add");
   if (!v) return;
   const qs = v.q.split("\n").map(cleanLine).filter(Boolean); if (!qs.length) return;
   const tags = parseTags(v.tags), ids = qs.map(() => newId("i"));
-  touchSec(sid, s => { const t = s.topics.find(t => t.id === tid); qs.forEach((q, n) => t.items.push({ id: ids[n], q, a: "", tags: tags.slice() })); });
+  touchSec(sid, s => { const t = s.topics.find(t => t.id === tid); qs.forEach((q, n) => t.items.push(Object.assign({ id: ids[n], q, a: "", tags: tags.slice() }, sub ? { sub } : {}))); });
+  if (sub && ui.subOpen) delete ui.subOpen[sub];
   ui.openT[tid] = 1; saveUi();
   if (qs.length === 1) { startEdit(ids[0]); ui.focusItem = ids[0]; ui.svSel = null; saveUi(); } else toast("Added " + qs.length + " questions");
   render();
@@ -4204,8 +4419,15 @@ async function resetProgress(sid) {
   toast(r === "sec" ? "Progress reset for " + s.name : "All progress reset"); render();
 }
 async function sectionMenu(sid, anchor) {
+  if (sid === SAMPLE_ID) {
+    const r0 = await menu(anchor, "Sample chapter", [["copy", "Keep a copy in my chapters"], ["hide", "Hide sample chapter", 1]], "Sample chapter");
+    if (r0 === "hide") { ui.showSample = false; saveUi(); go("sec-" + (order()[0] || "")); toast("Sample hidden — turn it back on in Display (Aa)"); }
+    else if (r0 === "copy") { const nid = newId("s"), c = JSON.parse(JSON.stringify(sampleSec())); const re = o => { o.id = (o.id || "").replace(/^smp_/, "") + "_" + nid.slice(-4); return o; };
+      c.topics.forEach(t => { re(t); t.items.forEach(re); }); S.secs[nid] = { id: nid, name: "How to use (copy)", desc: "", topics: c.topics, u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); go("sec-" + nid); toast("Copied into your chapters"); }
+    return;
+  }
   const s = sec(sid), o = order(), pos = o.indexOf(sid);
-  const r = await menu(anchor, s.name, [["rename", "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default content"], ["del", "Delete section", 1]], "Manage this section");
+  const r = await menu(anchor, s.name, [["rename", NB() ? "Rename chapter" : "Rename section"], ["desc", "Edit description"], pos > 0 && ["up", "Move up"], pos < o.length - 1 && ["down", "Move down"], ["exp", "Export as Markdown"], ["reset", "Reset progress", 1], DEF[sid] && S.secs[sid] && ["restore", "Restore default content"], ["del", NB() ? "Delete chapter" : "Delete section", 1]], "Manage this section");
   if ((r === "rename" || r === "desc") && $(`[data-act="${r === "rename" ? "isname" : "isdesc"}"][data-sid="${sid}"]`)) { inlineSec(sid, r === "rename" ? "name" : "desc"); return; }
   if (r === "rename") { const v = await formDlg("Rename section", [{ name: "n", label: "Section name", value: s.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.name = v.n.trim()); render(); } }
   else if (r === "desc") { const v = await formDlg("Section description", [{ name: "d", label: "One line about this section", value: s.desc || "" }], "Save"); if (v) { touchSec(sid, x => x.desc = v.d.trim()); render(); } }
@@ -4251,14 +4473,17 @@ async function questionMenu(id, anchor) {
   const items = f.t.items, at = items.findIndex(x => x.id === id), isEd = editing && editing.id === id;
   const study = route().v === "study" && !ui.focus; // delete and reorder only in Study (list or Read page), never in Focus or Revise
   const r = await menu(anchor, f.i.q, [
-    !isEd && ["edit", "Edit question and answer"], !isEd && ["tags", "Edit tags"],
+    !isEd && ["edit", NB() ? "Edit title and answer" : "Edit question and answer"], !isEd && ["tags", "Edit tags"],
     study && at > 0 && ["up", "Move up"], study && at < items.length - 1 && ["down", "Move down"],
     study && sections().some(x => x.topics.some(t => t.id !== f.t.id)) && ["moveto", "Move to another topic…"],
-    ["copy", "Copy " + (NB() ? "title" : "question")], study && ["del", NB() ? "Delete note" : "Delete question", 1]], "Question actions");
+    study && (f.t.subs || []).length && ["tosub", "Move to subtopic…"], ["copy", "Copy " + (NB() ? "title" : "question")], study && ["del", NB() ? "Delete note" : "Delete question", 1]], "Question actions");
   if (r === "edit") openEdit(id);
   else if (r === "tags") openEdit(id, "tags");
   else if (r === "up" || r === "down") { touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), i = t.items.findIndex(y => y.id === id), j = i + (r === "up" ? -1 : 1); if (i >= 0 && t.items[j]) [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; }); render(); toast(r === "up" ? "Moved up" : "Moved down"); }
   else if (r === "moveto") moveQuestion(id);
+  else if (r === "tosub") { const subs = f.t.subs || [], cur = f.i.sub || "";
+    const r2 = await menu(anchor, "Move to subtopic", [...subs.map(x => [x.id, (x.id === cur ? "✓ " : "") + x.name]), cur && ["", "No subtopic"]], "Move to subtopic");
+    if (r2 !== null && r2 !== undefined && r2 !== cur) { touchSec(f.s.id, x => { const it = x.topics.find(t => t.id === f.t.id).items.find(y => y.id === id); if (r2) it.sub = r2; else delete it.sub; }); render(); toast(r2 ? "Moved to " + subs.find(x => x.id === r2).name : "Moved out of the subtopic"); } }
   else if (r === "copy") { try { await navigator.clipboard.writeText(f.i.q); toast("Question copied"); } catch (err) { toast("Copy failed"); } }
   else if (r === "del") deleteQuestion(id);
 }
@@ -4382,11 +4607,12 @@ async function bulkAct(act) {
 }
 async function topicMenu(sid, tid, anchor) {
   const s = sec(sid), ti = s.topics.findIndex(t => t.id === tid), t = s.topics[ti];
-  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addq", "Add questions"], t.items.length && ["select", "Select questions…"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], sections().length > 1 && ["moveto", "Move to another section…"], ["del", "Delete topic", 1]]);
+  const r = await menu(anchor, t.name, [["rename", "Rename topic"], ["addsub", "Add subtopic"], ["addq", NB() ? "Add notes" : "Add questions"], t.items.length && ["select", NB() ? "Select notes…" : "Select questions…"], ti > 0 && ["up", "Move up"], ti < s.topics.length - 1 && ["down", "Move down"], sections().length > 1 && ["moveto", "Move to another section…"], ["del", "Delete topic", 1]]);
   const tt = $(`.topic[data-tid="${tid}"] [data-act="topic"]`);
   if (r === "rename" && tt) { inlineEdit(tt, { value: t.name, label: "Topic name", cls: "inl-topic", plain: true, onSave: v => touchSec(sid, x => { const y = x.topics.find(z => z.id === tid); if (y) y.name = v; }), after: () => { const b2 = $(`.topic[data-tid="${tid}"] [data-act="tmenu"]`); if (b2) b2.focus({ preventScroll: true }); } }); return; }
   if (r === "rename") { const v = await formDlg("Rename topic", [{ name: "n", label: "Topic name", value: t.name }], "Save"); if (v && v.n.trim()) { touchSec(sid, x => x.topics[ti].name = v.n.trim()); render(); } }
   else if (r === "addq") addQuestions(sid, tid);
+  else if (r === "addsub") addSubtopic(sid, tid);
   else if (r === "moveto") moveTopic(sid, tid);
   else if (r === "select") bulkStart(tid);
   else if (r === "up" || r === "down") { touchSec(sid, x => { const j = ti + (r === "up" ? -1 : 1); [x.topics[ti], x.topics[j]] = [x.topics[j], x.topics[ti]]; }); render(); }
@@ -4413,9 +4639,10 @@ document.addEventListener("click", async e => {
       else if (R.state === "local") go("data");
       else toast(syncDetail());
       break;
-    case "sec": saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
+    case "mhome": ui.mHome = true; ui.focus = false; ui.readT = null; saveUi(); render(); window.scrollTo(0, 0); break;
+    case "sec": ui.mHome = false; saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
     case "addsec": { const v = await formDlg(NB() ? "New chapter" : "Add a section", [{ name: "n", label: NB() ? "Chapter name" : "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; ui.readT = null; ui.rdAll = false; ui.chOpen = Object.assign(ui.chOpen || {}, { [nid]: true }); saveUi(); go("sec-" + nid); break; }
-    case "stjump": { if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
+    case "stjump": { ui.mHome = false; if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
       if (b.dataset.sid && b.dataset.sid !== route().id) { const sid1 = b.dataset.sid, tid1 = b.dataset.tid; ui.stCur = tid1; ui.openT[tid1] = 1; ui.nbOpen = Object.assign(ui.nbOpen || {}, { [sid1]: tid1 }); if (ui.readT) ui.readT = tid1; saveUi(); go("sec-" + sid1);
         setTimeout(() => { const tp = $(`#content .topic[data-tid="${tid1}"]`); if (tp) tp.scrollIntoView({ block: "start" }); }, 60); break; } // topic in another chapter: open that chapter there
       const tid0 = b.dataset.tid; ui.stCur = tid0; ui.rdAll = false;
@@ -4426,6 +4653,20 @@ document.addEventListener("click", async e => {
     case "readtopic": if (e.detail === 2 && b.classList.contains("sv-subt")) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; } // double-click renames (the first click re-renders, so no dblclick event fires)
       ui.readT = b.dataset.tid; ui.stCur = b.dataset.tid; ui.svNone = true; ui.rdLast = Object.assign(ui.rdLast || {}, { [route().id]: b.dataset.tid }); saveUi(); render(); window.scrollTo(0, 0); { const m = $(".sv-mid"); if (m) m.scrollTop = 0; } break;
     case "rdclose": ui.readT = null; saveUi(); render(); break;
+    case "addsub": await addSubtopic(sid, b.dataset.tid || tid); break;
+    case "subaddq": addQuestions(sid, b.dataset.tid, b.dataset.sub); break;
+    case "subtoggle": { const id0 = b.dataset.sub; ui.subOpen = Object.assign(ui.subOpen || {}); if (subIsOpen(id0)) ui.subOpen[id0] = 0; else delete ui.subOpen[id0]; saveUi(); render(); const nb = $(`.sub-tog[data-sub="${id0}"]`); if (nb) nb.focus({ preventScroll: true }); break; }
+    case "isub": { const t0 = (sec(sid) || { topics: [] }).topics.find(t => t.id === b.dataset.tid), sb = t0 && (t0.subs || []).find(x => x.id === b.dataset.sub); if (!sb) break;
+      inlineEdit(b, { value: sb.name, label: "Subtopic name", plain: true, onSave: v => touchSec(sid, x => { const y = x.topics.find(t => t.id === t0.id).subs.find(z => z.id === sb.id); if (y) y.name = v; }) }); break; }
+    case "submenu": { if (Date.now() - (b._menuClosedAt || 0) < 300) break; const tid0 = b.dataset.tid, id0 = b.dataset.sub, t0 = (sec(sid) || { topics: [] }).topics.find(t => t.id === tid0), subs = (t0 && t0.subs) || [], at = subs.findIndex(x => x.id === id0); if (at < 0) break;
+      const r = await menu(b, subs[at].name, [["rename", "Rename"], ["addq", L_ADDQ()], at > 0 && ["up", "Move up"], at < subs.length - 1 && ["down", "Move down"], ["del", "Delete subtopic", 1]], "Subtopic actions");
+      if (r === "rename") { const el = $(`.sub-name[data-sub="${id0}"]`); if (el) el.click(); }
+      else if (r === "addq") addQuestions(sid, tid0, id0);
+      else if (r === "up" || r === "down") { touchSec(sid, x => { const ss = x.topics.find(t => t.id === tid0).subs, j = at + (r === "up" ? -1 : 1); [ss[at], ss[j]] = [ss[j], ss[at]]; }); render(); }
+      else if (r === "del") { const n = t0.items.filter(i => i.sub === id0).length;
+        if (await confirmDlg("Delete subtopic “" + subs[at].name + "”?", n ? `Its ${n} note${n === 1 ? "" : "s"} stay in “${t0.name}”, just without a subtopic.` : "It has no notes.", "Delete", true)) {
+          touchSec(sid, x => { const t = x.topics.find(y => y.id === tid0); t.subs = t.subs.filter(z => z.id !== id0); t.items.forEach(i => { if (i.sub === id0) delete i.sub; }); }); render(); toast("Subtopic deleted"); } }
+      break; }
     case "chtoggle": { const sid0 = b.dataset.sid; ui.chOpen = ui.chOpen || {}; ui.chOpen[sid0] = b.getAttribute("aria-expanded") !== "true"; saveUi(); render(); const nb = $(`.sv-chev[data-sid="${sid0}"]`); if (nb) nb.focus({ preventScroll: true }); break; }
     case "rdmode": { const s0 = sec(sid); if (!s0) break;
       if (ui.readT && s0.topics.some(t => t.id === ui.readT)) { ui.readT = null; saveUi(); render(); break; } // toggles off while reading
@@ -4459,6 +4700,7 @@ document.addEventListener("click", async e => {
       const v = await formDlg("Topic overview", [{ name: "n", label: "Overview for " + t0.name + " (Markdown)", type: "textarea", value: t0.n || "", placeholder: "One paragraph that ties this topic together…" }], "Save");
       if (!v) break; touchSec(sid, x => { const tt = x.topics.find(t => t.id === t0.id); if (!tt) return; const n = v.n.trim(); if (n) tt.n = n; else delete tt.n; }); render(); break; }
     case "rdrev": { const o = { scope: sid, topic: b.dataset.tid, pick: NB() ? "notes" : "all", shuffle: false, size: 0 }; if (!rvPool(o).length) o.pick = "all"; if (!rvPool(o).length) break; go("revise"); rvStart(o); break; }
+    case "showsample": ui.showSample = true; SAMPLE_V = null; saveUi(); go("sec-" + SAMPLE_ID); toast("Sample chapter shown (not saved)"); break;
     case "addsample": { const nid = addSample(); searchQ = ""; go("sec-" + nid); toast("Sample section added"); break; }
     case "addtopic": if (b.dataset.sid && b.dataset.sid !== sid) { const sid2 = b.dataset.sid; go("sec-" + sid2); const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) break; const nt = newId("t"); touchSec(sid2, x => x.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; ui.chOpen = Object.assign(ui.chOpen || {}, { [sid2]: true }); saveUi(); render(); break; }
       if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
@@ -4502,7 +4744,7 @@ document.addEventListener("click", async e => {
     case "display": displayDlg(); break;
     case "theme": {
       const theme = b.value;
-      if (["leetcode", "classic", "light", "algomonster", "neetcode", "tuf", "notebook", "notebook-dark"].includes(theme)) {
+      if (["neetcode", "notebook", "notebook-dark"].includes(theme)) {
         ui.theme = theme; saveUi(); applyTheme();
       }
       break;
@@ -4512,7 +4754,7 @@ document.addEventListener("click", async e => {
     case "bsel": if (bulk) { const q = b.dataset.id; if (bulk.ids.has(q)) bulk.ids.delete(q); else bulk.ids.add(q); render(); const nb = $(`.bulk-ck[data-id="${q}"]`); if (nb) nb.focus({ preventScroll: true }); } break;
     case "ball": if (bulk) { const vis = bulkVisible(); if (vis.every(q => bulk.ids.has(q))) bulk.ids.clear(); else vis.forEach(q => bulk.ids.add(q)); render(); const nb = $('#bulkbar [data-act="ball"]'); if (nb) nb.focus(); } break;
     case "bend": bulkEnd(); break;
-    case "sv-rail": ui.svRail = !ui.svRail; saveUi(); render(); { const t = $('[data-act="sv-rail"]'); if (t) t.focus({ preventScroll: true }); } break;
+    case "sv-rail": if (!SV_WIDE.matches) ui.tabSide = !ui.tabSide; else ui.svRail = !ui.svRail; saveUi(); render(); { const t = $('[data-act="sv-rail"]'); if (t) t.focus({ preventScroll: true }); } break;
     case "bdone": case "bundone": case "bmove": case "bexp": case "bdel": bulkAct(act); break;
     case "qmenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; questionMenu(b.dataset.id || id, b); break;
     case "save": if (saveEdit(false)) { toast("Saved"); render(); } break;
@@ -4648,7 +4890,7 @@ document.addEventListener("click", async e => {
     case "ghdl": { const t = JSON.stringify(fileBody(), null, 1); saveFile("data.json", new Blob([t], { type: "application/json" }), t); break; }
     case "ghimp": $("#jsonfile").click(); break;
     case "expzip": exportZip(); break;
-    case "expall": { const t = sections().map(s => secToMd(s, false)).join("\n"); saveFile("Interview prep.md", t, t); break; }
+    case "expall": { const t = userSections().map(s => secToMd(s, false)).join("\n"); saveFile("Interview prep.md", t, t); break; }
     case "impfile": $("#file").click(); break;
     case "imppaste": { const v = await formDlg("Paste Markdown", [{ name: "m", label: "Markdown", type: "textarea", placeholder: "# Kafka\n\n## Basics\n\n### What is a partition?\nAn ordered log…" }], "Import"); if (v && v.m.trim()) runImport([["Imported", v.m]]); break; }
     case "restore": { const d = DEF[b.dataset.id]; if (!(await confirmDlg("Restore “" + d.name + "”?", "The original questions and answers come back. Your edits to this section are removed.", "Restore", true))) return; if (S.secs[d.id]) dropSecOverride(d.id); touchMeta(m => { if (!m.order.includes(d.id)) m.order.push(d.id); }); render(); toast("Restored"); break; }
@@ -4747,21 +4989,27 @@ document.addEventListener("dragstart", e => {
   if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", item.dataset.id); }
 });
 document.addEventListener("dragover", e => {
-  const target = e.target.closest(".item[draggable='true'][data-id]");
+  const target = e.target.closest(".item[draggable='true'][data-id], .sub-h, .sub-g");
   if (!target || !draggedQuestion || target.dataset.tid !== draggedQuestion.tid || target.dataset.id === draggedQuestion.id) return;
   e.preventDefault();
   if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-  document.querySelectorAll(".item.question-drop-target").forEach(x => x.classList.remove("question-drop-target"));
+  document.querySelectorAll(".question-drop-target").forEach(x => x.classList.remove("question-drop-target"));
   target.classList.add("question-drop-target");
 });
 document.addEventListener("drop", e => {
-  const target = e.target.closest(".item[draggable='true'][data-id]");
+  const target = e.target.closest(".item[draggable='true'][data-id], .sub-h, .sub-g");
   if (!target || !draggedQuestion || target.dataset.tid !== draggedQuestion.tid || target.dataset.id === draggedQuestion.id) return;
   e.preventDefault();
-  const moving = draggedQuestion, targetId = target.dataset.id;
+  const moving = draggedQuestion, targetId = target.dataset.id, toSub = target.dataset.sub || "";
+  if (!targetId) { // dropped on a subtopic heading/area: put it at the end of that subtopic
+    touchSec(moving.sid, section => { const topic = section.topics.find(t => t.id === moving.tid); if (!topic) return; const from = topic.items.findIndex(q => q.id === moving.id); if (from < 0) return;
+      const [q] = topic.items.splice(from, 1); if (toSub) q.sub = toSub; else delete q.sub; let last = -1; topic.items.forEach((x, k) => { if ((x.sub || "") === toSub) last = k; }); topic.items.splice(last + 1, 0, q); });
+    draggedQuestion = null; document.querySelectorAll(".item.is-question-dragging,.item.question-drop-target,.sub-h.question-drop-target,.sub-g.question-drop-target").forEach(x => x.classList.remove("is-question-dragging", "question-drop-target")); render(); return;
+  }
   touchSec(moving.sid, section => {
     const topic = section.topics.find(t => t.id === moving.tid);
     if (!topic) return;
+    const mv = topic.items.find(q => q.id === moving.id); if (mv) { if (toSub) mv.sub = toSub; else delete mv.sub; }
     const from = topic.items.findIndex(q => q.id === moving.id);
     const to = topic.items.findIndex(q => q.id === targetId);
     if (from < 0 || to < 0) return;
@@ -4834,8 +5082,8 @@ function rdKey(e) {
   if (!notes.length) return false;
   if (e.altKey && (k === "ArrowUp" || k === "ArrowDown")) return false; // read mode is read-only: reorder in the list
   if (e.altKey || e.shiftKey) return false;
-  if (k === "ArrowDown" || k === "j") { e.preventDefault(); const n = notes[Math.min(notes.length - 1, at + 1)]; focusNote(n.dataset.id); return true; }
-  if (k === "ArrowUp" || k === "k") { e.preventDefault(); const n = notes[Math.max(0, at - 1)]; focusNote(n.dataset.id); return true; }
+  if (k === "ArrowDown" || keyIs(e, "next")) { e.preventDefault(); const n = notes[Math.min(notes.length - 1, at + 1)]; focusNote(n.dataset.id); return true; }
+  if (k === "ArrowUp" || keyIs(e, "prev")) { e.preventDefault(); const n = notes[Math.max(0, at - 1)]; focusNote(n.dataset.id); return true; }
   if (k === "Enter" && cur && e.target === cur) {
     e.preventDefault(); const id = cur.dataset.id;
     if (wide) { const st = cur.querySelector(".rd-static"); if (st) st.click(); }
@@ -4961,32 +5209,34 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === "F2") && e.target.classList && e.target.classList.contains("inl-t")) { e.preventDefault(); e.target.click(); return; }
   // Esc leaves bulk selection on every layout (an open popup menu takes the Esc first).
   if (e.key === "Escape" && bulk && !document.querySelector(".popmenu")) { e.preventDefault(); bulkEnd(); return; }
+  { const typingG = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+    if (keyIs(e, "save")) { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
+    if (!typingG && !document.querySelector(".popmenu") && !(rv && rv.active && route().v === "revise") && globalKey(e)) return; }
   if (route().v === "study" && $(".rd") && !document.querySelector(".popmenu, .fm-editor-box.ed-full") && !e.metaKey && !e.ctrlKey) {
     const typingR = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
     if (!typingR && rdKey(e)) return;
   }
   if ((ui.focus || document.body.classList.contains("sv3")) && route().v === "study") {
     const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
-    if (!typing && e.key === "[" && !ui.focus && document.body.classList.contains("sv3") && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); ui.svRail = !ui.svRail; saveUi(); render(); return; }
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
+    if (!typing && keyIs(e, "sidebar") && !ui.focus && document.body.classList.contains("sv3")) { e.preventDefault(); if (!SV_WIDE.matches) ui.tabSide = !ui.tabSide; else ui.svRail = !ui.svRail; saveUi(); render(); return; }
     if (e.key === "Enter" && e.target.dataset && e.target.dataset.act === "fm-edit") { e.preventDefault(); fmEditMode(e.target.dataset.field); return; }
     if (typing && e.key === "Escape" && e.target.classList.contains("fm-text")) { e.preventDefault(); const n = e.target.closest(".rd-note"); e.target.blur(); if (n) n.focus({ preventScroll: true }); return; }
     // Esc closes the innermost thing first: an open Create dropdown before the open question.
     if (e.key === "Escape") { const dd = document.querySelector(".sv-create-more[open]"); if (dd) { e.preventDefault(); dd.open = false; dd.querySelector("summary").focus(); return; } }
     if (!typing && e.key === "Escape" && !ui.focus && (ui.svSel || !ui.svNone)) { e.preventDefault(); if (editing && !saveEdit(true)) return; ui.svSel = null; ui.svNone = true; saveUi(); render(); return; }
     if (!typing && e.key === "Escape" && ui.focus) { e.preventDefault(); ui.focus = false; saveUi(); render(); return; }
-    if (!typing && ["j","ArrowRight"].includes(e.key) && (!e.altKey || e.key === "j")) { e.preventDefault(); const b = $('[data-act="focus-next"]:not(:disabled)'); if (b) b.click(); return; }
-    if (!typing && ["k","ArrowLeft"].includes(e.key) && (!e.altKey || e.key === "k")) { e.preventDefault(); const b = $('[data-act="focus-prev"]:not(:disabled)'); if (b) b.click(); return; }
-    if (!typing && e.key.toLowerCase() === "d") { e.preventDefault(); const b = $('[data-act="focus-done"]:not(:disabled)'); if (b) b.click(); return; }
-    if (!typing && e.key.toLowerCase() === "r") { e.preventDefault(); const b = $('[data-act="focus-flag"]'); if (b) b.click(); return; }
+    if (!typing && (keyIs(e, "next") || (e.key === "ArrowRight" && !e.altKey))) { e.preventDefault(); const b = $('[data-act="focus-next"]:not(:disabled)'); if (b) b.click(); return; }
+    if (!typing && (keyIs(e, "prev") || (e.key === "ArrowLeft" && !e.altKey))) { e.preventDefault(); const b = $('[data-act="focus-prev"]:not(:disabled)'); if (b) b.click(); return; }
+    if (!typing && keyIs(e, "done")) { e.preventDefault(); const b = $('[data-act="focus-done"]:not(:disabled)'); if (b) b.click(); return; }
+    if (!typing && keyIs(e, "star")) { e.preventDefault(); const b = $('[data-act="focus-flag"]'); if (b) b.click(); return; }
     if (typing && (e.metaKey || e.ctrlKey) && ["b","i"].includes(e.key.toLowerCase()) && e.target.dataset.focusField) {
       e.preventDefault(); const field = e.key.toLowerCase() === "b" ? "bold" : "italic"; const btn = $('[data-act="focus-format"][data-field="' + (e.target.dataset.key || e.target.dataset.focusField) + '"][data-format="' + field + '"]'); if (btn) btn.click(); return;
     }
   }
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && editing) { e.preventDefault(); if (saveEdit(false)) { toast("Saved"); render(); } return; }
   if (!rv || !rv.active || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  if (!rv.shown) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); rv.shown = true; renderCard(); } else if (e.key.toLowerCase() === "s") rvNext("skip"); }
-  else if (e.key === "1") rvNext("again"); else if (e.key === "2") rvNext("got");
+  if (!rv.shown) { if (keyIs(e, "rvShow") || e.key === "Enter") { e.preventDefault(); rv.shown = true; renderCard(); } else if (keyIs(e, "rvSkip")) rvNext("skip"); }
+  else if (keyIs(e, "rvAgain")) rvNext("again"); else if (keyIs(e, "rvGot")) rvNext("got");
 });
 window.addEventListener("hashchange", () => { if (editing) saveEdit(true); render(); });
 window.addEventListener("storage", e => {

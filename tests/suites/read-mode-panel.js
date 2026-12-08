@@ -1,0 +1,44 @@
+async page => {
+  const BASE = 'http://localhost:8765/';
+  const results = [], errors = [];
+  const check = (n, ok, info = '') => results.push((ok ? 'PASS ' : 'FAIL ') + n + (info ? ' — ' + info : ''));
+  const browser = page.context().browser();
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }); const P = await ctx.newPage();
+  P.on('pageerror', e => errors.push(String(e)));
+  const vis = s => P.evaluate(x => [...document.querySelectorAll(x)].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }), s);
+  await P.goto(BASE); await P.evaluate(() => { localStorage.clear(); localStorage.setItem('prep-tracker-ui-v1', JSON.stringify({ theme: 'notebook', hideProg: true })); });
+  await P.reload(); await P.waitForTimeout(400);
+  await P.evaluate(() => {
+    const it = (id, q, n) => Object.assign({ id, q, a: '', tags: [] }, n ? { n } : {});
+    S = { meta: normMeta({ u: 1, order: ['sp'], known: ['sp'], done: {}, rev: {} }), secs: { sp: { id: 'sp', name: 'Spring', desc: '', u: 1, topics: [{ id: 'tb', name: 'Boot', items: [it('q1', 'What is Spring Boot?', 'First note'), it('q2', 'Starters?'), it('q3', 'Actuator?', 'Health')] }] } }, dirty: {} };
+    persistLocal(); go('sec-sp');
+  });
+  await P.waitForTimeout(400);
+  await P.click('#content .topic[data-tid="tb"] [data-act="readtopic"]'); await P.waitForTimeout(400);
+  check('Read page opens with right panel closed', (await P.locator('.rd').count()) === 1 && (await P.evaluate(() => document.querySelector('.sv').classList.contains('sv-noside'))));
+  check('notes in the middle are previews, not editors', (await P.locator('.rd .rd-static').count()) === 3 && (await P.locator('.rd-note textarea').count()) === 0);
+  await P.click('#rd-q2 .rd-static'); await P.waitForTimeout(400);
+  check('clicking a note opens the right panel, Read page stays', (await P.locator('.rd').count()) === 1 && await vis('#svDetail .fm-card, #svDetail .fm-main, #svDetail .fm-panel') && !(await P.evaluate(() => document.querySelector('.sv').classList.contains('sv-noside'))));
+  check('panel shows the clicked note', /Starters\?/.test(await P.textContent('#svDetail')));
+  check('clicked note highlighted in the middle', (await P.getAttribute('#rd-q2', 'class')).includes('sel'));
+  check('panel opens straight into typing (My Notes)', await P.evaluate(() => document.activeElement && document.activeElement.id === 'focus-n'));
+  await P.keyboard.type('Bundles of **deps**'); await P.waitForTimeout(500);
+  const live = await P.evaluate(() => ({ data: findItem('q2').i.n, mid: document.querySelector('#rd-q2 .rd-static').innerHTML }));
+  check('typing saves and the middle preview updates live', live.data === 'Bundles of **deps**' && /<strong>deps<\/strong>/.test(live.mid), JSON.stringify(live));
+  check('saved locally', (await P.evaluate(() => JSON.parse(localStorage.getItem('prep-tracker-v1')).secs.sp.topics[0].items[1].n)) === 'Bundles of **deps**');
+  await P.click('#rd-q3 .rd-static'); await P.waitForTimeout(400);
+  check('switching notes moves the panel', /Actuator\?/.test(await P.textContent('#svDetail')) && (await P.getAttribute('#rd-q3', 'class')).includes('sel') && !(await P.getAttribute('#rd-q2', 'class')).includes('sel'));
+  await P.click('#rd-q1 [data-act="rdfull"]'); await P.waitForTimeout(400);
+  check('full-screen tool opens that note in the panel, full screen', /What is Spring Boot\?/.test(await P.textContent('#svDetail')) && (await P.locator('#svDetail .ed-full').count()) === 1 && (await P.locator('.rd').count()) === 1);
+  await P.keyboard.press('Escape'); await P.waitForTimeout(200);
+  await P.locator('.rd-crumb').click(); await P.keyboard.press('Escape'); await P.waitForTimeout(300);
+  check('Esc closes the panel, Read page stays', (await P.locator('.rd').count()) === 1 && (await P.evaluate(() => document.querySelector('.sv').classList.contains('sv-noside'))));
+  check('read mode: Alt+↑ does not reorder', await (async () => { const b = await P.evaluate(() => S.secs.sp.topics[0].items.map(i => i.id).join(',')); await P.focus('#rd-q3'); await P.keyboard.press('Alt+ArrowUp'); await P.waitForTimeout(300); return (await P.evaluate(() => S.secs.sp.topics[0].items.map(i => i.id).join(','))) === b; })());
+  check('no horizontal overflow', (await P.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
+  await P.click('#rd-q2 .rd-static'); await P.waitForTimeout(400);
+  await P.screenshot({ path: '/tmp/prep-tracker-shots/read-panel-desktop.png' });
+  await ctx.close();
+  check('no JS errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+  const fails = results.filter(x => x.startsWith('FAIL'));
+  return `${results.length - fails.length}/${results.length} passed\n` + results.join('\n');
+}
