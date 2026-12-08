@@ -68,7 +68,7 @@ async page => {
   // 2. phone drill-down
   { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mHome: true }, { isMobile: true, hasTouch: true });
     check('phone: opens on the Chapters screen', (await P.locator('.m-home-screen').count()) === 1 && /Chapters/.test(await P.textContent('.m-title')));
-    check('phone: chapters are full-width folders with toolbar', (await P.locator('.m-home-screen .sv-tools .sv-tool').count()) === 6 && await P.evaluate(() => { const w = document.querySelector('.m-home-screen .sv-secwrap'); return w.getBoundingClientRect().width > 330; }));
+    check('phone: chapters are full-width folders with toolbar', (await P.locator('.m-home-screen .sv-tools .sv-tool').count()) === 3 && await P.evaluate(() => { const w = document.querySelector('.m-home-screen .sv-secwrap'); return w.getBoundingClientRect().width > 330; }));
     check('phone: search spans the row', await P.evaluate(() => document.querySelector('#q').getBoundingClientRect().width > 300));
     await P.tap('.m-home-screen .sec[data-id="sb"]'); await P.waitForTimeout(400);
     check('phone: tapping a chapter opens its list with a Back button', (await P.locator('.m-home-screen').count()) === 0 && (await P.locator('.m-back').count()) === 1 && (await P.locator('#content .topic').count()) === 2);

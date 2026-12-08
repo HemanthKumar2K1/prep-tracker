@@ -25,7 +25,8 @@ async page => {
   check('new chapter created and opened', !!nid && (await P.evaluate(() => location.hash)) === '#sec-' + nid);
   check('new chapter opens on the list, not read mode', (await P.locator('.rd').count()) === 0 && (await P.evaluate(() => ui.readT)) == null);
   check('new chapter folder is expanded', (await P.getAttribute(`.sv-chev[data-sid="${nid}"]`, 'aria-expanded')) === 'true');
-  check('toolbar offers New note + Paste an outline', (await P.locator('.sv-tool[data-act="sv-newnote"]').count()) === 1 && (await P.locator('.sv-tool[data-act="outline"]').count()) === 1);
+  check('toolbar offers New note + Paste an outline', (await P.locator('.sv-tool[data-act="sv-newnote"]').count()) === 1 && (await P.locator('.sv-tool-more').count()) === 1);
+  await P.click('.sv-tool-more'); await P.waitForTimeout(250); check('⋯ menu offers Paste an outline', /Paste an outline/.test(await P.textContent('.popmenu'))); await P.keyboard.press('Escape'); await P.waitForTimeout(200);
   // adding a topic stays in the list
   await P.click(`.sv-sub[data-sid="${nid}"] .sv-subadd`); await P.waitForTimeout(300);
   await P.locator('.inl, #dlg input').first().fill('First topic'); await P.keyboard.press('Enter'); await P.waitForTimeout(400);

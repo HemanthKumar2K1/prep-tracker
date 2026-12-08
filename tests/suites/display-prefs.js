@@ -44,7 +44,7 @@ async page => {
   const sz = {};
   for (const k of ['s', 'm', 'l', 'xl']) { await page.locator(`#dlg [data-r="fs:${k}"]`).click(); sz[k] = await measure(); }
   check('three-panel text scales S<M<L<XL (title + rows)', sz.s.h1 < sz.m.h1 && sz.m.h1 < sz.l.h1 && sz.l.h1 < sz.xl.h1 && sz.s.row < sz.xl.row, JSON.stringify(sz));
-  await page.locator('#dlg [data-r="done"]').click();
+  await page.locator('#dlg .btn[data-r="done"]').click();
   check('text size remembered', (await uiS()).fs === 'xl');
   await setUi({ theme: 'neetcode', fs: 'xl', focus: true, focusItem: 'q2' });
   const fxl = await measure();
@@ -52,7 +52,7 @@ async page => {
   check('Focus top bar has one Aa (Display) and no separate theme toggle', await page.locator('.top-tools [data-act="display"]').isVisible() && await page.locator('[data-act="theme-toggle"]').count() === 0);
   await page.locator('.top-tools [data-act="display"]').click();
   check('Aa in Focus opens Display (theme + size)', await page.locator('#dlg .theme-choice').count() === 3 && await page.locator('#dlg [data-r^="fs:"]').count() === 4);
-  await page.locator('#dlg [data-r="done"]').click();
+  await page.locator('#dlg .btn[data-r="done"]').click();
   // phone at XL in every view: no sideways scroll
   for (const [focus, hash, label] of [[false, '#sec-sb', 'study'], [true, '#sec-sb', 'focus'], [false, '#revise', 'revise'], [false, '#data', 'storage']]) {
     for (const theme of ['notebook', 'notebook-dark', 'neetcode']) {
@@ -68,7 +68,7 @@ async page => {
   check('Display dialog fits a 360px phone', dlgBox.x >= 0 && dlgBox.x + dlgBox.width <= 361, JSON.stringify(dlgBox));
   await page.locator('#dlg [data-r="reset"]').click();
   check('Reset restores NeetCode + medium text', (await uiS()).theme === 'neetcode' && !(await uiS()).fs && (await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)) === '16px');
-  await page.locator('#dlg [data-r="done"]').click();
+  await page.locator('#dlg .btn[data-r="done"]').click();
 
   // ---- progress ring ----
   await page.setViewportSize({ width: 1440, height: 900 }); await setUi({ theme: 'neetcode' });

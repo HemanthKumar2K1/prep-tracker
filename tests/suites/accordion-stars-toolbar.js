@@ -46,21 +46,24 @@ async page => {
       await P.click('.sv-subt[data-tid="t2"]'); await P.waitForTimeout(400);
       check('desktop: sidebar topic opens just that topic', (await opened(P)) === 't2');
       // Obsidian-style toolbar
-      check('desktop: toolbar replaces Create', (await P.locator('.sv-create').count()) === 0 && (await P.locator('.sv-tools .sv-tool').count()) === 6);
+      check('desktop: toolbar replaces Create', (await P.locator('.sv-create').count()) === 0 && (await P.locator('.sv-tools .sv-tool').count()) === 3 && (await P.locator('.sv-tools .sv-tool-lbl').allInnerTexts()).join() === 'Note,Chapter' && (await P.locator('.sv-tools .sv-rail-btn').count()) === 1);
+      await P.click('.sv-tool-more'); await P.waitForTimeout(250);
+      check('desktop: ⋯ menu has topic, outline, sort, fold — and looks pressed', /New topic.*Paste an outline.*Sort chapters.*Fold or unfold/s.test(await P.textContent('.popmenu')) && (await P.getAttribute('.sv-tool-more', 'aria-expanded')) === 'true');
+      await P.keyboard.press('Escape'); await P.waitForTimeout(200);
       await P.click('.sv-tool[data-act="addsec"]'); await P.waitForTimeout(250);
       check('desktop: New chapter button opens the chapter dialog', /New chapter/.test(await P.textContent('#dlg'))); await P.click('#dlg .btn.ghost'); await P.waitForTimeout(200);
       await P.click('.sv-tool[data-act="sv-newnote"]'); await P.waitForTimeout(250);
       check('desktop: New note button opens Add notes for the current topic', await P.evaluate(() => dlg.open) && /Add questions|Questions, one per line/.test(await P.textContent('#dlg'))); await P.click('#dlg .btn.ghost'); await P.waitForTimeout(200);
-      await P.click('.sv-tool[data-act="sv-newtopic"]'); await P.waitForTimeout(250);
+      await P.click('.sv-tool-more'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('New topic').click(); await P.waitForTimeout(250);
       await P.locator('.inl, #dlg input').first().fill('New T'); await P.keyboard.press('Enter'); await P.waitForTimeout(400);
       check('desktop: New topic button adds a topic to this chapter', await P.evaluate(() => S.secs.sb.topics.some(t => t.name === 'New T')));
-      await P.click('.sv-tool[data-act="sv-sort"]'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Name (A to Z)').click(); await P.waitForTimeout(300);
+      await P.click('.sv-tool-more'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Sort chapters…').click(); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Name (A to Z)').click(); await P.waitForTimeout(300);
       check('desktop: sort A→Z reorders chapters', (await P.evaluate(() => S.meta.order.join(','))) === 'cc,ja,sb');
-      await P.click('.sv-tool[data-act="sv-sort"]'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Most notes first').click(); await P.waitForTimeout(300);
+      await P.click('.sv-tool-more'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Sort chapters…').click(); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Most notes first').click(); await P.waitForTimeout(300);
       check('desktop: sort by most notes', (await P.evaluate(() => S.meta.order[0])) === 'sb');
-      await P.click('.sv-tool[data-act="sv-foldall"]'); await P.waitForTimeout(300);
+      await P.click('.sv-tool-more'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Fold or unfold all chapters').click(); await P.waitForTimeout(300);
       const folded = await P.evaluate(() => [...document.querySelectorAll('.sv-chev')].every(c => c.getAttribute('aria-expanded') === 'false'));
-      await P.click('.sv-tool[data-act="sv-foldall"]'); await P.waitForTimeout(300);
+      await P.click('.sv-tool-more'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('Fold or unfold all chapters').click(); await P.waitForTimeout(300);
       const unfolded = await P.evaluate(() => [...document.querySelectorAll('.sv-chev')].every(c => c.getAttribute('aria-expanded') === 'true'));
       check('desktop: fold-all collapses then expands every chapter', folded && unfolded);
     }

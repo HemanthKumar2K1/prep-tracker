@@ -59,7 +59,7 @@ async page => {
   // ---- selecting + detail ----
   await page.locator('#it-q1 .sv-q').click();
   check('row click shows question in panel', (await txt('.sv-detail h1')) === 'IoC and Dependency Injection');
-  check('panel breadcrumb Spring Boot › Core', sp(await txt('.fm-panel-crumb')) === 'Spring Boot › Core');
+  check('panel breadcrumb Spring Boot › Core', sp(await txt('.fm-panel-crumb')) === 'Spring Boot Core' && (await page.locator('.fm-panel-crumb .fm-chev svg').count()) === 1);
   check('panel tags raw (cv, must)', (await page.locator('.sv-detail .fm-tag').allInnerTexts()).map(t => t.replace('×', '').trim()).join(',') === 'cv,must');
   check('tab icons normal size (≤20px)', await page.evaluate(() => [...document.querySelectorAll('.sv-detail .fm-tab svg')].every(s => s.getBoundingClientRect().width <= 20)));
   check('notes rendered with code header', await page.locator('.sv-detail .codehead').count() === 1);

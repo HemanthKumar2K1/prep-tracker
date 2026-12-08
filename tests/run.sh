@@ -19,6 +19,7 @@ TMP=$(mktemp -d); pass=0; fail=0; checks=0; total=0; failed=()
 for f in tests/suites/*.js; do
   n=$(basename "$f" .js); [ -n "$ONLY" ] && [[ "$n" != *"$ONLY"* ]] && continue
   src="$f"; if [ "$LIVE" = 1 ]; then sed "s#$BASE#$LIVE_URL#g" "$f" > "$TMP/$n.js"; src="$TMP/$n.js"; fi
+  if [ "$n" != "mobile-app" ]; then { head -1 "$src"; cat tests/classic-layout.js; tail -n +2 "$src"; } > "$TMP/$n.c.js"; src="$TMP/$n.c.js"; fi
   if [ "$n" = "iphone" ]; then playwright-cli -s=prep-tests open --device="iPhone 15" >/dev/null 2>&1; else playwright-cli -s=prep-tests open >/dev/null 2>&1; fi
   out=$(playwright-cli -s=prep-tests --raw run-code --filename="$src" 2>&1 | tr -d '"\\' | sed 's/nPASS/\nPASS/g; s/nFAIL/\nFAIL/g')
   playwright-cli -s=prep-tests close >/dev/null 2>&1

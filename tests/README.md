@@ -12,6 +12,8 @@ GitHub is faked inside the suites, so nothing is sent anywhere.
 Screenshots land in `/tmp/prep-tracker-shots/`. Each suite is one `async page => {…}` file that
 returns `passed/total` and a `PASS`/`FAIL` line per check; the runner prints a summary and exits non-zero on any failure.
 
+`run.sh` prepends `classic-layout.js` to every suite except `mobile-app`, so those suites test the classic phone/tablet layout; `mobile-app` tests the app-style mobile view (the default).
+
 ## What is covered
 
 | Suite | Covers |
@@ -30,4 +32,6 @@ returns `passed/total` and a `PASS`/`FAIL` line per check; the runner prints a s
 | `notebook-mode`, `notebook-clean-ui`, `sample-progress-revise-notes` | Track completion off, hidden controls, Revise with notes |
 | `theme-notebook`, `theme-notebook-dark` | Colours, contrast (WCAG AA), card colours |
 | `display-prefs`, `app-name`, `phone-layout`, `iphone` | Display dialog, rename the app, phone header/strip, iPhone touch |
+| `mobile-app` | App-style phone/tablet view: bottom tabs, chapter cards, chapter → note screens, star/filter/tick from list, editing, next, swipe back, FAB create, Read topic, Search, Revise, More (rename, Storage, Settings switch to classic), dark theme, tablet portrait vs landscape |
+| `ui-review` | Header utilities on the right, soft borders/rings, one active style, sidebar Note/Chapter/⋯/collapse row, topic note counts, pressed ⋯, 920px list width, editor fills panel, plain Auto-saved, Settings (✕, groups, Reset left), phone |
 | `study-3-panel`, `focus-mode`, `ux-polish`, `sidebar-rail`, `inline-edit`, `bulk-select`, `move-question`, `question-menu`, `revise-screen`, `revise-round` | Core Study, Focus, Revise and editing flows |

@@ -69,7 +69,7 @@ async page => {
     const low = []; for (const c of r.card) { const v = await P.evaluate(([a, b]) => __cr(a, b), [c.fg, c.bg]); if (v < 4.5) low.push(c.bg + ':' + v.toFixed(2)); }
     check(`${name}: every card name contrast ≥ 4.5`, low.length === 0, low.join(', '));
     const cur = r.card.find(c => c.cur);
-    check(`${name}: selected card keeps colour + ring`, !!cur && cur.bg !== 'rgba(0, 0, 0, 0)' && /79, 65, 102/.test(cur.sh), cur && cur.sh);
+    check(`${name}: selected card keeps colour + soft ring`, !!cur && cur.bg !== 'rgba(0, 0, 0, 0)' && /1\.5px/.test(cur.sh) && !/3\.5px|4px/.test(cur.sh), cur && cur.sh);
     check(`${name}: no horizontal overflow`, r.ov <= 0, String(r.ov));
     // a selected tick/progress uses accent
     await ctx.close();

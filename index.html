@@ -2652,6 +2652,182 @@ body.bulk-on .wrap,body.bulk-on .sv-mid{padding-bottom:120px!important}
   #main[data-v="study"] .filters .filter-actions{margin-left:auto;display:flex;gap:6px}
   #main[data-v="study"] .filters .filter-actions .link{flex:0 0 auto!important}
 }
+
+/* ==== UI review: header, borders, active states, sidebar toolbar, panel, settings ==== */
+/* header: title + tabs left, utility icons far right (wide screens) */
+@media (min-width:1200px){
+  html body .wrap>header.top{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:10px!important}
+  html body .wrap>header.top>.brand{display:contents!important}
+  html body .wrap>header.top>.brand>h1{order:1;margin-right:8px!important}
+  html body .wrap>header.top>.views{order:2;margin:0 auto 0 0!important}
+  html body .wrap>header.top>.overall{order:3}
+  html body .wrap>header.top>.brand>#sync,html body .wrap>header.top>.brand>#ghRefresh,html body .wrap>header.top>.brand>#dispBtn{order:4;flex:none}
+  html body .wrap>header.top>.top-tools{order:5}
+  html body .wrap>header.top :is(#sync,#ghRefresh,#dispBtn,.top-ico){border:1px solid var(--line)!important;background:var(--surface)!important;box-shadow:none!important}
+  html body .wrap>header.top :is(#sync,#ghRefresh,#dispBtn,.top-ico):hover{background:var(--sunk)!important;border-color:color-mix(in srgb,var(--muted) 40%,var(--line))!important}
+}
+/* soft focus rings: keyboard focus stays visible, mouse focus leaves no ring */
+:focus:not(:focus-visible){outline:none}
+html[data-theme^="notebook"] :focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent)!important;outline-offset:2px}
+/* current chapter: soft ring instead of a dark outline */
+html[data-theme^="notebook"] body .sv-secwrap.nb:has(>.sec[aria-current="true"]){box-shadow:0 0 0 1.5px color-mix(in srgb,var(--nb-head) 22%,transparent),0 2px 8px rgba(60,45,40,.08)}
+html[data-theme^="notebook"] body .sec:not(.addsec)[aria-current="true"]{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--nb-head) 22%,transparent)}
+html[data-theme^="notebook"] body .sv-secwrap.nb>.sec[aria-current="true"]{box-shadow:none}
+/* General Notes + filter button: warm-gray borders, tint when on */
+html body .sv-general{border-color:var(--line)}
+html body .sv-general:hover{border-color:color-mix(in srgb,var(--muted) 40%,var(--line))}
+html body .sv-general[aria-current="true"]{border-color:color-mix(in srgb,var(--accent) 30%,var(--line));background:var(--accent-soft)}
+html body .sv-filter-btn{border-color:var(--line)!important}
+html body .sv-filter-btn[aria-pressed="true"]{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:color-mix(in srgb,var(--accent) 30%,var(--line))!important}
+/* one active style for tabs, pills and chips: soft fill, accent text, soft border */
+html body :is(.chip,.filters .chip)[aria-pressed="true"],html body .theme-choice[aria-pressed="true"],html body [data-act="rdmode"][aria-pressed="true"]{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:color-mix(in srgb,var(--accent) 36%,var(--line))!important;box-shadow:none!important;font-weight:700}
+html body .fm-tab{border:1px solid transparent;border-radius:9px;margin-bottom:6px}
+html body .fm-tab[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 36%,var(--line))}
+/* list view: readable line length even with Full screen width */
+html body .sv.sv-noside .sv-mid-head,html body .sv.sv-noside #content{max-width:920px}
+/* topic note count */
+.sv-tc{display:none}
+body.no-prog .sv-tc{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px;margin-left:8px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:.76rem;font-weight:650;font-variant-numeric:tabular-nums}
+/* per-topic Read is a quiet icon; the header "Read mode" is the labelled one */
+html body .sv-tread{width:32px;height:30px;padding:0;justify-content:center;border-color:transparent;background:transparent;color:var(--muted)}
+html body .sv-tread:hover{background:var(--sunk);color:var(--ink);border-color:var(--line)}
+/* ⋯ triggers look pressed while their menu is open */
+html body :is([data-act$="menu"],.sv-tool-more)[aria-expanded="true"]{background:var(--sunk)!important;color:var(--ink)!important;opacity:1!important;box-shadow:inset 0 0 0 1px var(--line)}
+/* sidebar toolbar: 2 labelled actions, ⋯, collapse on the same row */
+html body .sv-tools{justify-content:flex-start;align-items:center;gap:4px;padding:0 0 10px}
+html body .sv-tool-lbl{width:auto;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:650;color:var(--ink);border:1px solid var(--line);background:var(--surface)}
+html body .sv-tool-lbl svg{width:17px;height:17px;color:var(--muted)}
+html body .sv-tool-lbl:hover{background:var(--sunk)}
+.sv-tools-gap{flex:1}
+html body .sv-tools .sv-rail-btn{margin:0;align-self:center}
+html body .m-home-screen .sv-tools{justify-content:flex-start}
+html body .m-home-screen .sv-tool-lbl{width:auto;height:44px}
+/* right panel: editor fills down to the footer; Auto-saved is plain text */
+html body .fm-main .fm-scroll{display:flex;flex-direction:column}
+html body .fm-main .fm-scroll>.fm-panel{flex:1 0 auto;display:flex;flex-direction:column}
+html body .fm-main .fm-scroll>.fm-panel>.fm-editor-box{flex:1 0 auto;display:flex;flex-direction:column}
+html body .fm-main .fm-editor-box>:is(.fm-view,.fm-text){flex:1 0 auto}
+html body .fm-save-ok{color:var(--muted);font-weight:600;border:0;padding:0}
+html body .fm-save-ok svg{color:var(--accent)}
+.fm-chev svg,.fm-chev{display:inline-flex;width:14px;height:14px;color:var(--muted)}
+/* readable inline code */
+html body .md{line-height:1.65}
+html body .md :not(pre)>code{color:color-mix(in srgb,var(--t-a) 70%,var(--ink));font-weight:600;padding:1px 6px;line-height:1.7}
+/* settings dialog */
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.set-head h3{margin:0}
+.dlg-x{width:36px;height:36px;display:grid;place-items:center;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);padding:0;cursor:pointer}
+.dlg-x:hover{background:var(--sunk);color:var(--ink);border-color:var(--line)}
+.dlg-x svg{width:18px;height:18px}
+.set-h{margin:18px 0 6px;font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+html body .dl .foot.set-foot,html body #dlg .foot.set-foot{justify-content:space-between;position:sticky;bottom:-1px;background:var(--surface);padding:12px 0 2px;margin-top:12px;border-top:1px solid var(--line);z-index:1}
+.set-head+.set-h{margin-top:6px}
+html body .sv .sv-row[aria-current="true"]{border-color:color-mix(in srgb,var(--accent) 36%,var(--line))}
+
+/* ==== app-style mobile view (body.mob): own top bar, bottom tabs, full-screen screens ==== */
+html body.mob .wrap>header.top,html body.mob .views,html body.mob #bulkBar:empty{display:none!important}
+html body.mob .wrap{max-width:none!important;padding:0 0 calc(76px + env(safe-area-inset-bottom,0px))!important;height:auto!important;min-height:100dvh!important;display:block!important}
+html body.mob #main{padding:0;min-height:0}
+.mob-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:6px;min-height:56px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.mob-title{flex:1;min-width:0;margin:0 0 0 4px;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mob-title.sm{font-size:1.05rem;text-align:center;margin:0}
+.mob-bar-r{display:flex;align-items:center;gap:2px;min-width:44px;justify-content:flex-end}
+.mob-back{display:inline-flex;align-items:center;gap:0;min-height:44px;max-width:38%;padding:0 8px 0 0;border:0;background:none;color:var(--accent);font-weight:650;font-size:1rem;flex:none}
+.mob-back svg{width:24px;height:24px;flex:none}
+.mob-back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mob-ico{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:12px;background:transparent;color:var(--muted);padding:0;flex:none}
+.mob-ico svg{width:22px;height:22px}
+.mob-ico:active,.mob-ico[aria-expanded="true"]{background:var(--sunk);color:var(--ink)}
+.mob-body{padding:14px 16px 24px;max-width:760px;margin:0 auto}
+.mob-label{display:flex;align-items:center;gap:8px;margin:22px 4px 10px;font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mob-label span{background:var(--sunk);border-radius:999px;padding:1px 8px;letter-spacing:0}
+.mob-card,.mob-ch{width:100%;display:flex;align-items:center;gap:14px;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);text-align:left;margin:0 0 10px}
+.mob-card>svg:first-child,.mob-ch-ic svg{width:24px;height:24px;color:var(--accent);flex:none}
+.mob-card>span,.mob-ch-t{flex:1;min-width:0;display:grid;gap:2px}
+.mob-card b,.mob-ch-t b{font-size:1.02rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mob-card small,.mob-ch-t small{color:var(--muted);font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mob-card>svg:last-child,.mob-ch>svg:last-child{width:18px;height:18px;color:var(--muted);flex:none}
+.mob-card:active,.mob-ch:active,.mob-q:active{transform:scale(.985)}
+.mob-chs{display:grid;gap:10px}
+.mob-chw{margin:0}
+.mob-chw .mob-ch{margin:0;background:var(--sec-bg,var(--surface));color:var(--sec-ink,var(--ink));border-color:transparent;min-height:72px}
+html[data-theme="neetcode"] .mob-chw .mob-ch{border-color:var(--line)}
+.mob-chw .mob-ch :is(small,svg){color:inherit!important;opacity:.78}
+.mob-ch-ic{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:color-mix(in srgb,currentColor 12%,transparent);flex:none}
+.mob-ch-ic svg{color:inherit}
+.mob-desc{color:var(--muted);margin:0 4px 10px}
+.mob-chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 6px;scrollbar-width:none}
+.mob-chips::-webkit-scrollbar{display:none}
+.mob-chips .chip{flex:none;min-height:38px;border-radius:999px}
+.mob-topic{border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:0 0 12px;overflow:hidden}
+.mob-th{display:flex;align-items:center;gap:2px;padding:4px 4px 4px 0}
+.mob-tt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 4px 0 12px;border:0;background:none;color:inherit;text-align:left}
+.mob-tt>svg{width:18px;height:18px;color:var(--muted);transition:transform .15s;flex:none}
+.mob-tt[aria-expanded="true"]>svg{transform:rotate(90deg)}
+.mob-tt h3{margin:0;font-size:1.08rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mob-tc{min-width:24px;height:22px;padding:0 8px;border-radius:999px;background:var(--sunk);color:var(--muted);font-size:.78rem;font-weight:650;display:inline-grid;place-items:center;flex:none}
+.mob-tbody{border-top:1px solid var(--line);padding:4px 0 6px}
+.mob-row{display:flex;align-items:center;gap:6px;padding:0 4px 0 14px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:none;border-radius:0;margin:0}
+.mob-row:last-of-type{border-bottom:0}
+.mob-row .q-ic{flex:none;color:var(--accent)}
+.mob-q{flex:1;min-width:0;display:grid;gap:3px;min-height:60px;padding:10px 4px;border:0;background:none;color:var(--ink);text-align:left}
+.mob-qt{font-size:1rem;font-weight:600;line-height:1.35}
+.mob-qp{font-size:.84rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mob-tags{display:flex;flex-wrap:wrap;gap:4px}
+.mob-tags .tag{font-size:.72rem}
+.mob-row.done .mob-qt{color:var(--muted);text-decoration:line-through}
+.mob-star,.mob-ck{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--muted);flex:none;padding:0}
+.mob-star svg{width:20px;height:20px}
+.mob-star[aria-pressed="true"]{color:var(--flag)}
+.mob-star[aria-pressed="true"] svg{fill:currentColor}
+.mob-ck svg{width:18px;height:18px;padding:3px;border:2px solid var(--line);border-radius:50%;box-sizing:content-box;color:transparent}
+.mob-ck[aria-pressed="true"] svg{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.mob-add{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:0;background:none;color:var(--accent);font-weight:650}
+.mob-add svg{width:18px;height:18px}
+.mob-addtopic{width:100%;justify-content:center;border:1px dashed var(--line);border-radius:16px;margin-top:4px}
+.mob-none{margin:10px 16px;color:var(--muted)}
+.mob-empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:40px 16px;color:var(--muted)}
+.mob-empty b{color:var(--ink);font-size:1.1rem}
+.mob-empty p{margin:0}
+.mob-empty .btn{min-height:46px;min-width:180px}
+.mob-hint{color:var(--muted);text-align:center;font-size:.88rem;margin:18px 0}
+.mob-crumb{display:flex;align-items:center;gap:4px;margin:14px 4px 4px;color:var(--muted);font-size:.78rem}
+.mob-crumb svg{width:12px;height:12px}
+#mobRes .mob-row{border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.mob-search{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.mob-search svg{width:20px;height:20px;color:var(--muted);flex:none}
+.mob-search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:16px;outline:none;min-height:48px}
+.mob-fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:35;width:58px;height:58px;display:grid;place-items:center;border:0;border-radius:18px;background:var(--accent);color:var(--on-accent);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.mob-fab svg{width:26px;height:26px}
+.mob-fab:active{transform:scale(.94)}
+.mob-tabs{display:none}
+body.mob .mob-tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line)}
+.mob-tab{display:grid;justify-items:center;gap:3px;min-height:56px;padding:6px 0;border:0;border-radius:14px;background:none;color:var(--muted);font-size:.74rem;font-weight:650}
+.mob-tab svg{width:24px;height:24px}
+.mob-tab[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+/* note screen: the panel card full width, editor takes the room */
+.mob-note{padding:8px 12px 16px}
+.mob-note .fm-main{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:calc(100dvh - 56px - 84px - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.mob-note .fm-panel-crumb{display:none}
+.mob-note .fm-title-row h1{font-size:1.35rem}
+.mob-note .fm-tabs{overflow-x:auto}
+.mob-note .fm-toolbar{overflow-x:auto;flex-wrap:nowrap}
+.mob-note .fm-text,.mob-note textarea{font-size:16px!important}
+.mob-note .fm-foot{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:8px 0;margin-top:auto}
+.mob-note .fm-sq{min-width:48px;min-height:48px}
+.mob-read{padding:8px 12px 24px}
+.mob-read .rd [data-act="rdclose"]{display:none}
+body.mob .popmenu{max-width:calc(100vw - 24px)}
+.mob-star svg{fill:none}
+.mob-search:focus-within{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+html body .mob-search input{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;outline:none!important}
+.mob-back{max-width:70%}
+.mob-title:empty{flex:1}
+.mob-note .fm-tab{flex-direction:row!important;gap:6px!important;padding:8px 14px!important;font-size:.92rem!important}
+.mob-note .fm-tab svg{width:16px!important;height:16px!important}
+body.mob #main[data-v="revise"]{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0}
+
+@media (min-width:768px){.mob-body{padding:20px 28px 32px}.mob-chs{grid-template-columns:1fr 1fr}.mob-title{font-size:1.7rem}.mob-tabs{padding-left:12%!important;padding-right:12%!important}}
 </style>
 </head>
 <body>
@@ -2663,11 +2839,11 @@ body.bulk-on .wrap,body.bulk-on .sv-mid{padding-bottom:120px!important}
       <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh from GitHub" title="Refresh from GitHub">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
       </button>
-      <button class="sync" id="dispBtn" data-act="display" type="button" style="margin-left:16px"><b>Aa</b>&nbsp;Display</button>
+      <button class="sync" id="dispBtn" data-act="display" type="button" title="Settings" aria-label="Settings"><b>Aa</b>&nbsp;Settings</button>
       
     </div>
     <div class="top-tools">
-      <button type="button" class="top-ico top-aa" data-act="display" title="Theme and text size" aria-label="Theme and text size"><b>Aa</b></button>
+      <button type="button" class="top-ico top-aa" data-act="display" title="Settings" aria-label="Settings"><b>Aa</b></button>
       <button type="button" class="top-ico" data-act="app-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button type="button" class="btn top-exit" data-act="focus" title="Exit Focus (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit Focus</span></button>
     </div>
@@ -3319,12 +3495,21 @@ function applyDisplay() { document.body.dataset.w = ui.w || "wide"; document.bod
 function displayDlg() {
   const row = (key, list, cur) => list.map(([v, l]) => `<button type="button" class="chip" data-r="${key}:${v}" aria-pressed="${cur === v}">${l}</button>`).join("");
   const themeChoices = THEMES.map(([v, l, bg, ac]) => `<button type="button" class="theme-choice" data-r="theme:${v}" aria-pressed="${ui.theme === v}"><span class="theme-swatch" aria-hidden="true" style="--sw-bg:${bg};--sw-ac:${ac}"></span><span>${l}</span></button>`).join("");
-  openDlg(`<h3>Display & mobile</h3>
+  openDlg(`<div class="set-head"><h3>Settings</h3><button type="button" class="dlg-x" data-r="done" aria-label="Close settings" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <h4 class="set-h">Appearance</h4>
     <div class="fld"><label>Color theme</label><div class="theme-grid">${themeChoices}</div></div>
     <div class="fld"><label>Page width</label><div class="chips">${row("w", WIDTHS, ui.w || "wide")}</div></div>
     <div class="fld"><label>Text size</label><div class="chips">${row("fs", SIZES, ui.fs || "m")}</div></div>
+    <h4 class="set-h">Workspace</h4>
     <div class="mobile-setting">
-      <div class="copy"><b>Enhanced mobile layout</b><span>Compact header, cleaner bottom tabs and larger study controls on phones</span></div>
+      <div class="copy"><b>App-style mobile view</b><span>Phones and upright tablets get their own screens: bottom tabs, big rows, full-screen notes, swipe back.</span></div>
+      <label class="switch" aria-label="App-style mobile view">
+        <input type="checkbox" data-r="mobapp" ${ui.mobApp !== false ? "checked" : ""}>
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </div>
+    <div class="mobile-setting">
+      <div class="copy"><b>Classic phone tweaks</b><span>Compact header, cleaner bottom tabs and larger controls. Phones only; saved on this device.</span></div>
       <label class="switch" aria-label="Enable enhanced mobile layout">
         <input type="checkbox" data-r="mobile" ${ui.mobileEnhanced ? "checked" : ""}>
         <span class="track" aria-hidden="true"></span>
@@ -3345,12 +3530,12 @@ function displayDlg() {
       </label>
     </div>
     <div class="ds-row"><button type="button" class="btn" data-r="keys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>Keyboard shortcuts</span><kbd>${keyLabel(keyMap().shortcuts)}</kbd></button></div>
-    <p class="note">Mobile layout is applied on phone-sized screens only. Your preferences are saved on this device.</p>
-    <div class="foot"><button type="button" class="btn ghost" data-r="reset">Reset</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
+    <div class="foot set-foot"><button type="button" class="btn ghost" data-r="reset" title="Reset theme, width, text size and layout">Reset to defaults</button><button type="button" class="btn pri" data-r="done">Done</button></div>`,
     (r, fin, el) => {
       if (r === "done") return fin(true);
-      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; delete ui.hideProg; ui.theme = "neetcode"; }
+      if (r === "reset") { delete ui.w; delete ui.fs; delete ui.mobileEnhanced; delete ui.mobApp; delete ui.hideProg; ui.theme = "neetcode"; }
       else if (r === "mobile") ui.mobileEnhanced = !!el.checked;
+      else if (r === "mobapp") { ui.mobApp = !!el.checked; setTimeout(render, 0); }
       else if (r === "keys") { fin(true); setTimeout(shortcutsDlg, 0); return; }
       else if (r === "sample") { ui.showSample = !!el.checked; if (ui.showSample) SAMPLE_V = null; setTimeout(() => { render(); if (ui.showSample) toast("Sample chapter shown (not saved)"); }, 0); }
       else if (r === "prog") { ui.hideProg = !el.checked; if (!ui.hideProg) { ui.readT = null; ui.rdAll = false; } if (ui.rv && ui.rv.pick === "todo" && ui.hideProg) ui.rv.pick = "due"; setTimeout(render, 0); }
@@ -3358,6 +3543,7 @@ function displayDlg() {
       saveUi(); applyDisplay();
       dlg.querySelectorAll("[data-r]").forEach(b => {
         if (b.dataset.r === "mobile") b.checked = !!ui.mobileEnhanced;
+        else if (b.dataset.r === "mobapp") b.checked = ui.mobApp !== false;
         else if (b.dataset.r === "prog") b.checked = !ui.hideProg;
         else if (b.dataset.r === "sample") b.checked = !!ui.showSample;
         else { const [k, v] = b.dataset.r.split(":"); if (k === "w") b.setAttribute("aria-pressed", String(v === (ui.w || "wide"))); else if (k === "fs") b.setAttribute("aria-pressed", String(v === (ui.fs || "m"))); else if (k === "theme") b.setAttribute("aria-pressed", String(v === ui.theme)); }
@@ -3608,10 +3794,10 @@ function fmCardHtml(all, found, mode) {
     ? `<button type="button" class="btn fm-nav-btn" data-act="focus-prev" ${prevDis}>${FM_ICON.left}<span>Previous</span></button>
        <span class="fm-save" id="fm-save"><span class="fm-save-ok">${FM_ICON.check} Auto-saved</span><span class="fm-save-sep"></span>${edited}</span>
        <div class="fm-foot-right">${mark}<button type="button" class="btn fm-nav-btn" data-act="focus-next" ${nextDis}><span>Next</span>${FM_ICON.right}</button></div>`
-    : `<span class="fm-save" id="fm-save"><span class="fm-save-ok fm-save-pill">${FM_ICON.check} Auto-saved</span>${edited}</span>
+    : `<span class="fm-save" id="fm-save"><span class="fm-save-ok">${FM_ICON.check} Auto-saved</span>${edited}</span>
        <div class="fm-foot-right">${mark}<button type="button" class="btn fm-sq" data-act="focus-prev" ${prevDis} title="Previous question (K)" aria-label="Previous question">${FM_ICON.left}</button><button type="button" class="btn fm-sq" data-act="focus-next" ${nextDis} title="Next question (J)" aria-label="Next question">${FM_ICON.right}</button></div>`;
   return `<section class="fm-main fm-${mode}" aria-label="Selected question">
-      ${mode === "panel" ? `<nav class="fm-panel-crumb" aria-label="Location"><span>${esc(found.s.name)}</span><span class="fm-chev">›</span><span>${esc(found.t.name)}</span></nav>` : ""}
+      ${mode === "panel" ? `<nav class="fm-panel-crumb" aria-label="Location"><span>${esc(found.s.name)}</span><span class="fm-chev">${SV_ICON.chev}</span><span>${esc(found.t.name)}</span></nav>` : ""}
       <div class="fm-title-row">
         <span class="fm-done-ic" role="img" data-done="${done}" aria-label="${done ? "Completed" : "Not completed yet"}" title="${done ? "Completed" : "Not completed yet"}">${FM_ICON.check}</span>
         <h1 class="inl-t" data-act="iq" data-id="${i.id}" tabindex="0" title="Click to edit the question">${esc(i.q)}</h1>
@@ -3635,7 +3821,7 @@ function renderFocus(s, all) {
   const head = `<header class="fm-head">
       <div class="fm-brand"><span class="fm-brand-ic">${FM_ICON.target}</span><div><b>Focus Mode</b><small>Distraction-free study</small></div></div>
       <div class="fm-head-main">
-        <nav class="fm-crumb" aria-label="Location"><span>${esc(s.name)}</span>${found ? `<span class="fm-chev">›</span><span>${esc(found.t.name)}</span>` : ""}</nav>
+        <nav class="fm-crumb" aria-label="Location"><span>${esc(s.name)}</span>${found ? `<span class="fm-chev">${SV_ICON.chev}</span><span>${esc(found.t.name)}</span>` : ""}</nav>
         <div class="fm-progress" title="${doneCount} of ${all.length} completed"><div class="fm-progress-row"><span>${idx + 1} of ${all.length}</span><span>${pct}%</span></div><span class="fm-bar"><i style="width:${pct}%"></i></span></div>
       </div>
       <button type="button" class="btn fm-exit" data-act="focus" title="Exit Focus (Esc)" aria-label="Exit Focus">${FM_ICON.x}<span>Exit Focus</span></button>
@@ -3701,8 +3887,9 @@ function mobileHomeHtml(cur) {
 function svSideHtml(cur, full) {
   const secs = sections(), rail = full ? false : railOn();
   const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
-  return `<button type="button" class="sv-rail-btn" data-act="sv-rail" aria-expanded="${!rail}" aria-controls="strip" aria-label="${rail ? "Expand sidebar" : "Collapse sidebar"}" title="${rail ? "Expand sidebar" : "Collapse sidebar"} ( [ )">${rail ? SV_ICON.railOpen : SV_ICON.railClose}</button>
-    ${NB() && !rail ? `<div class="sv-tools" role="toolbar" aria-label="Notebook actions"><button type="button" class="sv-tool" data-act="sv-newnote" title="New note in the current topic" aria-label="New note in the current topic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="sv-tool" data-act="addsec" title="New chapter" aria-label="New chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button><button type="button" class="sv-tool" data-act="sv-newtopic" title="New topic in this chapter" aria-label="New topic in this chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M4 12h10M4 18h7"/><path d="M18 14v6M15 17h6"/></svg></button><button type="button" class="sv-tool" data-act="outline" title="Paste an outline" aria-label="Paste an outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/></svg></button><button type="button" class="sv-tool" data-act="sv-sort" title="Sort chapters" aria-label="Sort chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3"/><path d="M13 8h7M13 12h5M13 16h3"/></svg></button><button type="button" class="sv-tool" data-act="sv-foldall" title="Collapse or expand all chapters" aria-label="Collapse or expand all chapters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button></div>` : `
+  const railBtn = `<button type="button" class="sv-rail-btn" data-act="sv-rail" aria-expanded="${!rail}" aria-controls="strip" aria-label="${rail ? "Expand sidebar" : "Collapse sidebar"}" title="${rail ? "Expand sidebar" : "Collapse sidebar"} ( [ )">${rail ? SV_ICON.railOpen : SV_ICON.railClose}</button>`;
+  return `${NB() && !rail ? "" : railBtn}
+    ${NB() && !rail ? `<div class="sv-tools" role="toolbar" aria-label="Notebook actions"><button type="button" class="sv-tool sv-tool-lbl" data-act="sv-newnote" title="New note in the current topic" aria-label="New note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Note</span></button><button type="button" class="sv-tool sv-tool-lbl" data-act="addsec" title="New chapter" aria-label="New chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg><span>Chapter</span></button><button type="button" class="sv-tool sv-tool-more" data-act="sv-toolmenu" aria-haspopup="menu" aria-label="More notebook actions" title="New topic, paste outline, sort, fold all">${FM_ICON.more}</button><span class="sv-tools-gap"></span>${railBtn}</div>` : `
     <div class="sv-create">
       <button type="button" class="sv-create-main" data-act="sv-create" title="${NB() ? "New chapter" : "New question in the current topic"}" aria-label="${NB() ? "Create chapter" : "Create question"}">${SV_ICON.plus}<span>Create</span></button>
       <details class="sv-create-more"><summary aria-label="More create options">${SV_ICON.down}</summary>
@@ -3737,11 +3924,11 @@ function svRowHtml(s, t, i) {
 function svGeneralHtml() {
   const notes = S.meta.notes || "";
   return `<section class="fm-main fm-panel" aria-label="General notes">
-      <nav class="fm-panel-crumb" aria-label="Location"><span>Study</span><span class="fm-chev">›</span><span>General Notes</span></nav>
+      <nav class="fm-panel-crumb" aria-label="Location"><span>Study</span><span class="fm-chev">${SV_ICON.chev}</span><span>General Notes</span></nav>
       <div class="fm-title-row"><span class="fm-general-ic">${SV_ICON.doc}</span><h1>General Notes</h1></div>
       <p class="fm-hint fm-general-hint">Anything that isn't tied to one question: plans, cheat sheets, links. Saved and synced like your other notes.</p>
       <div id="focus-panel" class="fm-scroll"><div class="fm-panel">${fmEditor({ id: "general" }, "gn", notes, "Write anything here…\n\n### This week\n- Finish Spring Boot core\n- Revise starred questions")}</div></div>
-      <footer class="fm-foot"><span class="fm-save" id="fm-save"><span class="fm-save-ok fm-save-pill">${FM_ICON.check} Auto-saved</span><span class="fm-edited">${S.meta.notesU ? "Last edited " + fmAgo(S.meta.notesU) : "Saves as you type"}</span></span></footer>
+      <footer class="fm-foot"><span class="fm-save" id="fm-save"><span class="fm-save-ok">${FM_ICON.check} Auto-saved</span><span class="fm-edited">${S.meta.notesU ? "Last edited " + fmAgo(S.meta.notesU) : "Saves as you type"}</span></span></footer>
     </section>`;
 }
 function renderStudy3(s) {
@@ -3809,13 +3996,13 @@ function renderStudy3(s) {
       const open = topicIsOpen(t, filtering) || (!NB() && !filtering && ui.openT[t.id] === undefined && t.items.some(i => i.id === (selected ? selected.id : ui.focusItem)));
       const td = t.items.filter(i => isDone(i.id)).length;
       return `<section class="topic sv-topic ${open ? "open" : ""}" data-tid="${t.id}" draggable="${!filtering}">
-          <div class="sv-th"><button type="button" class="sv-tt" data-act="topic" aria-expanded="${open}">${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="sv-tn">${td} / ${t.items.length}</span></button><button type="button" class="sv-tread" data-act="readtopic" data-tid="${t.id}" title="Read every note in this topic" aria-label="Read ${esc(t.name)}">${FM_ICON.notes}<span>Read</span></button><button type="button" class="sv-tmenu" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">${FM_ICON.more}</button></div>
+          <div class="sv-th"><button type="button" class="sv-tt" data-act="topic" aria-expanded="${open}">${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="sv-tn">${td} / ${t.items.length}</span><span class="sv-tc" title="${t.items.length} note${t.items.length === 1 ? "" : "s"}">${t.items.length}</span></button><button type="button" class="sv-tread" data-act="readtopic" data-tid="${t.id}" title="Read this topic" aria-label="Read ${esc(t.name)}">${FM_ICON.notes}</button><button type="button" class="sv-tmenu" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">${FM_ICON.more}</button></div>
           ${open ? `<div class="sv-tbody">${subBody(s, t, its, i => svRowHtml(s, t, i), filtering)}${!t.items.length && !(t.subs || []).length ? `<p class="sv-empty-topic">No ${NB() ? "notes" : "questions"} here yet.</p>` : ""}<div class="sub-adds"><button type="button" class="sv-addq" data-act="addq">${SV_ICON.plus}${L_ADDQ()}</button><button type="button" class="sv-addq sub-add" data-act="addsub" data-tid="${t.id}">${SV_ICON.plus}Subtopic</button></div></div>` : ""}
         </section>`;
     }).join("");
     c.innerHTML = chips + topics +
       (filtering && !shown ? `<div class="sv-blank"><b>Nothing matches this filter.</b><button type="button" class="link" data-act="filter" data-f="all">Show all questions</button></div>` : "") +
-      (!s.topics.length ? `<div class="sv-blank"><b>This section is empty.</b><p>Add a topic, or paste an outline: a plain line becomes a topic, a line starting with “-” becomes a question.</p><div class="sv-blank-acts"><button type="button" class="btn pri" data-act="addtopic">Add topic</button><button type="button" class="btn" data-act="outline">Paste an outline</button></div></div>` : `<button type="button" class="sv-addtopic" data-act="addtopic">${SV_ICON.plus}Add topic</button>`);
+      (!s.topics.length ? `<div class="sv-blank"><b>This section is empty.</b><p>Add a topic, or paste an outline: a plain line becomes a topic, a line starting with “-” becomes a question.</p><div class="sv-blank-acts"><button type="button" class="btn pri" data-act="addtopic">Add topic</button><button type="button" class="btn" data-act="outline">Paste an outline</button></div></div>` : NB() ? "" : `<button type="button" class="sv-addtopic" data-act="addtopic">${SV_ICON.plus}Add topic</button>`);
   }
   if (selChanged) { const row = $("#it-" + selected.id); if (row) row.scrollIntoView({ block: "nearest" }); }
   // Nothing open: drop the empty right panel so the question list gets the room.
@@ -4056,7 +4243,7 @@ const SAMPLE = { name: "How to use Prep Tracker", desc: "A short tour. Tick, edi
     ["Change the look", "**Display (Aa)** has the themes (Light, Dark, NeetCode, Notebook), page width and text size."]]]] };
 function buildSample() {
   const q = (id, q, n, extra) => Object.assign({ id: "smp_" + id, q, a: "", tags: [] }, n ? { n } : {}, extra || {});
-  return { id: SAMPLE_ID, name: "Sample: How to use", desc: "Try anything here — this chapter is never saved. Turn it off in Display (Aa).", sample: true, u: 1, topics: [
+  return { id: SAMPLE_ID, name: "Sample: How to use", desc: "Try anything here — this chapter is never saved. Turn it off in Settings (Aa).", sample: true, u: 1, topics: [
     { id: "smp_t1", name: "Notes basics", n: "This **topic overview** sits at the top of Read mode. Use it to tie a topic together.", items: [
       q("n1", "Write notes in Markdown", "Click a question to open the editor on the right (or full screen on a phone).\n\n- **Bold**, *italic*, `code`\n- Lists and > quotes\n- Tables, code blocks and diagrams — see the next notes", { tags: ["guide"] }),
       q("n2", "Tables and code", "| Feature | How |\n|---|---|\n| Table | Toolbar ▦ button |\n| Code | Toolbar </> button |\n\n```java\n@SpringBootApplication\npublic class App { }\n```", { tags: ["guide", "markdown"] }),
@@ -4346,6 +4533,129 @@ function renderHeader() {
   const r = route();
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
+/* ---------- app-style mobile view (phones, and tablets held upright) ---------- */
+const MOB_Q = window.matchMedia("(max-width: 767px), (max-width: 1100px) and (orientation: portrait)");
+MOB_Q.addEventListener("change", () => { if (typeof render === "function") render(); });
+const mobOn = () => ui.mobApp !== false && MOB_Q.matches;
+const MI = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21M8 7h8M8 11h8"/></svg>',
+  revise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 0 0-12-4L4 11M4 17v-5h5"/><path d="M5 12a7 7 0 0 0 12 4l3-3"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>',
+  folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  db: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+};
+// Which bottom tab is active: Revise and Storage are routes; Search and More are screens inside Study.
+const mobTab = r => r.v === "revise" ? "revise" : r.v === "data" ? "more" : ["search", "more"].includes(ui.mt) ? ui.mt : "notes";
+function mobTabsHtml(cur) {
+  const t = (k, icon, label, act, extra = "") => `<button type="button" class="mob-tab" data-act="${act}" ${extra} aria-current="${cur === k ? "page" : "false"}">${icon}<span>${label}</span></button>`;
+  return t("notes", MI.notes, NB() ? "Notes" : "Study", "mtab", 'data-t="notes"') + t("search", SV_ICON.search, "Search", "mtab", 'data-t="search"') + t("revise", MI.revise, "Revise", "mtab", 'data-t="revise"') + t("more", MI.more, "More", "mtab", 'data-t="more"');
+}
+const mobBar = (title, back, right = "") => `<header class="mob-bar">${back ? `<button type="button" class="mob-back" data-act="mback" aria-label="Back to ${esc(back)}">${MI.back}<span>${esc(back)}</span></button>` : ""}<h1 class="mob-title${back ? " sm" : ""}">${esc(title)}</h1><div class="mob-bar-r">${right}</div></header>`;
+const mobFab = (act, label) => `<button type="button" class="mob-fab" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${SV_ICON.plus}</button>`;
+function mobNoteRow(s, t, i) {
+  const rev = isRev(i.id), done = isDone(i.id), prev = String(i.n || i.a || "").replace(/[#*`>\[\]_|-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+  return `<div class="item mob-row${done && !NB() ? " done" : ""}" data-id="${i.id}" data-tid="${t.id}" id="it-${i.id}">
+    ${NB() ? noteIcon(i) : `<button type="button" class="mob-ck" data-act="sv-done" data-id="${i.id}" aria-pressed="${done}" aria-label="${done ? "Mark as not done" : "Mark as done"}">${FM_ICON.check}</button>`}
+    <button type="button" class="mob-q" data-act="mopen" data-id="${i.id}"><span class="mob-qt">${esc(i.q)}</span>${prev ? `<span class="mob-qp">${esc(prev)}</span>` : ""}${(i.tags || []).length ? `<span class="mob-tags">${i.tags.map(x => `<span class="tag t-${esc(x)}">${esc(x)}</span>`).join("")}</span>` : ""}</button>
+    <button type="button" class="mob-star" data-act="flag" data-id="${i.id}" aria-pressed="${rev}" aria-label="${rev ? "Unstar" : "Star"}">${FM_ICON.star}</button>
+  </div>`;
+}
+function mobHomeHtml(cur) {
+  const secs = sections();
+  const cards = secs.map(s => { const it = itemsOf(s), d = it.filter(i => isDone(i.id)).length;
+    return `<div class="sv-secwrap mob-chw"><button type="button" class="mob-ch" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}"><span class="mob-ch-ic">${MI.folder}</span><span class="mob-ch-t"><b>${esc(s.name)}</b><small>${s.topics.length} topic${s.topics.length === 1 ? "" : "s"} · ${it.length} ${NB() ? "note" : "question"}${it.length === 1 ? "" : "s"}${NB() ? "" : ` · ${d} done`}</small></span>${SV_ICON.chev}</button></div>`; }).join("");
+  return mobBar(appTitle(), "", `<button type="button" class="mob-ico" data-act="view" data-v="data" aria-label="Storage and sync" title="Storage and sync">${MI.db}</button>`) +
+    `<div class="mob-body">
+      <button type="button" class="mob-card mob-gn" data-act="mgeneral">${SV_ICON.doc}<span><b>General Notes</b><small>${S.meta.notes ? esc(String(S.meta.notes).replace(/\s+/g, " ").slice(0, 60)) : "Notes that don’t belong to a chapter"}</small></span>${SV_ICON.chev}</button>
+      <div class="mob-label">${NB() ? "Chapters" : "Sections"} <span>${secs.length}</span></div>
+      <div class="mob-chs">${cards}</div>
+      ${!secs.length ? `<div class="mob-empty"><b>No chapters yet</b><p>Create your first chapter, or explore the sample.</p><button type="button" class="btn pri" data-act="addsec">New chapter</button><button type="button" class="btn" data-act="showsample">Show sample</button></div>` : ""}
+    </div>` + mobFab("mnew", "Create");
+}
+function mobChapterHtml(s) {
+  const all = itemsOf(s), stars = all.filter(i => isRev(i.id)).length;
+  if (ui.tag && !all.some(i => (i.tags || []).includes(ui.tag))) ui.tag = "";
+  const filtering = ui.filter !== "all" || !!ui.tag;
+  const tags = [...new Set(all.flatMap(i => i.tags || []))].sort();
+  const chip = (k, l) => `<button type="button" class="chip" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k && !ui.tag}">${l}</button>`;
+  const topics = s.topics.map(t => {
+    const its = t.items.filter(matches); if (filtering && !its.length) return "";
+    const open = filtering || topicIsOpen(t, filtering);
+    return `<section class="topic mob-topic${open ? " open" : ""}" data-tid="${t.id}">
+      <div class="mob-th"><button type="button" class="mob-tt" data-act="topic" aria-expanded="${open}">${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="mob-tc">${t.items.length}</span></button><button type="button" class="mob-ico" data-act="readtopic" data-tid="${t.id}" aria-label="Read ${esc(t.name)}" title="Read this topic">${MI.eye}</button><button type="button" class="mob-ico" data-act="tmenu" aria-label="Options for ${esc(t.name)}">${FM_ICON.more}</button></div>
+      ${open ? `<div class="mob-tbody">${subBody(s, t, its, i => mobNoteRow(s, t, i), filtering)}${!t.items.length && !(t.subs || []).length ? `<p class="mob-none">No ${NB() ? "notes" : "questions"} yet.</p>` : ""}<button type="button" class="mob-add" data-act="addq">${SV_ICON.plus}<span>Add ${NB() ? "note" : "question"}</span></button></div>` : ""}
+    </section>`; }).join("");
+  return mobBar(s.name, "Chapters", `<button type="button" class="mob-ico" data-act="smenu" aria-label="Chapter options">${FM_ICON.more}</button>`) +
+    `<div class="mob-body">
+      ${s.desc ? `<p class="mob-desc">${esc(s.desc)}</p>` : ""}
+      <div class="mob-chips">${chip("all", `All (${all.length})`)}${chip("flag", `★ Starred (${stars})`)}${tags.map(x => `<button type="button" class="chip t-${esc(x)}" data-act="tag" data-t="${esc(x)}" aria-pressed="${ui.tag === x}">#${esc(x)}</button>`).join("")}</div>
+      ${topics}
+      ${filtering && !topics.trim() ? `<div class="mob-empty"><b>Nothing matches.</b><button type="button" class="btn" data-act="filter" data-f="all">Show all</button></div>` : ""}
+      ${!s.topics.length ? `<div class="mob-empty"><b>This chapter is empty</b><p>Add a topic, then notes inside it.</p><button type="button" class="btn pri" data-act="addtopic">Add topic</button><button type="button" class="btn" data-act="outline">Paste an outline</button></div>` : `<button type="button" class="mob-add mob-addtopic" data-act="addtopic">${SV_ICON.plus}<span>Add topic</span></button>`}
+    </div>` + mobFab("sv-newnote", NB() ? "New note" : "New question");
+}
+function mobSearchResults() {
+  const q = searchQ.trim().toLowerCase();
+  if (!q) return `<p class="mob-hint">Search every chapter by title, notes, answers and #tags.</p>`;
+  let out = "", n = 0;
+  for (const s of sections()) for (const t of s.topics) for (const i of t.items) {
+    if (n >= 80) break;
+    if ((i.q + "\n" + (i.a || "") + "\n" + (i.n || "") + "\n" + (i.tags || []).join(" ")).toLowerCase().includes(q)) { n++; out += `<div class="mob-crumb">${esc(s.name)} ${SV_ICON.chev} ${esc(t.name)}</div>` + mobNoteRow(s, t, i); }
+  }
+  return `<div class="mob-label">${n ? `${n}${n >= 80 ? "+" : ""} result${n === 1 ? "" : "s"}` : "No results"}</div>${out}`;
+}
+function mobMoreHtml() {
+  const row = (act, icon, t, sub, extra = "") => `<button type="button" class="mob-card" data-act="${act}" ${extra}>${icon}<span><b>${t}</b><small>${sub}</small></span>${SV_ICON.chev}</button>`;
+  return mobBar("More", "") + `<div class="mob-body">
+    ${row("display", MI.gear, "Settings", "Theme, text size, tracking, sample chapter")}
+    ${row("view", MI.db, "Storage & sync", esc($("#syncTxt") ? $("#syncTxt").textContent : "Saved on this device"), 'data-v="data"')}
+    ${row("mrename", MI.pen, "Rename the app", esc(appTitle()))}
+    ${row(ui.showSample ? "mhidesample" : "showsample", MI.notes, ui.showSample ? "Hide sample chapter" : "Show sample chapter", "A “How to use” chapter that is never saved")}
+    <p class="mob-hint">Tip: swipe from the left edge to go back.</p>
+  </div>`;
+}
+function renderMobile(r) {
+  const main = $("#main"), tab = mobTab(r);
+  document.body.classList.add("mob");
+  if (!$("#mobTabs")) document.body.insertAdjacentHTML("beforeend", `<nav class="mob-tabs" id="mobTabs" aria-label="Sections"></nav>`);
+  $("#mobTabs").innerHTML = mobTabsHtml(tab);
+  if (r.v === "revise") { renderRevise(); main.dataset.v = "revise"; return; }
+  if (r.v === "data") { renderData(); main.insertAdjacentHTML("afterbegin", mobBar("Storage & sync", "More")); return; }
+  if (tab === "search") {
+    if (main.dataset.v !== "mob-search") { main.dataset.v = "mob-search"; main.innerHTML = mobBar("Search", "") + `<div class="mob-body"><label class="mob-search">${SV_ICON.search}<input type="search" id="q" placeholder="Search notes and #tags" autocomplete="off" enterkeyhint="search" value="${esc(searchQ)}"></label><div id="mobRes"></div></div>`; }
+    $("#mobRes").innerHTML = mobSearchResults(); return;
+  }
+  if (tab === "more") { main.dataset.v = "mob-more"; main.innerHTML = mobMoreHtml(); return; }
+  const s = sec(r.id); if (s) ui.last = s.id;
+  const scr = !s ? "home" : ui.mScr || "home";
+  main.dataset.v = "mob-" + scr;
+  if (ui.svSel === "general" && scr === "home" && ui.mGen) { main.innerHTML = mobBar("General Notes", "Chapters") + `<div class="mob-body mob-note">${svGeneralHtml()}</div>`; return; }
+  if (scr === "home") { main.innerHTML = mobHomeHtml(s ? s.id : ""); return; }
+  const rt = readTopic(s);
+  if (rt) { main.innerHTML = mobBar(rt.name, s.name) + `<div class="mob-body mob-read">${readHtml(s, rt)}</div>`; rdHighlight(main); return; }
+  const found = scr === "note" && ui.focusItem ? findItem(ui.focusItem) : null;
+  if (found && found.s.id === s.id) { main.innerHTML = mobBar("", found.t.name) + `<div class="mob-body mob-note">${fmCardHtml(itemsOf(s), found, "panel")}</div>`; return; }
+  main.innerHTML = mobChapterHtml(s);
+}
+function mobBack() {
+  if (editing) saveEdit(true);
+  if (route().v === "data") { ui.mt = "more"; saveUi(); go("sec-" + (ui.last || order()[0] || "")); return; }
+  if (ui.mt === "search" || ui.mt === "more") { ui.mt = "notes"; }
+  else if (ui.mGen) { ui.mGen = false; ui.svSel = null; }
+  else if (ui.readT) { ui.readT = null; }
+  else if (ui.mScr === "note") { ui.mScr = "chap"; }
+  else ui.mScr = "home";
+  saveUi(); render(); window.scrollTo(0, 0);
+}
+// Swipe from the left edge goes back, like a native app.
+(() => { let x0 = null, y0 = 0;
+  document.addEventListener("touchstart", e => { if (!document.body.classList.contains("mob")) return; const t = e.touches[0]; x0 = t.clientX < 28 ? t.clientX : null; y0 = t.clientY; }, { passive: true });
+  document.addEventListener("touchend", e => { if (x0 == null) return; const t = e.changedTouches[0]; if (t.clientX - x0 > 70 && Math.abs(t.clientY - y0) < 60 && $(".mob-back")) mobBack(); x0 = null; }, { passive: true });
+})();
 function render() {
   if (inl) inl.commit(true);
   grabDraft();
@@ -4355,7 +4665,11 @@ function render() {
   document.body.classList.toggle("sv3", !ui.focus && r.v === "study" && svWide());
   applyDisplay();
   if (bulk && (r.v !== "study" || ui.focus || !(sec(r.id) || { topics: [] }).topics.some(t => t.id === bulk.tid))) bulk = null;
-  if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else renderStudy(r.id);
+  const mob = mobOn();
+  document.body.classList.toggle("mob", mob);
+  if (!mob) { const mt = $("#mobTabs"); if (mt) mt.remove(); }
+  if (mob) { document.body.classList.remove("focus", "sv3", "m-nb", "m-home"); renderMobile(r); }
+  else if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else renderStudy(r.id);
   renderBulkBar();
   const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_resources")); autosize($("#e_f")); }
 }
@@ -4639,9 +4953,20 @@ document.addEventListener("click", async e => {
       else if (R.state === "local") go("data");
       else toast(syncDetail());
       break;
+    case "mtab": { if (editing && !saveEdit(true)) return; const t = b.dataset.t; ui.mt = t === "revise" ? "notes" : t;
+      if (t === "notes" && mobTab(r) === "notes") { ui.mScr = "home"; ui.readT = null; ui.mGen = false; }
+      saveUi(); if (t === "revise") go("revise"); else if (r.v !== "study") go("sec-" + (ui.last || order()[0] || "")); else render();
+      if (t === "search") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 50); window.scrollTo(0, 0); break; }
+    case "mback": mobBack(); break;
+    case "mrename": { const v = await formDlg("Rename the app", [{ name: "n", label: "App name", placeholder: APP_TITLE, value: appTitle() }], "Save"); if (!v) break; const t = v.n.trim() || APP_TITLE; touchMeta(m => { m.title = t === APP_TITLE ? "" : t.slice(0, 60); m.titleU = Date.now(); }); render(); break; }
+    case "mopen": { if (editing && !saveEdit(true)) return; const f = findItem(b.dataset.id); if (!f) break; ui.focusItem = f.i.id; ui.mScr = "note"; ui.mt = "notes"; ui.svSel = null; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(f.i.id); saveUi(); if (r.id !== f.s.id) go("sec-" + f.s.id); else render(); window.scrollTo(0, 0); break; }
+    case "mgeneral": ui.svSel = "general"; ui.mGen = true; saveUi(); render(); window.scrollTo(0, 0); break;
+    case "mhidesample": ui.showSample = false; saveUi(); render(); toast("Sample chapter hidden"); break;
+    case "mnew": { const v = await menu(null, "Create", [["addsec", NB() ? "New chapter" : "New section"], sections().length ? ["sv-newnote", NB() ? "New note" : "New question"] : null, sections().length ? ["outline", "Paste an outline"] : null], "Create"); if (!v) break;
+      const a = document.createElement("button"); a.type = "button"; a.dataset.act = v; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
     case "mhome": ui.mHome = true; ui.focus = false; ui.readT = null; saveUi(); render(); window.scrollTo(0, 0); break;
-    case "sec": ui.mHome = false; saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
-    case "addsec": { const v = await formDlg(NB() ? "New chapter" : "Add a section", [{ name: "n", label: NB() ? "Chapter name" : "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; ui.readT = null; ui.rdAll = false; ui.chOpen = Object.assign(ui.chOpen || {}, { [nid]: true }); saveUi(); go("sec-" + nid); break; }
+    case "sec": ui.mHome = false; ui.mScr = "chap"; ui.mt = "notes"; ui.readT = null; saveEdit(true); ui.svNone = false; ui.svSel = null; searchQ = ""; { const q = $("#q"); if (q) q.value = ""; } go("sec-" + b.dataset.id); window.scrollTo(0, 0); break;
+    case "addsec": { const v = await formDlg(NB() ? "New chapter" : "Add a section", [{ name: "n", label: NB() ? "Chapter name" : "Section name", placeholder: "Kafka, AWS, System design…" }, { name: "d", label: "One line about it (optional)" }], "Add section"); if (!v || !v.n.trim()) return; if (sections().some(x => x.name.trim().toLowerCase() === v.n.trim().toLowerCase()) && !(await confirmDlg("“" + v.n.trim() + "” already exists", "Two sections with the same name are easy to mix up, and Markdown import matches sections by name. Create it anyway?", "Create anyway"))) return; const nid = newId("s"); S.secs[nid] = { id: nid, name: v.n.trim(), desc: v.d.trim(), topics: [], u: Date.now() }; S.dirty["sec." + nid] = S.secs[nid].u; touchMeta(m => m.order.push(nid)); searchQ = ""; ui.readT = null; ui.rdAll = false; ui.chOpen = Object.assign(ui.chOpen || {}, { [nid]: true }); saveUi(); ui.mScr = "chap"; ui.mt = "notes"; go("sec-" + nid); break; }
     case "stjump": { ui.mHome = false; if (e.detail === 2) { const r2 = $(`.sv-subtool[data-act="stren"][data-tid="${b.dataset.tid}"]`); if (r2) r2.click(); break; }
       if (b.dataset.sid && b.dataset.sid !== route().id) { const sid1 = b.dataset.sid, tid1 = b.dataset.tid; ui.stCur = tid1; ui.openT[tid1] = 1; ui.nbOpen = Object.assign(ui.nbOpen || {}, { [sid1]: tid1 }); if (ui.readT) ui.readT = tid1; saveUi(); go("sec-" + sid1);
         setTimeout(() => { const tp = $(`#content .topic[data-tid="${tid1}"]`); if (tp) tp.scrollIntoView({ block: "start" }); }, 60); break; } // topic in another chapter: open that chapter there
@@ -4796,7 +5121,9 @@ document.addEventListener("click", async e => {
     case "sv-newnote": { const cs = sec(sid); if (!cs) break; const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); break; }
     case "sv-newtopic": { if (!sec(sid)) { toast("Open a chapter first"); break; } const a = document.createElement("button"); a.dataset.act = "addtopic"; a.dataset.sid = sid; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
     case "sv-foldall": { const secs = sections(), cur = route().id, anyOpen = secs.some(x => chOpen(x.id, cur)); ui.chOpen = Object.fromEntries(secs.map(x => [x.id, !anyOpen])); saveUi(); render(); toast(anyOpen ? "All chapters collapsed" : "All chapters expanded"); break; }
-    case "sv-sort": { const r = await menu(b, "Sort chapters", [["az", "Name (A to Z)"], ["za", "Name (Z to A)"], ["big", "Most notes first"]], "Sort chapters"); if (!r) break;
+    case "sv-toolmenu": { const r = await menu(b, "Notebook actions", [["sv-newtopic", "New topic"], ["outline", "Paste an outline"], ["sv-sort", "Sort chapters…"], ["sv-foldall", "Fold or unfold all chapters"]], "Notebook actions"); if (!r) break;
+      const a = document.createElement("button"); a.type = "button"; a.dataset.act = r; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
+    case "sv-sort": { const r = await menu(b.offsetParent ? b : ($(".sv-tool-more") || b), "Sort chapters", [["az", "Name (A to Z)"], ["za", "Name (Z to A)"], ["big", "Most notes first"]], "Sort chapters"); if (!r) break;
       touchMeta(m => { const a = order().slice(), name = id => (sec(id) || {}).name || "", cnt = id => itemsOf(sec(id) || { topics: [] }).length;
         a.sort((x, y) => r === "big" ? cnt(y) - cnt(x) : (r === "az" ? 1 : -1) * name(x).localeCompare(name(y), undefined, { sensitivity: "base", numeric: true })); m.order = a; });
       render(); toast("Chapters sorted"); break; }

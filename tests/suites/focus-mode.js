@@ -55,7 +55,7 @@ async page => {
   check('no horizontal scroll (desktop)', !hScroll);
 
   // ---------- 3. header ----------
-  check('breadcrumb = Spring Boot › Core', (await page.locator('.fm-crumb').innerText()).replace(/\s+/g, ' ') === 'Spring Boot › Core');
+  check('breadcrumb = Spring Boot > Core (chevron)', (await page.locator('.fm-crumb').innerText()).replace(/\s+/g, ' ') === 'Spring Boot Core' && (await page.locator('.fm-crumb .fm-chev svg').count()) === 1);
   check('first undone question auto-selected', (await page.locator('.fm-title-row h1').innerText()).startsWith('@Autowired'));
   check('progress shows 2 of 7 · 14%', (await page.locator('.fm-progress-row').innerText()).replace(/\s+/g, ' ') === '2 of 7 14%');
 
