@@ -7,6 +7,7 @@ GitHub is faked inside the suites, so nothing is sent anywhere.
 ./tests/run.sh               # every suite, against a local server on :8765
 ./tests/run.sh subtopics     # only suites whose name contains "subtopics"
 ./tests/run.sh --live        # every suite, against the GitHub Pages site
+./tests/run.sh -j 1          # one suite at a time (default: 6 in parallel, each in its own browser; ~2 min for all)
 ```
 
 Screenshots land in `/tmp/prep-tracker-shots/`. Each suite is one `async page => {…}` file that
@@ -36,8 +37,10 @@ returns `passed/total` and a `PASS`/`FAIL` line per check; the runner prints a s
 | `todo` | To-do tab: add with Today/Tomorrow/picked date, Overdue/Today/Upcoming/No date/Done groups, tick, edit, ⋯ menu, Clear done, badge, phone tab, per-task sync merge (two devices over fake GitHub), notes left untouched |
 | `live-markdown` | Live Markdown editor: styled copy sits exactly on the text box (position, size, wrapping, scroll, full screen, phone), headings/bold/code/links/lists styled, code blocks and HTML safe, saved text unchanged, Settings switch; note heading scale and no indent under headings |
 | `ai-proofread` | AI proofread (fake Anthropic API, real SDK from esm.sh): key setup dialog, key kept only on this device (not in data, settings or the GitHub file), request shape (model, low effort, JSON schema, refusal fallback, `<note>` wrapping), review diff, Keep/Accept, undo, selection-only, note-changed-meanwhile guard, 401/refusal/bad-reply/cancel, remove key, phone |
+| `dictation-offline` | Offline voice typing (fake Whisper worker, tone as fake mic): first-tap offer, online fallback remembered, offline + online-engine hint, download progress/cancel/failure (editor and Settings), On-device listening, phrase typed after a pause as 16 kHz audio, commands with Whisper punctuation, mid-sentence casing, silence filler dropped, Stop types the last words and releases the mic, Remove model, nothing in synced data, phone |
 | `voice-dictation` | Mic in the note editor (fake speech recognizer): interim vs final words, spacing/capitals, spoken commands (new line, heading, bullet, full stop…), undo, restart after a pause, Stop/Escape/click-away, mic-blocked message, phone |
 | `note-links` | Citation-style link badge: counts distinct [[links]] (code ignored, self-links ignored) on list rows, note header, Read view and phone rows; menu lists links, missing ones, Linked from; picking one opens it |
 | `menu-icons` | Every popup and phone-sheet menu item has its own icon; subtopic picker marks the current one; No subtopic from a phone sheet; Notebook wording |
+| `sync-state-colors` | GitHub save state is easy to see: header button tinted per state (grey/amber/green/red, border + icon + background), larger pulsing dot while saving, green flash after a save, reduced motion, phone home-bar Storage button shows the same state |
 | `ui-review` | Header utilities on the right, soft borders/rings, one active style, sidebar Note/Chapter/⋯/collapse row, topic note counts, pressed ⋯, 920px list width, editor fills panel, plain Auto-saved, Settings (✕, groups, Reset left), phone |
 | `study-3-panel`, `focus-mode`, `ux-polish`, `sidebar-rail`, `inline-edit`, `bulk-select`, `move-question`, `question-menu`, `revise-screen`, `revise-round` | Core Study, Focus, Revise and editing flows |

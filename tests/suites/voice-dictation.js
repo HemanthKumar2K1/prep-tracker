@@ -13,7 +13,7 @@ async page => {
   const mk = async (vp, u, opts, fake = true) => {
     const ctx = await browser.newContext(Object.assign({ viewport: vp }, opts || {})); if (fake) await ctx.addInitScript(FAKE);
     const P = await ctx.newPage(); P.on('pageerror', e => errors.push(String(e)));
-    await P.goto(BASE); await P.evaluate(x => { localStorage.clear(); localStorage.setItem('prep-tracker-ui-v1', JSON.stringify(x)); }, u);
+    await P.goto(BASE); await P.evaluate(x => { localStorage.clear(); localStorage.setItem('prep-tracker-ui-v1', JSON.stringify(x)); localStorage.setItem('prep-tracker-dictate-v1', JSON.stringify({ asked: true, engine: 'online' })); }, u);
     await P.reload(); await P.waitForTimeout(400);
     await P.evaluate(() => { const it = (id, q, x) => ({ id, q, a: '', tags: [], n: x });
       S.secs.sb = { id: 'sb', name: 'Spring Boot', u: 1, topics: [{ id: 't1', name: 'Overview', items: [it('a', 'A note', ''), it('b', 'B note', 'Existing text')] }] };
