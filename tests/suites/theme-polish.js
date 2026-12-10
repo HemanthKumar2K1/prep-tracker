@@ -90,6 +90,30 @@ async page => {
     check('clicking a chapter clears the topic filter', await P.evaluate(() => document.querySelectorAll('#content .topic').length === 2 && !document.querySelector('.sv-scope')));
     await ctx.close(); }
 
+  // Collapsed rail: active chapter obvious, clean accent pill, + asks Note or Chapter; collapsed topic holding the open note is marked
+  for (const theme of ['notebook', 'notebook-dark', 'neetcode']) {
+    const { ctx, P } = await mk(theme);
+    await P.evaluate(() => { ui.svRail = true; ui.focusItem = 'd'; saveUi(); render(); }); await P.waitForTimeout(400); await P.mouse.move(700, 880);
+    const rb = await P.evaluate(() => { const g = id => { const b = document.querySelector(`.sv-rail .sv-sec[data-id="${id}"]`), c = getComputedStyle(b), i = getComputedStyle(b.querySelector('.sv-sec-ini')), pill = getComputedStyle(b, '::before'); return { bg: c.backgroundColor, sh: c.boxShadow, bl: c.borderLeftWidth, ov: c.overflow, fs: parseFloat(i.fontSize), fw: +i.fontWeight, pill: [pill.width, pill.position] }; }; return { on: g('sb'), off: g('jv') }; });
+    check(`${theme}: rail active chapter has a fill + 1.5px ring; others don't`, rb.on.bg !== rb.off.bg && /1\.5px/.test(rb.on.sh) && !/1\.5px/.test(rb.off.sh), JSON.stringify(rb));
+    check(`${theme}: rail initials 11–12px, weight ≥ 600`, [rb.on, rb.off].every(x => x.fs >= 11 && x.fs <= 12.5 && x.fw >= 600));
+    check(`${theme}: rail accent is a clean inset 3px pill (no curved bracket border)`, [rb.on, rb.off].every(x => x.bl === '1px' && x.ov === 'hidden' && x.pill[0] === '3px' && x.pill[1] === 'absolute'));
+    await P.click('[data-act="sv-create"]'); await P.waitForTimeout(250);
+    const mi = await P.evaluate(() => [...document.querySelectorAll('.popmenu-item')].map(x => x.textContent).join('|'));
+    check(`${theme}: rail + opens New note / New chapter`, mi === 'New note|New chapter' && /note or chapter/.test(await P.getAttribute('[data-act="sv-create"]', 'title')), mi);
+    const before = await P.evaluate(() => S.secs.sb.topics[1].items.length);
+    await P.click('.popmenu-item[data-r="note"]'); await P.waitForTimeout(400);
+    if (await P.locator('#dlg[open]').count()) { await P.keyboard.press('Escape'); await P.waitForTimeout(200); }
+    check(`${theme}: choosing New note does not touch existing notes`, await P.evaluate(n => S.secs.sb.topics[1].items.length >= n && S.secs.sb.topics[1].items.some(i => i.id === 'd'), before));
+    // collapse the topic that holds the open note
+    await P.evaluate(() => { ui.svRail = false; saveUi(); render(); }); await P.waitForTimeout(300);
+    if (await P.evaluate(() => document.querySelector('#content .topic[data-tid="t2"]').classList.contains('open'))) { await P.click('#content .topic[data-tid="t2"] .sv-tt'); await P.waitForTimeout(300); }
+    const hc = await P.evaluate(() => { const t = document.querySelector('#content .topic[data-tid="t2"]'), o = document.querySelector('#content .topic[data-tid="t1"]'); return { cur: t.classList.contains('has-cur') && !t.classList.contains('open'), bg: getComputedStyle(t.querySelector('.sv-th')).backgroundColor, dot: getComputedStyle(t.querySelector('.sv-tt h3'), '::after').width, other: getComputedStyle(o.querySelector('.sv-tt h3'), '::after').content }; });
+    check(`${theme}: collapsed topic holding the open note gets a soft highlight + dot`, hc.cur && hc.dot === '7px' && !/rgba\(0, 0, 0, 0\)/.test(hc.bg) && hc.other === 'none', JSON.stringify(hc));
+    if (theme === 'notebook') await P.screenshot({ path: '/tmp/prep-tracker-shots/polish-hascur.png', clip: { x: 280, y: 60, width: 480, height: 420 } });
+    await ctx.close();
+  }
+
   // Settings on a short window: last row clear of the sticky footer; destructive + reset buttons
   for (const theme of ['neetcode', 'notebook']) {
     const { ctx, P } = await mk(theme, { width: 1280, height: 640 });
