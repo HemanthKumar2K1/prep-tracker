@@ -11,7 +11,7 @@ async page => {
     persistLocal();
   };
   // contrast helper runs in page
-  const contrastFn = `(() => { const p = c => { const m = c.match(/[\\d.]+/g).map(Number); return m.slice(0,3).map(v => { v/=255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }); };
+  const contrastFn = `(() => { const p = c => { let m = c.match(/[\\d.]+/g).map(Number); if (/^color\\(srgb/.test(c)) m = m.map(v => v * 255); return m.slice(0,3).map(v => { v/=255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4; }); };
     const L = c => { const [r,g,b] = p(c); return .2126*r + .7152*g + .0722*b; };
     window.__cr = (a, b) => { const x = L(a), y = L(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }; })()`;
   const open = async (vp, theme) => {
@@ -51,7 +51,7 @@ async page => {
       const body = cs(document.body);
       const h = document.querySelector('.sechead h2, h2, h1');
       const cards = [...document.querySelectorAll('.sec:not(.addsec)')].filter(e => e.offsetParent);
-      const card = cards.map(c => { const t = c.querySelector('.nm, .sv-sec-name') || c; return { bg: cs(c).backgroundColor, fg: cs(t).color, cur: c.getAttribute('aria-current') === 'true', sh: cs(c).boxShadow }; });
+      const card = cards.map(c => { const t = c.querySelector('.nm, .sv-sec-name') || c; return { bg: cs(c).backgroundColor, fg: cs(t).color, cur: c.getAttribute('aria-current') === 'true', sh: cs(c).boxShadow, ac: cs(c).borderLeftColor, bw: cs(c).borderLeftWidth }; });
       const btn = document.querySelector('.btn.pri');
       return { bg: body.backgroundColor, font: body.fontFamily, h: h ? cs(h).color : '', card,
         btn: btn ? [cs(btn).backgroundColor, cs(btn).color] : null, ink: [body.color, body.backgroundColor],
@@ -64,12 +64,14 @@ async page => {
     if (r.btn) check(`${name}: primary button contrast ≥ 4.5`, await P.evaluate(([a, b]) => __cr(a, b) >= 4.5, r.btn), r.btn.join(' / '));
     const n = Math.min(r.card.length, 9);
     check(`${name}: section cards visible`, r.card.length >= 2, String(r.card.length));
-    check(`${name}: first 9 cards have 9 different colours`, new Set(r.card.slice(0, 9).map(c => c.bg)).size === n && n === 9, String(new Set(r.card.slice(0, 9).map(c => c.bg)).size));
-    if (r.card.length > 9) check(`${name}: 10th card repeats the 1st colour`, r.card[9].bg === r.card[0].bg);
+    check(`${name}: first 9 cards have 9 different accent colours`, new Set(r.card.slice(0, 9).map(c => c.ac)).size === n && n === 9, String(new Set(r.card.slice(0, 9).map(c => c.ac)).size));
+    check(`${name}: chapter colour is a 3px edge on a tinted (not solid) card`, r.card.every(c => c.bw === '3px'), r.card.map(c => c.bw).join());
+    { const flat = []; for (const c of r.card) { const v = await P.evaluate(([a, b]) => __cr(a, b), [c.bg, r.bg]); if (v > 1.35) flat.push(c.bg + ':' + v.toFixed(2)); } check(`${name}: card fills stay close to the page (no saturated blocks)`, flat.length === 0, flat.join(', ')); }
+    if (r.card.length > 9) check(`${name}: 10th card repeats the 1st colour`, r.card[9].ac === r.card[0].ac);
     const low = []; for (const c of r.card) { const v = await P.evaluate(([a, b]) => __cr(a, b), [c.fg, c.bg]); if (v < 4.5) low.push(c.bg + ':' + v.toFixed(2)); }
     check(`${name}: every card name contrast ≥ 4.5`, low.length === 0, low.join(', '));
     const cur = r.card.find(c => c.cur);
-    check(`${name}: selected card keeps colour + soft ring`, !!cur && cur.bg !== 'rgba(0, 0, 0, 0)' && /1\.5px/.test(cur.sh) && !/3\.5px|4px/.test(cur.sh), cur && cur.sh);
+    check(`${name}: selected card keeps its colour edge, no heavy outline`, !!cur && cur.bg !== 'rgba(0, 0, 0, 0)' && cur.bw === '3px' && !/3\.5px|4px/.test(cur.sh), cur && cur.sh);
     check(`${name}: no horizontal overflow`, r.ov <= 0, String(r.ov));
     // a selected tick/progress uses accent
     await ctx.close();

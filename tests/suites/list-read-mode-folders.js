@@ -63,7 +63,7 @@ async page => {
       check('desktop: topic in another chapter opens that chapter at the topic', (await P.evaluate(() => location.hash)) === '#sec-jv' && (await P.locator('#content .topic[data-tid="tj"]').count()) === 1);
       await P.evaluate(() => go('sec-sp')); await P.waitForTimeout(300);
       await P.click('.sv-chev[data-sid="sp"]'); await P.waitForTimeout(300);
-      check('desktop: chapter cards fill the sidebar', await P.evaluate(() => { const w = document.querySelector('.sv-secwrap'); return Math.abs(w.getBoundingClientRect().width - w.querySelector('.sec').getBoundingClientRect().width) <= 3; }));
+      check('desktop: chapter cards fill the sidebar', await P.evaluate(() => { const w = document.querySelector('.sv-secwrap'); return Math.abs(w.clientWidth - w.querySelector('.sec').getBoundingClientRect().width) <= 3; })); // clientWidth: the card's 3px colour edge is a border
       check('desktop: list rows compact (≤ 50px)', await P.evaluate(() => document.querySelector('.sv-row').getBoundingClientRect().height <= 50));
       check('desktop: filter chips are All + Starred only (no To do / Done)', (await P.evaluate(() => [...document.querySelectorAll('.sv-chips [data-act="filter"]')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.f).join(','))) === 'all,flag');
       // Read mode button next to Focus
@@ -100,7 +100,7 @@ async page => {
     if (name === 'desktop') await P.screenshot({ path: SHOT + 'r6-read.png' });
     check(`${name}: Close read mode button`, await vis(P, '.rd [data-act="rdclose"]') && /Close read mode/.test(await P.textContent('.rd [data-act="rdclose"]')));
     await P.click('.rd [data-act="rdclose"]'); await P.waitForTimeout(300);
-    check(`${name}: closing returns to the list`, (await P.locator('.rd').count()) === 0 && (await P.locator('#content .topic').count()) === 2);
+    check(`${name}: closing returns to the list (still scoped to a topic picked in the sidebar)`, (await P.locator('.rd').count()) === 0 && ((await P.locator('#content .topic').count()) === 2 || ((await P.locator('#content .topic').count()) === 1 && (await P.locator('.sv-scope [data-act="stall"]').count()) === 1)));
     if (name === 'desktop') {
       await P.click(`#content .topic[data-tid="tb"] [data-act="readtopic"]`); await P.waitForTimeout(300);
       await P.locator('.rd-crumb').click(); await P.keyboard.press('Escape'); await P.waitForTimeout(300);

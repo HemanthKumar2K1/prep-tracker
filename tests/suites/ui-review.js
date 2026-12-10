@@ -27,8 +27,8 @@ async page => {
     check('sidebar: Note + Chapter labelled, ⋯, collapse on one row', (await P.locator('.sv-tools .sv-tool-lbl').allInnerTexts()).join() === 'Note,Chapter' && (await P.locator('.sv-tools .sv-rail-btn').count()) === 1 && Math.abs((await box(P, '.sv-tools .sv-rail-btn')).t - (await box(P, '.sv-tool-lbl')).t) < 8);
     check('sidebar: no lone collapse row above the toolbar', (await P.locator('#strip > .sv-rail-btn').count()) === 0);
     // current chapter + general notes soft
-    const ring = await P.evaluate(() => getComputedStyle(document.querySelector('.sv-secwrap.nb:has(>.sec[aria-current="true"])')).boxShadow);
-    check('sidebar: current chapter has a soft ring, not a dark 3.5px outline', !/3\.5px/.test(ring) && /1\.5px/.test(ring), ring);
+    const ring = await P.evaluate(() => { const c = getComputedStyle(document.querySelector('.sv-secwrap.nb:has(>.sec[aria-current="true"])')); return [c.boxShadow, c.borderLeftWidth].join(' | '); });
+    check('sidebar: current chapter marked by its colour edge + tint, not a dark outline', !/3\.5px|4px/.test(ring) && ring.endsWith('3px'), ring);
     check('sidebar: General Notes border is warm gray', lum(await cs(P, '.sv-general', 'borderColor')) > 0.7);
     // topic counts
     const counts = await P.locator('#content .sv-tc').allInnerTexts();
