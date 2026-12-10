@@ -83,7 +83,7 @@ async page => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.locator('#focus-preview-n .codecopy').click();
   check('copy button copies code, stays in preview', (await page.evaluate(() => navigator.clipboard.readText())).includes('OrderService') && await page.locator('#focus-preview-n').isVisible());
-  check('toolbar uses SVG icons (8 + 3)', await page.locator('.fm-tool svg').count() === 11);
+  check('toolbar uses SVG icons (8 + 3)', await page.locator('.fm-tool:not(.fm-mic):not(.fm-ai) svg').count() === 11);
   check('preview renders headings + code', await page.locator('#focus-preview-n h3').count() === 2 && await page.locator('#focus-preview-n pre').count() >= 1);
   await page.locator('#focus-preview-n').click();
   check('click preview opens textarea', await page.locator('#focus-n').isVisible());
