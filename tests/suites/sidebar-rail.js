@@ -33,7 +33,7 @@ async page => { try { return await (async () => {
   await page.locator('.sv-general').click(); await page.waitForTimeout(250);
   check('General Notes reachable from rail', (await page.locator('.sv-general').getAttribute('aria-current')) === 'true');
   await page.locator('.sv-create-main').click(); await page.waitForTimeout(250);
-  check('Create (+) in rail asks: note/question or chapter', (await page.locator('.popmenu-item').allInnerTexts()).length === 2);
+  check('Create (+) in rail asks: note/question, chapter or quick capture', (await page.locator('.popmenu-item').allInnerTexts()).length === 3);
   await page.locator('.popmenu-item[data-r="chapter"]').click(); await page.waitForTimeout(250);
   check('Create (+) works from rail', (await page.locator('.inl, #dlg[open]').count()) >= 1 || (await page.evaluate(() => !!editing)));
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);

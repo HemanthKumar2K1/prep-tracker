@@ -3579,8 +3579,10 @@ async function shrinkImg(file) {
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    // Crisp PNG for small screenshots; otherwise the smaller of WebP and JPEG (WebP is usually 25–35% smaller).
     const png = c.toDataURL("image/png"); if (png.length < 220000) return png;
-    const jpg = c.toDataURL("image/jpeg", q); if (jpg.length < 400000 || max === 800) return jpg;
+    const jpg = c.toDataURL("image/jpeg", q), wp = c.toDataURL("image/webp", q), best = wp.startsWith("data:image/webp") && wp.length < jpg.length ? wp : jpg;
+    if (best.length < 400000 || max === 800) return best;
   }
   return null;
 }
@@ -3687,6 +3689,8 @@ const MENU_ICON = {
   "sv-newnote":'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 12v6M9 15h6"/>',
   "sv-newtopic":'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 10.5v6M9 13.5h6"/>',
   outline:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M9 11h6M9 15h4"/>',
+  "sv-capture":'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>',
+  capture:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/>',
   "sv-sort":'<path d="m3 8 4-4 4 4M7 4v16"/><path d="m21 16-4 4-4-4M17 20V4"/>',
   "sv-foldall":'<path d="m7 20 5-5 5 5"/><path d="m7 4 5 5 5-5"/>',
   addsub:'<path d="M4 4v7a3 3 0 0 0 3 3h7"/><path d="m11 10 4 4-4 4"/><path d="M19 2v6M16 5h6"/>',
@@ -4428,7 +4432,7 @@ function searchHtml() {
 const KEY_DEFS = [
   ["search", "Search", "/", "Go"], ["goStudy", "Go to Study", "alt+1", "Go"], ["goRevise", "Go to Revise", "alt+2", "Go"], ["goStorage", "Go to Storage", "alt+3", "Go"],
   ["next", "Next note", "j", "Notes"], ["prev", "Previous note", "k", "Notes"], ["star", "Star / favourite", "r", "Notes"], ["done", "Mark as done", "d", "Notes"],
-  ["newNote", "New note", "n", "Create"], ["newChapter", "New chapter", "shift+n", "Create"], ["newTopic", "New topic", "shift+t", "Create"],
+  ["capture", "Quick capture to Inbox", "alt+n", "Create"], ["newNote", "New note", "n", "Create"], ["newChapter", "New chapter", "shift+n", "Create"], ["newTopic", "New topic", "shift+t", "Create"],
   ["readMode", "Read mode", "m", "View"], ["focusMode", "Focus mode", "f", "View"], ["sidebar", "Collapse sidebar", "[", "View"], ["display", "Display settings", ",", "View"], ["shortcuts", "Keyboard shortcuts", "?", "View"],
   ["save", "Save now", "mod+s", "Save"],
   ["rvShow", "Revise: show answer", "space", "Revise"], ["rvAgain", "Revise: revise again", "1", "Revise"], ["rvGot", "Revise: got it", "2", "Revise"], ["rvSkip", "Revise: skip", "s", "Revise"]];
@@ -5637,6 +5641,37 @@ async function addQuestions(sid, tid, sub) {
   render();
   if (qs.length === 1) { const el = $("#it-" + ids[0]); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); const a = $("#e_a"); if (a) a.focus({ preventScroll: true }); }
 }
+/* Quick capture: one shortcut from anywhere saves a note to the Inbox chapter, without leaving what you're doing. */
+function inboxTarget() {
+  let s = sections().find(x => x && x.inbox) || sections().find(x => x && x.id !== SAMPLE_ID && x.name.trim().toLowerCase() === "inbox");
+  if (!s) {
+    const nid = newId("s"), u = Date.now();
+    S.secs[nid] = { id: nid, name: "Inbox", desc: "Quick captures. Move each note to its chapter later.", inbox: 1, topics: [{ id: newId("t"), name: "To sort", items: [] }], u };
+    S.dirty["sec." + nid] = u; touchMeta(m => m.order.push(nid)); s = sec(nid);
+  }
+  if (!s.topics.length) touchSec(s.id, x => x.topics.push({ id: newId("t"), name: "To sort", items: [] }));
+  s = sec(s.id); return { s, t: s.topics[0] };
+}
+async function quickCapture() {
+  if (dlg.open) return;
+  const p = openDlg(`<h3>Quick capture</h3><p class="note">Saved to your Inbox chapter. Move it to the right chapter later.</p>
+    <div class="fld"><label for="f_qt">Title</label><input type="text" id="f_qt" placeholder="What is a deadlock?" autocomplete="off" autofocus></div>
+    <div class="fld"><label for="f_qa">Note (optional)</label><textarea id="f_qa" placeholder="Anything to remember…"></textarea><div class="hint">Enter in the title saves. ${keyLabel("mod+enter")} saves from the note.</div></div>
+    <div class="foot"><button type="button" class="btn ghost" data-r="no">Cancel</button><button type="button" class="btn pri" data-r="ok">Save to Inbox</button></div>`,
+    (r, fin) => {
+      if (r !== "ok") return fin(null);
+      const q = $("#f_qt", dlg).value.trim(), a = $("#f_qa", dlg).value.replace(/\s+$/, "");
+      if (!q && !a.trim()) { $("#f_qt", dlg).focus(); toast("Type a title or a note first"); return; }
+      fin({ q: q || cleanLine(a.trim().split("\n")[0]).slice(0, 80), a });
+    });
+  dlg.classList.add("dlg-capture");
+  const enterKey = dlg.onkeydown; dlg.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $('[data-r="ok"]', dlg).click(); return; } if (enterKey) enterKey(e); };
+  const v = await p; dlg.classList.remove("dlg-capture"); if (!v) return;
+  const { s, t } = inboxTarget(), id = newId("i");
+  touchSec(s.id, x => { const tt = x.topics.find(y => y.id === t.id); tt.items.push({ id, q: v.q, a: v.a, tags: [] }); });
+  ui.openT[t.id] = 1; saveUi(); render();
+  toast("Saved to " + s.name + " (" + sec(s.id).topics[0].items.length + " to sort)");
+}
 async function pasteOutline(sid) {
   const v = await formDlg("Paste an outline", [{ name: "o", label: "Outline", type: "textarea", placeholder: "Kafka basics\n- What is a partition?\n- What is a consumer group?\nDelivery\n- At-least-once vs exactly-once", hint: "A plain line (or “1. Title”, “## Title”) starts a topic. A line starting with “-” or “*” is a question." }], "Add to this section");
   if (!v) return;
@@ -6081,8 +6116,9 @@ document.addEventListener("click", async e => {
     case "sv-newnote": { const cs = sec(sid); if (!cs) break; const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); break; }
     case "sv-newtopic": { if (!sec(sid)) { toast("Open a chapter first"); break; } const a = document.createElement("button"); a.dataset.act = "addtopic"; a.dataset.sid = sid; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
     case "sv-foldall": { const secs = sections(), cur = route().id, anyOpen = secs.some(x => chOpen(x.id, cur)); ui.chOpen = Object.fromEntries(secs.map(x => [x.id, !anyOpen])); saveUi(); render(); toast(anyOpen ? "All chapters collapsed" : "All chapters expanded"); break; }
-    case "sv-toolmenu": { const r = await menu(b, "Notebook actions", [["sv-newtopic", "New topic"], ["outline", "Paste an outline"], ["sv-sort", "Sort chapters…"], ["sv-foldall", "Fold or unfold all chapters"]], "Notebook actions"); if (!r) break;
+    case "sv-toolmenu": { const r = await menu(b, "Notebook actions", [["sv-capture", "Quick capture to Inbox"], ["sv-newtopic", "New topic"], ["outline", "Paste an outline"], ["sv-sort", "Sort chapters…"], ["sv-foldall", "Fold or unfold all chapters"]], "Notebook actions"); if (!r) break;
       const a = document.createElement("button"); a.type = "button"; a.dataset.act = r; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
+    case "sv-capture": quickCapture(); break;
     case "sv-sort": { const r = await menu(b.offsetParent ? b : ($(".sv-tool-more") || b), "Sort chapters", [["az", "Name (A to Z)"], ["za", "Name (Z to A)"], ["big", "Most notes first"]], "Sort chapters"); if (!r) break;
       touchMeta(m => { const a = order().slice(), name = id => (sec(id) || {}).name || "", cnt = id => itemsOf(sec(id) || { topics: [] }).length;
         a.sort((x, y) => r === "big" ? cnt(y) - cnt(x) : (r === "az" ? 1 : -1) * name(x).localeCompare(name(y), undefined, { sensitivity: "base", numeric: true })); m.order = a; });
@@ -6090,8 +6126,9 @@ document.addEventListener("click", async e => {
     case "sv-create": {
       if (b.getAttribute("aria-haspopup") === "menu") { // collapsed rail: say what + makes
         if (Date.now() - (b._menuClosedAt || 0) < 300) break;
-        const nn = NB() ? "note" : "question", r = await menu(b, "Create", [["note", "New " + nn, 0, "addq"], ["chapter", "New chapter", 0, "addsec"]]);
+        const nn = NB() ? "note" : "question", r = await menu(b, "Create", [["note", "New " + nn, 0, "addq"], ["chapter", "New chapter", 0, "addsec"], ["capture", "Quick capture to Inbox", 0, "capture"]]);
         if (r === "note") { const cs = sec(sid); if (!cs) { toast("Open a chapter first"); break; } const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); }
+        else if (r === "capture") quickCapture();
         else if (r === "chapter") { const a = document.createElement("button"); a.dataset.act = "addsec"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); }
         break;
       }
@@ -6503,6 +6540,7 @@ document.addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === "F2") && e.target.classList && e.target.classList.contains("inl-t")) { e.preventDefault(); e.target.click(); return; }
   // Esc leaves bulk selection on every layout (an open popup menu takes the Esc first).
   if (e.key === "Escape" && bulk && !document.querySelector(".popmenu")) { e.preventDefault(); bulkEnd(); return; }
+  if (keyIs(e, "capture")) { e.preventDefault(); quickCapture(); return; } // works while typing too
   { const typingG = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
     if (keyIs(e, "save")) { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
     if (!typingG && !document.querySelector(".popmenu") && !(rv && rv.active && route().v === "revise") && globalKey(e)) return; }

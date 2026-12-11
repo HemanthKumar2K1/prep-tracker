@@ -100,7 +100,7 @@ async page => {
     check(`${theme}: rail accent is a clean inset 3px pill (no curved bracket border)`, [rb.on, rb.off].every(x => x.bl === '1px' && x.ov === 'hidden' && x.pill[0] === '3px' && x.pill[1] === 'absolute'));
     await P.click('[data-act="sv-create"]'); await P.waitForTimeout(250);
     const mi = await P.evaluate(() => [...document.querySelectorAll('.popmenu-item')].map(x => x.textContent).join('|'));
-    check(`${theme}: rail + opens New note / New chapter`, mi === 'New note|New chapter' && /note or chapter/.test(await P.getAttribute('[data-act="sv-create"]', 'title')), mi);
+    check(`${theme}: rail + opens New note / New chapter / Quick capture`, mi === 'New note|New chapter|Quick capture to Inbox' && /note or chapter/.test(await P.getAttribute('[data-act="sv-create"]', 'title')), mi);
     const before = await P.evaluate(() => S.secs.sb.topics[1].items.length);
     await P.click('.popmenu-item[data-r="note"]'); await P.waitForTimeout(400);
     if (await P.locator('#dlg[open]').count()) { await P.keyboard.press('Escape'); await P.waitForTimeout(200); }
