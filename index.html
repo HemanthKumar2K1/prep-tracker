@@ -718,13 +718,17 @@ body.focus[data-w="full"] .wrap{max-width:none}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .ghform{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0}
-.ghform label{display:grid;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted)}
+.ghform label,.qsteps>li.qlink label{display:grid;gap:4px;font-size:.85rem;font-weight:700;color:var(--muted)}
 .ghform label.wide{grid-column:1/-1}
 .qsteps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
-.qsteps>li:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qsteps>li.qlink{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.qsteps>li.qlink .note{flex:1 1 260px}
+.qsteps>li.qlink label{min-width:200px}
+.card.ghwarn{border-color:color-mix(in srgb,var(--danger,#e5484d) 55%,transparent)}
+.card.ghwarn h3{color:var(--danger,#e5484d)}
 .qsteps .ghform{margin:0}
 .qsteps a.btn{text-decoration:none;color:var(--accent)}
-.ghform input{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 11px;font-size:.95rem;font-weight:400;color:var(--ink)}
+.ghform input,.qsteps>li.qlink input{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 11px;font-size:.95rem;font-weight:400;color:var(--ink)}
 #storeState code,#storeState a{color:var(--accent)}
 
 /* ---- final mobile spacing and icon alignment ---- */
@@ -3354,32 +3358,31 @@ async function ghPut(keys) {
   if (!r.ok) throw new GhError(r.status, await ghMsg(r));
   const j = await r.json(); R.sha = j.content.sha; R.url = (j.commit && j.commit.html_url) || ""; R.at = Date.now(); R.missing = false;
 }
-const GH_TOKEN_URL = "https://github.com/settings/tokens/new?scopes=repo&description=Prep%20Tracker";
-// Creates (or reuses) a private repo with the given token, then returns the GH settings for it.
-async function ghCreateRepo(token, name) {
+// Least privilege: a private repo made on GitHub, then a fine-grained token that can only read/write files in that one repo.
+const GH_REPO_URL = name => "https://github.com/new?owner=@me&visibility=private&name=" + encodeURIComponent(name) + "&description=" + encodeURIComponent("Data for Preparation Tracker");
+const GH_TOKEN_URL = "https://github.com/settings/personal-access-tokens/new?name=" + encodeURIComponent("Prep Tracker") + "&description=" + encodeURIComponent("Preparation Tracker: read and write data.json in one private repo") + "&expires_in=366&contents=write";
+// Classic tokens (ghp_…, gho_…) reach every repo the account can; fine-grained ones start with github_pat_.
+const ghClassic = t => /^(ghp|gho)_/.test(String(t || ""));
+// Checks the token can see the private repo, then returns the GH settings for it. Never creates or changes repos.
+async function ghConnectRepo(token, name) {
   const h = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
-  const call = async (url, opt) => { const r = await timeout(fetch("https://api.github.com" + url, Object.assign({ headers: h, cache: "no-store" }, opt)), 20000); return r; };
+  const call = url => timeout(fetch("https://api.github.com" + url, { headers: h, cache: "no-store" }), 20000);
   const ru = await call("/user");
   if (!ru.ok) throw new GhError(ru.status, await ghMsg(ru));
   const login = (await ru.json()).login;
-  let r = await call("/user/repos", { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, h),
-    body: JSON.stringify({ name, private: true, auto_init: true, description: "Data for Preparation Tracker" }) });
-  let repo, created = r.status === 201;
-  if (created) repo = await r.json();
-  else if (r.status === 422) { // name taken: reuse only if it is the user's own private repo
-    r = await call("/repos/" + encodeURIComponent(login) + "/" + encodeURIComponent(name));
-    if (!r.ok) throw new GhError(r.status, await ghMsg(r));
-    repo = await r.json();
-    if (!repo.private) throw new GhError(0, login + "/" + name + " already exists and is public. Pick another name.");
-  } else throw new GhError(r.status, await ghMsg(r));
-  return { created, gh: { owner: login, repo: repo.name || name, branch: repo.default_branch || "main", path: "data.json", token } };
+  const r = await call("/repos/" + encodeURIComponent(login) + "/" + encodeURIComponent(name));
+  if (r.status === 404) throw new GhError(0, "This token can't see " + login + "/" + name + ". Create the repo in step 1, and in step 2 pick it under Only select repositories.");
+  if (!r.ok) throw new GhError(r.status, await ghMsg(r));
+  const repo = await r.json();
+  if (!repo.private) throw new GhError(0, login + "/" + name + " is public. Make it private on GitHub (Settings → Danger Zone → Change visibility), or use another repo.");
+  return { gh: { owner: login, repo: repo.name || name, branch: repo.default_branch || "main", path: "data.json", token } };
 }
 function ghErrText(e) {
   if (e && e.code === "timeout") return "GitHub did not answer in time. Check your connection.";
   if (e instanceof GhError) {
     if (e.status === 401) return "GitHub says the token is wrong or expired (401). Update it in Storage.";
     if (e.status === 403) return "GitHub refused access (403). The token needs Contents: Read and write on this repo.";
-    if (e.status === 404) return "Repo or file not found (404). Check owner, repo, branch and path.";
+    if (e.status === 404) return "Repo or file not found (404). Check owner, repo, branch and path, and that the token has access to this repo.";
     if (!e.status) return e.message;
     return "GitHub error " + e.status + ": " + e.message;
   }
@@ -3485,7 +3488,7 @@ async function flush() {
       return;
     }
     // Stay in the error state (changes are safe locally) until the next edit or a manual retry; no silent 4 s loop.
-    R.tries = 0; flushAgain = false;
+    R.tries = 0; flushAgain = false; R.err = e;
     setSync("error"); toast(ghErrText(e));
     return;
   }
@@ -4583,7 +4586,7 @@ const SAMPLE = { name: "How to use Prep Tracker", desc: "A short tour. Tick, edi
     ["Run a revision round", "Go to **Revise**, pick the sections and which questions, then **Start**. Say the answer in your head, show it, then choose **Got it** or **Revise again**."],
     ["Revise your notes as flashcards", "In **Revise**, choose **Questions with my notes**. Each card shows your notes as the answer, with a progress bar for the round.", "This question has a note, so it shows up in that round."]]],
   ["Save and look", [
-    ["Save to GitHub", "**Storage → Quick setup**: get a token with the link, paste it, then **Create private repo and connect**. Every change then saves to `data.json` in your private repo."],
+    ["Save to GitHub", "**Storage → Quick setup**: create a private repo, create a token limited to that repo, paste it, then **Connect**. Every change then saves to `data.json` in your private repo."],
     ["Back up or export", "**Storage** can download or import `data.json`, and export Markdown notes for Obsidian."],
     ["Change the look", "**Display (Aa)** has the themes (Light, Dark, NeetCode, Notebook), page width and text size."]]]] };
 function buildSample() {
@@ -4710,11 +4713,15 @@ function renderData() {
     <div class="acts"><button type="button" class="btn sm danger" data-act="cfclear">Discard all backups</button></div></div>` : "";
   const sampleCard = sections().length ? "" : `<div class="card"><h3>New here?</h3><p>Add a short sample section that shows how ticks, notes, Revise and GitHub saving work. Edit or delete it any time.</p><div class="acts"><button type="button" class="btn" data-act="showsample">Show sample chapter</button></div></div>`;
   main.innerHTML = `<div class="layout">${conflictCard}${sampleCard}
-  ${ghOn() ? "" : `<div class="card quick"><h3>Quick setup: new private repo</h3><p>Two steps. Your data stays in a private repo only you can see.</p>
-    <ol class="qsteps"><li><a class="btn" href="${GH_TOKEN_URL}" target="_blank" rel="noopener">1. Get a token on GitHub</a><span class="note">The page opens with the scope set. Click <b>Generate token</b> and copy it.</span></li>
-    <li class="ghform"><label class="wide">2. Paste the token<input type="password" id="gh_qtoken" autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
-      <label>Repo name<input type="text" id="gh_qrepo" value="prep-tracker-data" autocomplete="off" spellcheck="false"></label></li></ol>
-    <div class="acts"><button type="button" class="btn pri" data-act="ghcreate">Create private repo and connect</button></div>
+  ${ghOn() && ghClassic(GH.token) ? `<div class="card ghwarn" role="alert"><h3>Your GitHub token can reach every repo</h3><p>This is a classic token. If it ever leaked, it could read and change <b>all</b> your repositories, not just your notes. Swap it for a fine-grained token limited to <b>${esc(GH.owner)}/${esc(GH.repo)}</b>.</p>
+    <ol class="qsteps"><li class="qlink"><a class="btn" href="${GH_TOKEN_URL}" target="_blank" rel="noopener">1. Create a limited token</a><span class="note">Under <b>Repository access</b> choose <b>Only select repositories</b> → <b>${esc(GH.repo)}</b>. Contents: Read and write is already set. Generate and copy it.</span></li>
+    <li>2. Paste it into <b>Fine-grained token</b> below and press <b>Save settings and load</b>.</li>
+    <li class="qlink"><a class="btn" href="https://github.com/settings/tokens" target="_blank" rel="noopener">3. Delete the old token on GitHub</a><span class="note">Your notes stay in the repo and in this browser; only the key changes.</span></li></ol></div>` : ""}
+  ${ghOn() ? "" : `<div class="card quick"><h3>Quick setup: private repo + limited token</h3><p>Three steps. The token can only touch this one private repo, so even if it leaked, your other repositories stay safe.</p>
+    <ol class="qsteps"><li class="qlink"><label>Repo name<input type="text" id="gh_qrepo" value="prep-tracker-data" autocomplete="off" spellcheck="false"></label><a class="btn" id="ghRepoLink" href="${GH_REPO_URL("prep-tracker-data")}" target="_blank" rel="noopener">1. Create the private repo</a><span class="note">Tick <b>Add a README file</b>, then <b>Create repository</b>. Already have one? Skip this.</span></li>
+    <li class="qlink"><a class="btn" href="${GH_TOKEN_URL}" target="_blank" rel="noopener">2. Create a limited token</a><span class="note">Under <b>Repository access</b> choose <b>Only select repositories</b> and pick that repo. Contents: Read and write is already set. Generate and copy it.</span></li>
+    <li class="ghform"><label class="wide">3. Paste the token<input type="password" id="gh_qtoken" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label></li></ol>
+    <div class="acts"><button type="button" class="btn pri" data-act="ghconnect">Connect</button></div>
     <p class="note" id="ghQOut"></p></div>`}
   <div class="card"><h3>GitHub storage</h3><p id="storeState">${storeLine()}</p>
     <div class="ghform">
@@ -4932,6 +4939,7 @@ const hlAll = () => document.querySelectorAll("textarea.fm-text").forEach(hlSync
 const isFm = t => t && t.classList && t.classList.contains("fm-text");
 let hlPoll = null;
 document.addEventListener("input", e => { if (isFm(e.target)) hlSync(e.target); });
+document.addEventListener("input", e => { if (e.target.id === "gh_qrepo") { const a = $("#ghRepoLink"); if (a) a.href = GH_REPO_URL(e.target.value.trim() || "prep-tracker-data"); } });
 document.addEventListener("scroll", e => { if (isFm(e.target)) { const pre = e.target.nextElementSibling; if (pre && pre.classList.contains("fm-hl")) pre.scrollTop = e.target.scrollTop; } }, true);
 // Toolbar buttons, pasted images and undo change the value without an input event: check while the editor has focus.
 document.addEventListener("focusin", e => { if (!isFm(e.target)) return; const ta = e.target; hlSync(ta); clearInterval(hlPoll); hlPoll = setInterval(() => { if (!ta.isConnected || document.activeElement !== ta) { clearInterval(hlPoll); hlSync(ta); return; } if (ta.nextElementSibling && ta.nextElementSibling._v !== ta.value) hlSync(ta); }, 200); });
@@ -6186,21 +6194,23 @@ document.addEventListener("click", async e => {
       GH = { owner: $("#gh_owner").value.trim(), repo: $("#gh_repo").value.trim(), branch: $("#gh_branch").value.trim() || "main", path: ($("#gh_path").value.trim() || "data.json").replace(/^\/+/, ""), token: $("#gh_token").value.trim() };
       lsSet(GHK, GH); R.sha = null; await initRemote(); if (R.state === "synced") toast("Connected to GitHub"); render(); break;
     }
-    case "ghcreate": {
+    case "ghconnect": {
       const out = $("#ghQOut"), tok = $("#gh_qtoken").value.trim(), name = $("#gh_qrepo").value.trim() || "prep-tracker-data";
-      if (!tok) { out.textContent = "Paste the token from step 1 first."; $("#gh_qtoken").focus(); break; }
+      if (!tok) { out.textContent = "Paste the token from step 2 first."; $("#gh_qtoken").focus(); break; }
+      if (ghClassic(tok)) { out.textContent = "That is a classic token, which can reach every repo you own. Use step 2 to make a fine-grained one (it starts with github_pat_)."; $("#gh_qtoken").focus(); break; }
       if (!/^[A-Za-z0-9._-]{1,100}$/.test(name)) { out.textContent = "Repo name can use letters, numbers, . _ and - only."; break; }
-      b.disabled = true; out.textContent = "Creating private repo…";
+      b.disabled = true; out.textContent = "Connecting…";
       try {
-        const res = await ghCreateRepo(tok, name);
-        GH = res.gh; lsSet(GHK, GH); R.sha = null;
-        // brand-new repo has no data.json: write this browser's tracker there, even if it is empty
-        if (res.created) { R.col = true; R.missing = true; markAllDirty(); persistLocal(); await flush(); }
-        else await initRemote(); // existing repo: pull and merge, never overwrite blindly
-        if (R.state === "synced") toast((res.created ? "Created " : "Connected to ") + GH.owner + "/" + GH.repo);
+        const res = await ghConnectRepo(tok, name);
+        GH = res.gh; lsSet(GHK, GH); R.sha = null; R.col = true; R.err = null;
+        const cur = await ghGet();
+        // no data.json yet: write this browser's tracker there, even if it is empty; otherwise pull and merge, never overwrite blindly
+        if (cur.missing) { R.missing = true; markAllDirty(); persistLocal(); await flush(); } else await initRemote();
+        if (R.state === "synced") toast("Connected to " + GH.owner + "/" + GH.repo);
+        else if (cur.missing && !(R.err && [401, 403].includes(R.err.status))) toast("Couldn't write to the repo yet. If it is empty, add a README on GitHub, then press Save now.");
         render();
       } catch (err) {
-        out.textContent = err instanceof GhError && err.status === 403 ? "GitHub refused (403). The token needs the 'repo' scope; use the link in step 1." : ghErrText(err);
+        out.textContent = err instanceof GhError && err.status === 403 ? "GitHub refused (403). Give the token Contents: Read and write on this repo (step 2)." : ghErrText(err);
         b.disabled = false;
       }
       break;

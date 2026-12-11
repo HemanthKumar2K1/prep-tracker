@@ -21,7 +21,7 @@ returns `passed/total` and a `PASS`/`FAIL` line per check; the runner prints a s
 |---|---|
 | `data-roundtrip` | GitHub sync between two devices of subtopics, overviews, tags, links, review schedule, images, stars, app name, General Notes; sample never synced; data.json download/import; Markdown export; search; all three themes |
 | `github-sync` | Two-device merge of ticks, stars, notes, section edits, conflicts kept as backups, 401 handling, two tabs |
-| `github-quick-setup` | Create/reuse a private repo with a token, errors (401/403/public repo), phone layout |
+| `github-quick-setup` | Least-privilege setup: links pre-fill a private repo and a fine-grained token (Contents: write only, never the broad `repo` scope); classic `ghp_` tokens refused; app never creates/changes repos; connects and uploads or merges without overwriting; errors (401, repo not visible to token, public repo, read-only token 403, empty repo → README hint); already-connected classic token shows a swap warning that clears once a fine-grained token is saved; phone layout |
 | `subtopics` | Add (topic button, ⋯ menu), drag into a subtopic, Move to subtopic…, + add inside, fold, rename, Read-mode headings, delete keeps notes, phone |
 | `themes-shortcuts-sample-mobile` | Only NeetCode/Notebook/Notebook dark; old themes migrate; sample chapter switch (never saved, keep a copy, hide); shortcut dialog (change, clash, reset) and keys; phone drill-down; tablet split |
 | `accordion-stars-toolbar` | One topic open at a time, note icon, stars, Starred filter, Obsidian-style toolbar (new note/chapter/topic, sort, fold all) |
