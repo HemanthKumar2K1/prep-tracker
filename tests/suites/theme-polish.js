@@ -132,6 +132,21 @@ async page => {
     await ctx.close();
   }
 
+  // Final pass: dark themes readable (inline code, tag ×), Settings title + close stay visible while scrolling
+  for (const theme of ['notebook-dark', 'neetcode']) {
+    const { ctx, P } = await mk(theme);
+    await P.evaluate(() => { S.secs.sb.topics[1].items[0].n = 'Use `@Autowired` here'; persistLocal(); ui.focusItem = 'c'; saveUi(); render(); }); await P.waitForTimeout(400);
+    const cc = await P.evaluate(() => { const e = document.querySelector('#svDetail .md :not(pre)>code'), x = document.querySelector('#svDetail .fm-tag-x'); const eff = el => { const c = getComputedStyle(el), m0 = c.color.match(/[\d.]+/g).map(Number), m = /^color\(srgb/.test(c.color) ? [m0[0] * 255, m0[1] * 255, m0[2] * 255].concat(m0.slice(3)) : m0, a = (m.length > 3 ? m[3] : 1) * +c.opacity, b = __bg(el).match(/[\d.]+/g).map(Number); return [`rgb(${[0, 1, 2].map(i => Math.round(m[i] * a + b[i] * (1 - a))).join(', ')})`, __bg(el)]; };
+      return { code: e ? __cr(...eff(e)) : 0, x: x ? __cr(...eff(x)) : 0 }; });
+    check(`${theme}: inline code and tag × readable (≥ 4.5)`, cc.code >= 4.5 && cc.x >= 4.5, JSON.stringify(cc));
+    await P.setViewportSize({ width: 1280, height: 640 });
+    await P.evaluate(() => displayDlg()); await P.waitForTimeout(300);
+    await P.evaluate(() => { const d = document.querySelector('#dlg'); d.scrollTop = Math.round((d.scrollHeight - d.clientHeight) / 2); }); await P.waitForTimeout(200);
+    const hd = await P.evaluate(() => { const d = document.querySelector('#dlg').getBoundingClientRect(), h = document.querySelector('#dlg .set-head').getBoundingClientRect(), x = document.querySelector('#dlg .set-head .dlg-x'); const at = document.elementFromPoint(x.getBoundingClientRect().left + 10, x.getBoundingClientRect().top + 10); return { scrolled: document.querySelector('#dlg').scrollTop > 0, headTop: Math.round(h.top - d.top), xOnTop: x.contains(at) }; });
+    check(`${theme}: Settings title and × stay pinned while scrolling`, hd.scrolled && hd.headTop <= 2 && hd.xOnTop, JSON.stringify(hd));
+    await ctx.close();
+  }
+
   check('no JS errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   const fails = results.filter(x => x.startsWith('FAIL'));
   return `${results.length - fails.length}/${results.length} passed\n` + results.join('\n');

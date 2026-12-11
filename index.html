@@ -3095,6 +3095,11 @@ html[data-theme] body .sv.sv-rail .sv-sec-ini{font-size:12px;font-weight:600;let
 html[data-theme] body .sv.sv-rail .sv-sec[aria-current="true"] .sv-sec-ini{font-weight:700;color:var(--ink)}
 html[data-theme] body .sv-topic.has-cur:not(.open) .sv-th{background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:10px}
 html[data-theme] body .sv-topic.has-cur:not(.open) .sv-tt h3::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-radius:50%;background:var(--accent);vertical-align:middle}
+/* Final pass: dark themes + Settings */
+html body #dlg .set-head{position:sticky;top:0;z-index:2;background:var(--surface);margin:-14px -6px 4px;padding:14px 6px 10px;box-shadow:0 12px 12px -8px var(--surface)}
+html body #dlg .fld+.mobile-setting{margin-top:10px}
+html[data-theme="neetcode"] body .md :not(pre)>code{color:#F9A8D4}
+html body .fm-tag-x{opacity:.85}
 </style>
 </head>
 <body>
