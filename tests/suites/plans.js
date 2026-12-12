@@ -187,7 +187,7 @@ async page => {
       touchTask(addTask('Finished idea', '', 'idea'), t => { t.done = Date.now(); }); go('todo'); });
     await P.waitForTimeout(300);
     const notesBefore = await notes(P);
-    check('map: List / Board / Mind map / Garden switch, List by default', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'List*,Board,Mind map,Garden' && await P.locator('.mm').count() === 0);
+    check('map: List / Board / Mind map switch, List by default', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'List*,Board,Mind map' && await P.locator('.mm').count() === 0);
     await P.click('[data-act=td-view][data-v=map]'); await P.waitForTimeout(250);
     check('map: shows the mind map, hides list and filter', await P.locator('.mm').isVisible() && await P.locator('.td-filter').count() === 0 && await P.locator('.td-list').count() === 0);
     const br = await P.$$eval('.mm-br', b => b.map(x => x.dataset.k + ':' + x.querySelectorAll('.mm-leaf').length + ':' + x.querySelector('.mm-fold b').textContent).join());

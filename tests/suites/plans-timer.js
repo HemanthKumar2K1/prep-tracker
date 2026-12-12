@@ -1,6 +1,6 @@
 async page => {
-  // Plans: focus timer (start / pause / stop, logs time per day, caps, survives reload, one at a time) and the habit garden
-  // (plants per repeating task, growth from time + ticks, watered / thirsty, Done today, undo, phone layout).
+  // Plans: focus timer (start / pause / stop, logs time per day, caps, survives reload, one at a time), the global header timer
+  // (study time with no task, today + this week, undo, sync), and the phone layout. The separate Garden view was removed.
   const BASE = 'http://localhost:8765/';
   const results = [], errors = [];
   const check = (n, ok, info = '') => results.push((ok ? 'PASS ' : 'FAIL ') + n + (info ? ' — ' + info : ''));
@@ -64,36 +64,31 @@ async page => {
     // cap
     await back(P, 300); await P.click('#tmr [data-act=tm-stop]'); await P.waitForTimeout(200);
     check('a timer left running is capped at 4h', ((await task(P, 'One-off task')).m || {})[td] === 4 * 3600 && /capped at 4h/.test(await P.textContent('#toast span')));
-    // deleted task stops the timer
+    // deleted task: the timer carries on as plain study time
     await P.evaluate(() => { const id = addTask('Temp', dayOff(0)); tmStart(id); dropTasks([id]); render(); });
-    check('deleting the task clears its timer', await P.locator('#tmr').count() === 0 && await P.evaluate(() => !ui.tmr));
-    // garden
-    await P.click('[data-act=td-view][data-v=garden]'); await P.waitForTimeout(250);
-    check('Garden switch next to List / Board / Mind map', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent).join())) === 'List,Board,Mind map,Garden');
-    check('garden: one plant per repeating task only', (await P.$$eval('.gd-name', x => x.map(y => y.textContent).join())) === 'Read 20 pages');
-    check('garden: header shows invested today (all tasks)', /4h 10m/.test(await P.textContent('.gd-tot b')));
-    let st = await P.getAttribute('.gd-card', 'data-stage');
-    check('garden: 10 minutes → Seed, watered today', st === '0' && await P.locator('.gd-card.wet').count() === 1 && /Watered today/.test(await P.textContent('.gd-status')));
-    check('garden: progress shows time to the next stage', /5m to Sprout/.test(await P.textContent('.gd-next')));
-    const stages = await P.evaluate(() => { const t = { h: {}, m: {} }; return [0, 15, 60, 180, 600, 1500, 5000].map(min => { t.m = { '2026-01-01': min * 60 }; return gdStage(t); }).join(); });
-    check('stages: Seed 0, Sprout 15m, Seedling 1h, Bush 3h, Tree 10h, Fruit tree 25h', stages === '0,1,2,3,4,5,5');
-    check('each ticked day adds 10 minutes of growth', await P.evaluate(() => gdMins({ m: {}, h: { a: 1, b: 1, c: 0 } }) === 20));
-    // Done in the garden ticks it
-    await P.click('.gd-card [data-act=td-ck]'); await P.waitForTimeout(250);
-    t = await task(P, 'Read 20 pages');
-    check('garden Done ticks it (moves to next date, +10m growth)', t.h[td] === 1 && t.due > td && await P.getAttribute('.gd-card', 'data-stage') === '1');
-    check('after ticking: "Done today" instead of the Done button', await P.locator('.gd-card .gd-doneday').count() === 1 && await P.locator('.gd-card [data-act=td-ck]').count() === 0);
-    // thirsty: nothing for 3+ days; never loses growth
-    await P.evaluate(() => { const id = tasks().find(x => x.t === 'Read 20 pages').id, x = S.meta.tasks[id]; x.m = { [dayOff(-5)]: 7200 }; x.h = { [dayOff(-6)]: 1 }; x.u = Date.now(); render(); });
-    check('thirsty after 3 days: droops but keeps its stage', await P.locator('.gd-card.dry').count() === 1 && await P.getAttribute('.gd-card', 'data-stage') === '2' && /Thirsty/.test(await P.textContent('.gd-status')));
-    await P.click('.gd-card [data-act=tm-start]'); await P.waitForTimeout(250);
-    check('starting a session perks it up (growing now)', await P.locator('.gd-card.dry').count() === 0 && await P.locator('.gd-card.on').count() === 1 && /Growing now/.test(await P.textContent('.gd-status')));
-    check('garden card shows live Stop', await P.locator('.gd-card [data-act=tm-stop] [data-tm-live]').count() === 1);
-    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-garden.png' });
+    check('deleting the task keeps the timer going as Study time', await P.evaluate(() => !!ui.tmr && !ui.tmr.kid) && (await P.textContent('#tmr .tm-name')) === 'Study time');
     await P.evaluate(() => { ui.tmr = null; saveUi(); render(); });
-    // empty garden
-    await P.evaluate(() => { tasks().forEach(t => { if (t.r) touchTask(t.id, x => repSet(x, '')); }); render(); });
-    check('empty garden explains how to plant', /Nothing planted yet/.test(await P.textContent('.gd')));
+    // global timer in the header: no task needed, today + this week
+    const tdTot = await P.evaluate(() => tmToday());
+    check('header timer shows today\'s total', await P.locator('.tmh:visible').count() === 1 && (await P.textContent('.tmh:visible b')) === await P.evaluate(() => tmFmt(tmToday())));
+    await P.click('.tmh:visible'); await P.waitForTimeout(250);
+    check('timer panel: Today, This week and Mon–Sun bars', await P.locator('#dlg .tmd-tot b').count() === 2 && await P.locator('#dlg .tmd-week li').count() === 7 && await P.locator('#dlg .tmd-week li.td').count() === 1);
+    check('timer panel: optional task picker, Study time by default', (await P.inputValue('#f_tmk')) === '' && await P.locator('#f_tmk option').count() > 1);
+    await P.click('#dlg [data-r=start]'); await P.waitForTimeout(250);
+    check('start with no task: bar says Study time, header shows the live clock', (await P.textContent('#tmr .tm-name')) === 'Study time' && await P.locator('.tmh.on:visible').count() === 1);
+    await back(P, 20); await P.click('#tmr [data-act=tm-stop]'); await P.waitForTimeout(250);
+    check('stop logs study time for today (not on any task)', await P.evaluate(t => tmToday() - t === 1200 && Object.values(S.meta.tlog[dayOff(0)]).reduce((a, x) => a + x.s, 0) === 1200, tdTot));
+    check('study time counts in this week\'s total', await P.evaluate(() => tmWeek() >= tmToday()));
+    await P.click('#toast button'); await P.waitForTimeout(200);
+    check('undo removes the logged study time', await P.evaluate(t => tmToday() === t, tdTot));
+    check('sync: study time from two devices adds up; newest copy of a device wins', await P.evaluate(() => { const d = '2026-01-05', m = mergeMeta(normMeta({ tlog: { [d]: { a: { s: 60, u: 5 } } } }), normMeta({ tlog: { [d]: { a: { s: 90, u: 9 }, b: { s: 120, u: 6 } } } }));
+      S.meta.tlog = m.tlog; return tlogDay(d) === 210; }));
+    await P.evaluate(() => { delete S.meta.tlog['2026-01-05']; });
+    // no separate Garden view any more
+    check('view switch is List / Board / Mind map (no Garden)', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent).join())) === 'List,Board,Mind map');
+    await P.evaluate(() => { ui.tdView = 'garden'; render(); });
+    check('an old saved Garden view opens the List', await P.locator('.td-row').count() > 0 && await P.locator('.gd-card').count() === 0);
+    await P.evaluate(() => { ui.tmr = null; saveUi(); render(); });
     // sync: logged time travels with the task
     const ok = await P.evaluate(() => { const id = tasks().find(x => x.t === 'One-off task').id, mine = S.meta.tasks[id];
       const older = normMeta({ tasks: { [id]: { t: mine.t, due: mine.due, done: 0, at: mine.at, u: mine.u - 5000 } } });
@@ -103,16 +98,16 @@ async page => {
     await ctx.close(); }
 
   // phone
-  { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mobApp: true, tdView: 'garden' }, { hasTouch: true, isMobile: true });
+  { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mobApp: true }, { hasTouch: true, isMobile: true });
     await P.evaluate(() => { ['Read', 'LeetCode', 'Design'].forEach((n, i) => { const a = addTask(n, dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.m = { [dayOff(0)]: i * 4000 }; }); }); go('todo'); });
     await P.waitForTimeout(300);
     check('phone: view switch fits (no page overflow)', await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    check('phone: plants in one column', await P.evaluate(() => { const c = [...document.querySelectorAll('.gd-card')].map(x => Math.round(x.getBoundingClientRect().left)); return new Set(c).size === 1; }));
-    await P.locator('.gd-card', { hasText: 'Read' }).locator('[data-act=tm-start]').tap(); await P.waitForTimeout(400);
+    check('phone: header timer + tree count fit next to the title', await P.locator('.mob-bar .tmh:visible').count() === 1 && await P.locator('.mob-bar .stk:visible').count() === 1);
+    await P.locator('.td-row', { hasText: 'Read' }).first().locator('[data-act=tm-start]').tap(); await P.waitForTimeout(400);
     const pos = await P.evaluate(() => { const b = $('#tmr').getBoundingClientRect(), tb = $('.mob-tabs') ? $('.mob-tabs').getBoundingClientRect() : { top: innerHeight }, t = $('#toast').getBoundingClientRect(); return { above: b.bottom <= tb.top + 1, toast: t.bottom <= b.top + 1, w: b.width }; });
     check('phone: timer bar sits above the tab bar, full width', pos.above && pos.w > 340, JSON.stringify(pos));
     check('phone: toast shows above the timer bar', pos.toast, JSON.stringify(pos));
-    check('phone: last plant can scroll clear of the timer bar', await P.evaluate(() => { scrollTo(0, 1e6); const c = [...document.querySelectorAll('.gd-card')].pop().getBoundingClientRect(); return c.bottom <= $('#tmr').getBoundingClientRect().top + 1; }));
+    check('phone: last row can scroll clear of the timer bar', await P.evaluate(() => { scrollTo(0, 1e6); const c = [...document.querySelectorAll('.td-row')].pop().getBoundingClientRect(); return c.bottom <= $('#tmr').getBoundingClientRect().top + 1; }));
     await P.waitForTimeout(300); await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-garden-phone.png' });
     await ctx.close(); }
 

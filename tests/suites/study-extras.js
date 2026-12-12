@@ -70,41 +70,58 @@ async page => {
     await ctx.close();
   }
 
-  // streak in the top corner + growth path + idle auto-stop
-  { const { ctx, P } = await mk({ width: 1440, height: 900 }, { theme: 'notebook' });
+  // growth streak in the header: weekdays grow the plant (seed → tree), a missed weekday is a dot, Sat / Sun optional (flowers / fruit)
+  const atTime = async (vp, u, when, opts) => { const r = await mk(vp, u, opts); await r.P.clock.setFixedTime(new Date(when)); await r.P.evaluate(() => render()); return r; };
+  const WED = '2026-12-09T10:00:00', SAT = '2026-12-12T10:00:00';
+  { const { ctx, P } = await atTime({ width: 1440, height: 900 }, { theme: 'notebook' }, WED);
     await P.evaluate(() => go('sec-sb')); await P.waitForTimeout(300);
     const chip = () => P.locator('.stk:visible').first();
-    const num = async () => (await chip().locator('>b').textContent()).trim();
-    check('streak chip in the top corner, 0 with an empty pot, not lit', await chip().isVisible() && await num() === '0' && await P.locator('.stk.lit:visible').count() === 0 && await chip().locator('.stk-now .gd-pl').evaluate(g => !g.innerHTML.trim()));
+    const num = async () => (await chip().locator('.stk-n').textContent()).trim();
+    const li = i => chip().locator('.wkr li').nth(i);
+    const rowMatches = () => P.evaluate(() => { const s = streakInfo(), li = [...[...document.querySelectorAll('.stk')].find(e => e.offsetWidth).querySelectorAll('.wkr li')];
+      return li.length === 7 && s.week.every((w, i) => li[i].classList.contains(w.wk ? (w.on ? 'on' : 'rest') : w.on ? 'on' : w.miss ? 'miss' : 'open') && (w.miss ? !!li[i].querySelector('.wkr-dot') : !li[i].querySelector('.wkr-dot'))); });
+    check('chip in the header: 0 trees (dimmed), not lit', await chip().isVisible() && await num() === '0' && await P.locator('.stk-tr.zero:visible').count() === 1 && await P.locator('.stk.lit:visible').count() === 0);
     check('chip sits with the right-hand header icons', await P.evaluate(() => { const c = [...document.querySelectorAll('.stk')].find(e => e.offsetWidth).getBoundingClientRect(), g = $('#ghRefresh').getBoundingClientRect(); return c.left > innerWidth / 2 && Math.abs(c.top + c.height / 2 - (g.top + g.height / 2)) < 6; }));
-    check('chip shows this week as 7 plant pots (no dots)', await chip().locator('.stk-w .stk-ic').count() === 7 && await chip().locator('.stk-w .stk-ic.td').count() === 1 && await chip().locator('.stk-w i').count() === 0);
-    // history: done yesterday and the 2 days before; a gap; older run of 5
-    await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.m = {}; x.h = {}; [1, 2, 3].forEach(i => x.h[dayOff(-i)] = 1); [5, 6, 7, 8, 9].forEach(i => x.m[dayOff(-i)] = 600); x.m[dayOff(-10)] = 30; }); render(); });
-    check('streak counts from yesterday while today is not done yet (3), not lit', await num() === '3' && await P.locator('.stk.lit:visible').count() === 0);
-    check('day 3 of the streak shows a Seedling', /Seedling/.test(await chip().getAttribute('title')));
-    check('streak info: best run 5, under a minute does not count', await P.evaluate(() => { const s = streakInfo(); return s.n === 3 && s.best === 5 && !actOn(s.a[dayOff(-10)]); }));
-    check('this week: a plant on each active day', await P.evaluate(() => { const s = streakInfo(); return [...document.querySelectorAll('.stk')].find(e => e.offsetWidth).querySelectorAll('.stk-w .stk-ic.on').length === s.week.filter(w => w.on).length; }));
-    check('plant per streak day: seed, sprout, seedling, bush, young tree, tree, fruit tree, then seed again', await P.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8, 14, 15].map(n => stkPlant(n)[0]).join() === 'Seed,Sprout,Seedling,Bush,Young tree,Tree,Fruit tree,Seed,Fruit tree,Seed' && stkPlant(0) === null));
+    check('Wednesday, nothing done: Mon + Tue are dots, today the goal, Sat / Sun optional (no dot)', await rowMatches() && await chip().locator('.wkr li.miss').count() === 2 && await chip().locator('.wkr li.td.open').count() === 1 && await chip().locator('.wkr li.rest').count() === 2 && await chip().locator('.wkr .wkr-dot').count() === 2);
+    // history (dates around Wed 9 Dec 2026): Tue 1 – Fri 4 timer, Sat 5 + Sun 6 ticked, Mon 7 missed, Tue 8 ticked, Mon 30 Nov only 30 s
+    await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.h = { '2026-12-05': 1, '2026-12-06': 1, '2026-12-08': 1 }; x.m = { '2026-12-01': 600, '2026-12-02': 600, '2026-12-03': 600, '2026-12-04': 600, '2026-11-30': 30 }; }); render(); });
+    check('5 active weekdays → 1 tree; weekend days and under a minute do not count', await P.evaluate(() => { const s = streakInfo(); return s.n === 5 && s.trees === 1 && !s.ord['2026-12-05'] && !s.ord['2026-12-06'] && !s.ord['2026-11-30']; }) && await num() === '1');
+    check('a missed weekday does not reset: Fri 4 = Plant (4th), Tue 8 = Tree (5th)', await P.evaluate(() => { const s = streakInfo(); return s.ord['2026-12-04'] === 4 && s.ord['2026-12-08'] === 5 && !s.ord['2026-12-07']; }) && /Tree/.test(await li(1).getAttribute('title')) && await li(1).evaluate(e => e.classList.contains('tree')));
+    check('stages per active weekday: seed, sprout, seedling, plant, tree, then seed again', await P.evaluate(() => [1, 2, 3, 4, 5, 6, 10, 11].map(n => stkPlant(n)[0]).join() === 'Seed,Sprout,Seedling,Plant,Tree,Seed,Tree,Seed' && stkPlant(0) === null));
+    check('chip week row matches the history (Mon 7 a dot)', await rowMatches() && await li(0).evaluate(e => e.classList.contains('miss')));
+    check('today not done yet: the next stage is the goal (Seed of tree 2)', /today: Seed/.test(await li(2).getAttribute('title')) && await P.locator('.stk.lit:visible').count() === 0);
     // a plain Plans task done today counts
     await P.evaluate(() => { const id = addTask('Plain', dayOff(0)); touchTask(id, x => { x.done = Date.now(); }); render(); });
-    check('finishing any Plans task today lights it and extends to 4', await num() === '4' && await P.locator('.stk.lit:visible').count() === 1);
+    check('finishing any Plans task today: lit, today grows a Seed', await P.locator('.stk.lit:visible').count() === 1 && await li(2).evaluate(e => e.classList.contains('on')) && /Seed/.test(await li(2).getAttribute('title')));
     await P.evaluate(() => { const t = tasks().find(x => x.t === 'Plain'); dropTasks([t.id]); render(); });
-    // timer: a minute on the clock counts, live
-    await P.evaluate(() => { tmStart(tasks().find(x => x.t === 'Read 20 pages').id); ui.tmr.at = Date.now() - 90000; ui.tmr.la = Date.now(); saveUi(); });
-    await P.waitForTimeout(800);
-    check('a running timer past 1 minute counts for today (live)', await num() === '4');
-    check('no trees before 7 days in a row', await chip().locator('.stk-trees').count() === 0);
+    await P.evaluate(() => { tmStart(tasks().find(x => x.t === 'Read 20 pages').id); ui.tmr.at = Date.now() - 90000; ui.tmr.la = Date.now(); saveUi(); render(); });
+    check('a running timer past 1 minute counts for today', await P.locator('.stk.lit:visible').count() === 1 && await P.evaluate(() => streakInfo().n === 6));
+    await P.evaluate(() => { ui.tmr = null; saveUi(); render(); });
+    await P.evaluate(() => { const id = addTask('Plain2', dayOff(0)); touchTask(id, x => { x.done = Date.now(); }); render(); });
     // details dialog
     await chip().click(); await P.waitForTimeout(250);
-    check('tap opens the week details', /4 days in a row/.test(await P.textContent('#dlg .stk-big')) && /Best: 5 days/.test(await P.textContent('#dlg .stk-big')));
-    check('details: Mon–Sun, each with its plant and stage name', await P.locator('#dlg .stk-week li').count() === 7 && (await P.$$eval('#dlg .stk-week li>span:first-child', x => x.map(y => y.textContent).join())) === 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' && await P.locator('#dlg .stk-week li .stk-ic').count() === 7 && /Bush/.test(await P.textContent('#dlg .stk-week li.td')));
-    check('details: next tree countdown', /Next tree in 3 days/.test(await P.textContent('#dlg .stk-big')));
-    check('details: 4-week calendar, 7 columns, plants on active days', await P.locator('#dlg .stk-grid i').count() === 28 && await P.locator('#dlg .stk-grid span').count() === 7 && await P.locator('#dlg .stk-grid i.on .gd-svg').count() === await P.locator('#dlg .stk-grid i.on').count());
-    await P.click('#dlg [data-r=garden]'); await P.waitForTimeout(300);
-    check('details: Open garden goes to Plans → Garden', await P.evaluate(() => route().v === 'todo' && ui.tdView === 'garden'));
-    check('garden cards show the growth path (6 stages, current ringed)', await P.locator('.gd-card .gd-path li').count() === 6 && await P.locator('.gd-card .gd-path li.cur').count() === 1 && /stage \d of 6/.test(await P.getAttribute('.gd-card .gd-path', 'aria-label')));
-    // idle: no activity for 5+ minutes → stops and logs only up to the last activity
-    await P.evaluate(() => { const r = ui.tmr; r.at = Date.now() - 20 * 60000; r.acc = 0; r.la = Date.now() - 8 * 60000; saveUi(); });
+    check('details: trees grown + where the plant is', /1 tree grown/.test(await P.textContent('#dlg .stk-big')) && /Seed \(1 of 5\)/.test(await P.textContent('#dlg .stk-big')) && /4 more weekdays to the next tree/.test(await P.textContent('#dlg .stk-big')));
+    check('details: Mon–Sun row, Sat / Sun marked optional', await P.locator('#dlg .wkr-big li').count() === 7 && (await P.$$eval('#dlg .wkr-big .wkr-d', x => x.map(y => y.textContent).join())) === 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' && (await P.$$eval('#dlg .wkr-big li.wk small', x => x.map(y => y.textContent).join())) === 'optional,optional');
+    check('details: progress bar to the next tree (1 of 5)', (await P.getAttribute('#dlg .stk-bar', 'aria-valuenow')) === '1' && (await P.getAttribute('#dlg .stk-bar', 'aria-valuemax')) === '5');
+    check('details: last weekend shows flowers (Sat) and fruit (Sun) on the plant', await P.locator('#dlg .stk-grid i[title^="2026-12-05"] .gd-deco circle[fill="#f28fb3"]').count() > 0 && await P.locator('#dlg .stk-grid i[title^="2026-12-06"] .gd-deco circle[fill="#e0533d"]').count() > 0);
+    check('details: 4-week calendar — dots on missed weekdays only, nothing on skipped weekends', await P.locator('#dlg .stk-grid i').count() === 28 && await P.locator('#dlg .stk-grid i.miss .wkr-dot').count() === await P.locator('#dlg .stk-grid i.miss').count() && await P.locator('#dlg .stk-grid i.rest .wkr-dot').count() === 0 && await P.locator('#dlg .stk-grid i.rest').count() > 0 && /2026-12-07 · missed/.test(await P.locator('#dlg .stk-grid i.miss').last().getAttribute('title')));
+    check('details: no Open garden button', await P.locator('#dlg [data-r=garden]').count() === 0);
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
+    check('desktop: the week lives in the header (no extra card on the Study page)', await P.evaluate(() => { go('sec-sb'); return !document.querySelector('.gds') && !document.querySelector('.wkg'); }));
+    await ctx.close(); }
+
+  // weekend: optional — skipping is no miss, doing something adds flowers (Sat) without growing a stage
+  { const { ctx, P } = await atTime({ width: 1440, height: 900 }, { theme: 'notebook' }, SAT);
+    await P.evaluate(() => { const a = addTask('Read', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.h = { '2026-12-07': 1, '2026-12-08': 1, '2026-12-09': 1, '2026-12-10': 1, '2026-12-11': 1 }; }); render(); });
+    const chip = P.locator('.stk:visible').first(), sat = chip.locator('.wkr li').nth(5);
+    check('Saturday, not done: optional (no dot, not "today not done"), Fri grew a tree', await sat.evaluate(e => e.classList.contains('rest') && !e.querySelector('.wkr-dot')) && /weekend: optional, adds flowers/.test(await chip.getAttribute('title')) && !/today not done/.test(await chip.getAttribute('title')) && (await chip.locator('.stk-n').textContent()) === '1');
+    await P.evaluate(() => { const t = tasks().find(x => x.t === 'Read'); touchTask(t.id, x => { x.h[dayOff(0)] = 1; }); render(); });
+    check('Saturday done: flowers on the tree, lit, no new stage or tree', await sat.evaluate(e => e.classList.contains('on') && e.querySelectorAll('.gd-deco circle[fill="#f28fb3"]').length > 0) && await P.locator('.stk.lit:visible').count() === 1 && await P.evaluate(() => streakInfo().n === 5 && streakInfo().trees === 1));
+    await ctx.close(); }
+
+  // idle: no activity for 5+ minutes → stops and logs only up to the last activity
+  { const { ctx, P } = await mk({ width: 1440, height: 900 }, { theme: 'notebook' });
+    await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => repSet(x, 'd')); tmStart(a); const r = ui.tmr; r.at = Date.now() - 20 * 60000; r.acc = 0; r.la = Date.now() - 8 * 60000; saveUi(); });
     await P.waitForTimeout(900);
     const t = await P.evaluate(() => tasks().find(x => x.t === 'Read 20 pages'));
     check('idle 5 min: timer stops by itself', await P.evaluate(() => !ui.tmr) && await P.locator('#tmr').count() === 0);
@@ -118,39 +135,54 @@ async page => {
     await P.click('#tmr [data-act=tm-pause]'); await P.evaluate(() => { ui.tmr.at = Date.now() - 60 * 60000; ui.tmr.acc = 0; ui.tmr.la = Date.now() - 50 * 60000; saveUi(); });
     await P.reload(); await P.waitForTimeout(900);
     check('reopened after being away: stops and logs up to the last activity (10m)', await P.evaluate(() => !ui.tmr) && /logged 10m/.test(await P.textContent('#toast span')));
-    check('no Today\'s garden strip on the Study page', await P.evaluate(() => { go('sec-sb'); return !document.querySelector('.gds'); }));
     await ctx.close(); }
 
-  for (const w of [1100, 820]) {
+  for (const w of [820, 1000, 1100, 1200, 1280, 1400, 1500]) {
     const { ctx, P } = await mk({ width: w, height: 800 }, { theme: 'notebook' });
+    await P.evaluate(() => { const a = addTask('Read', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.h = {}; for (let i = 1; i < 12; i++) x.h[dayOff(-i)] = 1; }); render(); });
     await P.waitForTimeout(200);
-    const r = await P.evaluate(() => { const v = [...document.querySelectorAll('.stk')].filter(e => e.offsetWidth); if (v.length !== 1) return 'count ' + v.length; const c = v[0].getBoundingClientRect();
-      const hits = [...document.querySelectorAll('.top button, .top h1 span:not(.stk-slot), .top .overall')].filter(e => !v[0].contains(e) && e.offsetWidth).filter(e => { const b = e.getBoundingClientRect(); return b.left < c.right - 1 && b.right > c.left + 1 && b.top < c.bottom - 1 && b.bottom > c.top + 1; });
-      return hits.length ? 'overlaps ' + hits.map(h => h.id || h.className).join() : 'ok'; });
-    check(`${w}px: one streak chip, not overlapping other header items`, r === 'ok', r);
+    const r = await P.evaluate(() => { const v = [...document.querySelectorAll('.stk')].filter(e => e.offsetWidth); if (v.length !== 1) return 'chips ' + v.length;
+      const els = [...document.querySelectorAll('.top button, .top .overall, #appTitle')].filter(e => e.offsetWidth), hits = [];
+      els.forEach((a, i) => els.slice(i + 1).forEach(b => { if (a.contains(b) || b.contains(a)) return; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (x.left < y.right - 1 && x.right > y.left + 1 && x.top < y.bottom - 1 && x.bottom > y.top + 1) hits.push((a.id || a.className) + ' × ' + (b.id || b.className)); }));
+      const nav = [...document.querySelectorAll('.top nav.views')].find(x => x.offsetWidth);
+      return hits.length ? 'overlaps ' + hits.join(', ') : nav && nav.scrollWidth > nav.clientWidth + 1 ? 'tabs cut off' : document.documentElement.scrollWidth > innerWidth ? 'page overflow' : 'ok'; });
+    check(`${w}px header: one streak chip with the week, nothing overlapping or cut off`, r === 'ok' && await P.locator('.stk:visible .wkr-chip li').count() === 7, r);
     await ctx.close();
   }
 
-  // trees: every 7 days in a row grows one
-  { const { ctx, P } = await mk({ width: 1440, height: 900 }, { theme: 'notebook' });
-    await P.evaluate(() => { const a = addTask('Read', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.h = {}; for (let i = 0; i < 16; i++) x.h[dayOff(-i)] = 1; }); render(); });
+  // trees: every 5 active weekdays grows one; 4 trees = 1 tree field
+  { const { ctx, P } = await atTime({ width: 1440, height: 900 }, { theme: 'notebook' }, WED);
+    const setDays = n => P.evaluate(n => { const id = (tasks().find(x => x.t === 'Read') || {}).id || addTask('Read', dayOff(0)); touchTask(id, x => { repSet(x, 'd'); x.h = {}; for (let i = 0, c = 0; c < n; i++) { const d = dayOff(-i); if (!isWkend(d)) { x.h[d] = 1; c++; } } }); render(); }, n);
     const chip = P.locator('.stk:visible').first();
-    check('16 days in a row → 2 trees in the chip, day 16 is a Sprout', (await chip.locator('.stk-trees b').textContent()) === '2' && /Sprout/.test(await chip.getAttribute('title')) && /2 trees grown/.test(await chip.getAttribute('title')));
+    await setDays(11);
+    check('11 active weekdays → chip shows 2 trees; today is a Seed', (await chip.locator('.stk-n').textContent()) === '2' && /2 trees grown · Seed/.test(await chip.getAttribute('title')));
     await chip.click(); await P.waitForTimeout(250);
-    check('details: Trees grown 2, with 2 trees drawn', /Trees grown: 2/.test(await P.textContent('#dlg')) && await P.locator('#dlg .stk-forest .gd-svg').count() === 2);
+    check('details: 2 trees grown, 2 trees drawn', /2 trees grown/.test(await P.textContent('#dlg')) && await P.locator('#dlg .stk-cnt>div:first-child .stk-forest>.gd-svg').count() === 2);
     await P.screenshot({ path: '/tmp/prep-tracker-shots/streak-trees.png' });
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
+    await setDays(20); await chip.click(); await P.waitForTimeout(250);
+    check('20 active weekdays → 4 trees = 1 tree field', await P.evaluate(() => { const s = streakInfo(); return s.trees === 4 && s.fields === 1 && s.loose === 0; }) && await P.locator('#dlg .stk-cnt>div:last-child .stk-forest>.fld-svg').count() === 1);
     await ctx.close(); }
 
-  { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', mobApp: true }, { hasTouch: true, isMobile: true });
+  { const { ctx, P } = await atTime({ width: 390, height: 844 }, { theme: 'notebook', mobApp: true }, WED, { hasTouch: true, isMobile: true });
     await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.h = { [dayOff(-1)]: 1 }; }); ui.mHome = true; go('sec-sb'); });
     await P.waitForTimeout(400);
-    check('phone home: streak chip in the top bar (compact)', await P.locator('.mob-bar .stk:visible').count() === 1 && (await P.locator('.mob-bar .stk:visible >b').textContent()) === '1');
+    check('phone home: top bar shows the tree count only', await P.locator('.mob-bar .stk:visible').count() === 1 && (await P.locator('.mob-bar .stk:visible .stk-n').textContent()) === '0' && await P.locator('.mob-bar .wkr-chip li:visible').count() === 0);
+    check('phone home: This week card above General Notes, names shown', await P.locator('.mob-body .wkg:visible').count() === 1 && await P.locator('.mob-body .wkr small:visible').count() === 7 && await P.evaluate(() => document.querySelector('.mob-body .wkg').compareDocumentPosition(document.querySelector('.mob-gn')) & 4));
     check('phone home: no sideways overflow', await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await P.locator('.mob-body .wkg-h').tap(); await P.waitForTimeout(300);
+    check('phone: tapping the card opens the details', await P.locator('#dlg[open] .wkr-big').count() === 1);
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
     await P.locator('.mob-bar .stk:visible').tap(); await P.waitForTimeout(300);
-    check('phone: tap opens the week details', await P.locator('#dlg[open] .stk-week').count() === 1);
+    check('phone: tapping the tree count opens the details', await P.locator('#dlg[open] .wkr-big').count() === 1);
     await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
     await P.evaluate(() => go('data')); await P.waitForTimeout(300);
     check('phone: not shown on inner pages with a Back button', await P.locator('.mob-bar .stk:visible').count() === 0 || await P.locator('.mob-back').count() === 0);
+    await ctx.close(); }
+
+  { const { ctx, P } = await mk({ width: 393, height: 852 }, { theme: 'neetcode' });
+    await P.waitForTimeout(300);
+    check('classic phone header: app name still visible next to the timer and tree count', await P.evaluate(() => { const t = $('#appTitle').getBoundingClientRect(); return t.width >= 60 && document.documentElement.scrollWidth <= innerWidth; }));
     await ctx.close(); }
 
   check('no JS errors', errors.length === 0, errors.slice(0, 2).join(' | '));

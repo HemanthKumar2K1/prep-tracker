@@ -270,7 +270,6 @@ html body.tm-on #toast{bottom:84px}
 body.tm-on #main{padding-bottom:64px}
 @media (prefers-reduced-motion:reduce){.tm-dot{animation:none}}
 /* habit garden */
-#main[data-v="todo"][data-tdv="garden"]>.layout{max-width:1100px}
 .gd-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:4px 2px 14px}
 .gd-head>div:first-child{display:flex;flex-direction:column}.gd-head b{font-size:1.05rem}.gd-head span{color:var(--muted);font-size:.85rem}
 .gd-tot{text-align:right;display:flex;flex-direction:column}.gd-tot b{font-size:1.5rem;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -289,20 +288,47 @@ body.tm-on #main{padding-bottom:64px}
 .gd-path{display:flex;gap:4px;list-style:none;margin:2px 0 0;padding:0}.gd-path li{width:8px;height:8px;border-radius:50%;background:var(--sunk);border:1px solid color-mix(in srgb,#4f8f4a 35%,transparent)}
 .gd-path li.on{background:#5fae62;border-color:#5fae62}.gd-path li.cur{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px #4f8f4a}
 
-.stk-slot{display:inline-flex}.stk-in-h1{display:none}
-@media (max-width:999px){.brand>.stk-slot{display:none!important}.stk-in-h1{display:inline-flex;margin-left:auto;font-size:1rem;letter-spacing:0}.stk-in-h1 .stk{height:32px}}
-.stk{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;font-size:.9rem;flex:none}
-.stk:hover{border-color:color-mix(in srgb,#4f8f4a 55%,var(--line))}.stk>b{font-variant-numeric:tabular-nums;min-width:.6em}
+.stk-slot,.tmh-slot{display:inline-flex}.stk-in-h1{display:none}
+@media (max-width:999px){.brand>:is(.stk-slot,.tmh-slot){display:none!important}.stk-in-h1{display:inline-flex;font-size:1rem;letter-spacing:0;margin-left:6px}.tmh-slot.stk-in-h1{margin-left:auto}.stk-in-h1 :is(.stk,.tmh){height:32px}}
+.stk{display:inline-flex;align-items:center;gap:2px;height:38px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;font-size:.9rem;flex:none}
+.stk:hover{border-color:color-mix(in srgb,#4f8f4a 55%,var(--line))}.stk b{font-variant-numeric:tabular-nums;min-width:.6em}
+.stk-part{display:inline-flex;align-items:center;gap:1px}.stk-tr{margin-left:6px;padding-left:6px;border-left:1px solid var(--line)}.stk-tr.zero{opacity:.55}.stk-tr .stk-ic{width:24px;height:24px}
 .stk-ic{display:inline-grid;place-items:center;flex:none}.stk-ic .gd-svg{width:100%;height:100%;overflow:visible}.stk-ic .gd-drops,.stk-ic .gd-shadow{display:none}
-.stk-now{width:26px;height:26px}.stk:not(.lit) .stk-now{filter:saturate(.35);opacity:.8}
-.stk-trees{display:inline-flex;align-items:center;gap:1px;font-size:.82rem;margin-left:2px}.stk-trees b{font-variant-numeric:tabular-nums}
-.stk-w{display:inline-flex;gap:1px;margin-left:5px;padding-left:6px;border-left:1px solid var(--line)}.stk-w .stk-ic{width:21px;height:21px;border-radius:5px}.stk-trees .stk-ic{width:22px;height:22px}
-.stk-ic.miss{opacity:.45}.stk-ic.fut{opacity:.22}.stk-ic.td{background:color-mix(in srgb,#5fae62 16%,transparent)}
-@media (max-width:1199px){.stk-w{display:none}}
-.mob-bar-r .stk{height:34px;padding:0 8px 0 4px;font-size:.85rem}.mob-bar-r .stk-now{width:24px;height:24px}
+.wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;list-style:none;margin:0;padding:0;text-align:center}
+.wkr li{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:9px;padding:3px 0;min-width:0}
+.wkr .wkr-d{font-size:.62rem;color:var(--muted)}.wkr small{font-size:.6rem;color:var(--muted);line-height:1.15}
+.wkr .stk-ic{width:34px;height:34px}.wkr li.open .stk-ic{opacity:.25}.wkr li.open small{opacity:.55}.wkr li.td{background:color-mix(in srgb,#5fae62 14%,transparent)}
+.wkr li.td.open .stk-ic{opacity:.6;outline:1.5px dashed color-mix(in srgb,#5fae62 65%,transparent);outline-offset:-1px;border-radius:8px}.wkr li.on small{color:#4f8f4a;font-weight:650}.wkr li.tree small::after{content:" ✓"}
+.wkr li.rest .stk-ic{opacity:.16}.wkr li.rest small{opacity:.5}.wkr li.wk.on small{color:#c4577f}
+.wkr-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.55;display:block}
+.wkr-chip{display:inline-flex;gap:0}.wkr-chip li{padding:0}.wkr-chip .wkr-d,.wkr-chip small{display:none}.wkr-chip .stk-ic{width:22px;height:26px}.wkr-chip li.td{background:none}.wkr-chip li.td .stk-ic{background:color-mix(in srgb,#5fae62 16%,transparent);border-radius:7px}.wkr-chip li.td.open .stk-ic{outline-width:1px}
+.wkr-big .stk-ic{width:42px;height:42px}.wkr-big small{font-size:.66rem}
+.stk-bar{height:6px;border-radius:9px;background:color-mix(in srgb,var(--line) 80%,transparent);margin:8px 2px 12px;overflow:hidden}.stk-bar i{display:block;height:100%;background:#5fae62;border-radius:inherit}
+.stk-grid i.miss{display:grid;place-items:center}.stk-grid i.miss .wkr-dot{width:5px;height:5px}
+.wkg{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 10px 6px;margin:0 0 12px;cursor:pointer}.wkg:hover{border-color:color-mix(in srgb,#4f8f4a 55%,var(--line))}
+.wkg-h{display:flex;align-items:center;gap:2px 8px;flex-wrap:wrap;width:100%;border:0;background:none;padding:0 2px 6px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wkg-h>b{font-size:.92rem}.wkg-sub{font-size:.74rem;color:var(--muted);flex-basis:100%;order:3}.wkg-cnt{margin-left:auto;display:inline-flex;gap:3px;align-items:center;font-size:.85rem;font-weight:700}.wkg-cnt .stk-ic{width:22px;height:22px}
+.tmh{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit;font-size:.88rem;flex:none;margin-right:6px}
+.tmh svg{width:17px;height:17px;color:var(--muted)}.tmh b{font-variant-numeric:tabular-nums}.tmh.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tmh:hover{border-color:var(--accent)}
+.mob-bar-r .tmh{height:34px;padding:0 9px;font-size:.82rem;margin-right:4px}
+@media (max-width:359px){.mob-bar-r .tmh:not(.on) b{display:none}}
+@media (min-width:1000px) and (max-width:1499px){.top .wkr-chip .stk-ic{width:17px;height:22px}.top .stk{padding:0 8px 0 4px}.top .stk-tr{margin-left:4px;padding-left:4px}.top .tmh:not(.on) b{display:none}.top .tmh{padding:0 10px}html body .wrap>header.top>.overall{flex:0 1 210px!important;min-width:100px!important}html body .wrap>header.top>nav.views{flex-shrink:0!important}}
+@media (max-width:599px){.top h1:has(input.inl) :is(.tmh-slot,.stk-slot){display:none}.top .wkr-chip{display:none}.top .stk-tr{margin:0;padding:0;border:0}.top .tmh:not(.on) b{display:none}.top .tmh{padding:0 9px}.top h1 #appTitle{min-width:72px}}
+.tmd h3{margin:0 0 10px}.tmd-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tmd-tot>div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.tmd-tot span{font-size:.78rem;color:var(--muted)}.tmd-tot b{font-size:1.4rem;font-variant-numeric:tabular-nums;color:var(--accent)}
+.tmd-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;list-style:none;margin:14px 0 6px;padding:0;height:120px;align-items:end}
+.tmd-week li{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;font-size:.72rem;color:var(--muted)}
+.tmd-week i{width:70%;min-height:3px;border-radius:5px 5px 2px 2px;background:color-mix(in srgb,var(--accent) 70%,transparent);max-height:74px}.tmd-week li.td i{background:var(--accent)}.tmd-week li.td span{color:var(--ink);font-weight:700}.tmd-week li.fut{opacity:.4}
+.tmd-week small{font-size:.66rem;font-variant-numeric:tabular-nums;min-height:1em}
+.tmd-now{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:.95rem}.tmd-now b{font-variant-numeric:tabular-nums}
+.tmd .foot .btn svg{width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+#tmr .tm-name{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left}
+.mob-bar-r .stk{height:34px;padding:0 8px 0 4px;font-size:.82rem}@media (max-width:599px){.mob-bar-r .wkr-chip{display:none}.mob-bar-r .stk-tr{margin:0;padding:0;border:0}}@media (min-width:600px){.mob-body .wkg-slot{display:none}}
 .stk-dlg h4{margin:16px 0 8px;font-size:.85rem;color:var(--muted);font-weight:700}
 .stk-big{display:flex;align-items:center;gap:12px}.stk-hero{width:64px;height:64px}.stk-big:not(.lit) .stk-hero{filter:saturate(.4)}
 .stk-big b{display:block;font-size:1.2rem}.stk-big small{color:var(--muted);font-size:.85rem}
+.stk-path{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;margin:0;padding:0;text-align:center}.stk-path li{display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.35;padding:4px 0;border-radius:10px}.stk-path li.on{opacity:1}.stk-path li.cur{background:color-mix(in srgb,#5fae62 16%,transparent)}.stk-path .stk-ic{width:38px;height:38px}.stk-path small{font-size:.64rem;color:var(--muted);line-height:1.15}.stk-path li.cur small{color:#4f8f4a;font-weight:700}
+.stk-cnt{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stk-cnt h5{margin:0 0 4px;font-size:.8rem;color:var(--muted);font-weight:650}.stk-cnt h5 b{color:var(--ink);font-size:1rem;margin-left:4px}.stk-cnt h5 small{margin-left:2px}.stk-empty{opacity:.25}.stk-forest .fld-svg{width:44px;height:44px}
 .stk-forest{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px}.stk-forest .gd-svg{width:34px;height:34px}.stk-forest .gd-drops,.stk-forest .gd-shadow{display:none}.stk-forest b{font-size:.85rem;color:var(--muted);margin-left:4px}
 .stk-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;list-style:none;margin:0;padding:0;text-align:center}
 .stk-week li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.75rem;color:var(--muted);padding:4px 0;border-radius:10px}
@@ -325,6 +351,7 @@ body.tm-on #main{padding-bottom:64px}
 @media (max-width:760px){
   #tmr{left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:none}
   html body.tm-on #toast{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+  body.tm-on::after{content:"";display:block;height:calc(150px + env(safe-area-inset-bottom,0px))}
   .gd-list{grid-template-columns:1fr}.gd-svg{width:88px;height:88px}
   .td-views{overflow-x:auto;max-width:100%}.td-view{padding:6px 9px}
 }
@@ -2748,7 +2775,7 @@ body.bulk-on .wrap,body.bulk-on .sv-mid{padding-bottom:120px!important}
   html body .wrap>header.top>.views{order:2;margin:0 auto 0 0!important}
   html body .wrap>header.top>.overall{order:3}
   html body .wrap>header.top>.brand>#sync,html body .wrap>header.top>.brand>#ghRefresh,html body .wrap>header.top>.brand>#dispBtn{order:4;flex:none}
-  html body .wrap>header.top>.brand>.stk-slot{order:4;flex:none}
+  html body .wrap>header.top>.brand>:is(.stk-slot,.tmh-slot){order:4;flex:none}
   html body .wrap>header.top>.top-tools{order:5}
   html body .wrap>header.top :is(#sync,#ghRefresh,#dispBtn,.top-ico){border:1px solid var(--line)!important;background:var(--surface)!important;box-shadow:none!important}
   html body .wrap>header.top :is(#sync,#ghRefresh,#dispBtn,.top-ico):hover{background:var(--sunk)!important;border-color:color-mix(in srgb,var(--muted) 40%,var(--line))!important}
@@ -3295,8 +3322,8 @@ html body .fm-tag-x{opacity:.85}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12l9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="appTitle" class="inl-t" data-act="ititle" tabindex="0" title="Click to rename">Preparation Tracker</span><span class="stk-slot stk-in-h1"></span></h1>
-      <span class="stk-slot"></span>
+      <h1><svg class="brand-logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 5-9.5 5-9.5-5z" fill="currentColor"/><path d="M2.5 12l9.5 5 9.5-5M2.5 16.5l9.5 5 9.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span id="appTitle" class="inl-t" data-act="ititle" tabindex="0" title="Click to rename">Preparation Tracker</span><span class="tmh-slot stk-in-h1"></span><span class="stk-slot stk-in-h1"></span></h1>
+      <span class="tmh-slot"></span><span class="stk-slot"></span>
       <button class="sync" id="sync" data-act="go-data" data-s="local" type="button" title="Saved on this device"><svg class="gh-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg><i></i><span id="syncTxt">Saved on this device</span></button>
       <button class="github-refresh" id="ghRefresh" data-act="ghrefresh" type="button" aria-label="Refresh from GitHub" title="Refresh from GitHub">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
@@ -3350,7 +3377,7 @@ const newId = p => p + Date.now().toString(36).slice(-4) + Math.random().toStrin
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {}, tasks: (m && m.tasks && typeof m.tasks === "object" && !Array.isArray(m.tasks) && m.tasks) || {}, kinds: (m && m.kinds && typeof m.kinds === "object" && !Array.isArray(m.kinds) && m.kinds) || {} });
+const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {}, tasks: (m && m.tasks && typeof m.tasks === "object" && !Array.isArray(m.tasks) && m.tasks) || {}, kinds: (m && m.kinds && typeof m.kinds === "object" && !Array.isArray(m.kinds) && m.kinds) || {}, tlog: (m && m.tlog && typeof m.tlog === "object" && !Array.isArray(m.tlog) && m.tlog) || {} });
 let S = { meta: normMeta(null), secs: {}, dirty: {} };
 let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true, theme: "neetcode" }, lsGet(LSUI, {}));
 const openI = new Set();
@@ -3447,6 +3474,12 @@ function mergeMeta(a, b) {
   out.kinds = {};
   const ka = a.kinds || {}, kb = b.kinds || {};
   new Set([...Object.keys(ka), ...Object.keys(kb)]).forEach(id => { const x = ka[id], y = kb[id], t = !x ? y : !y ? x : (y.u || 0) > (x.u || 0) ? y : x; if (t && typeof t === "object") out.kinds[id] = clone(t); });
+  // Study time (timer not tied to a task): per day, per device; newest edit of each device's entry wins, so devices add up.
+  out.tlog = {};
+  const la = a.tlog || {}, lb = b.tlog || {};
+  new Set([...Object.keys(la), ...Object.keys(lb)]).forEach(d => { const x = la[d] || {}, y = lb[d] || {}, o = {};
+    new Set([...Object.keys(x), ...Object.keys(y)]).forEach(dev => { const p = x[dev], q = y[dev], w = !p ? q : !q ? p : (q.u || 0) > (p.u || 0) ? q : p; if (w && typeof w === "object") o[dev] = { s: +w.s || 0, u: +w.u || 0 }; });
+    if (Object.keys(o).length) out.tlog[d] = o; });
   out.u = Math.max(a.u || 0, b.u || 0);
   return out;
 }
@@ -5781,7 +5814,7 @@ function tdRow(t, pill) {
     ${tmBtn(t)}<button type="button" class="td-more" data-act="td-menu" aria-haspopup="menu" aria-label="Actions: ${esc(t.t)}">${TD_MORE}</button>
   </li>`;
 }
-const tdView = () => ["map", "board", "garden"].includes(ui.tdView) ? ui.tdView : "list";
+const tdView = () => ["map", "board"].includes(ui.tdView) ? ui.tdView : "list";
 const tdFilter = () => ui.tdF !== "all" && kindById(ui.tdF) ? ui.tdF : "all";
 const tdShown = (t, f) => f === "all" || tdKind(t) === f;
 function todoHtml() {
@@ -5801,13 +5834,13 @@ function todoHtml() {
   const empty = !all.length ? `<div class="td-empty">${MI.todo}<b>Nothing planned yet</b><span>Type a task or a thought above and press Enter.</span></div>`
     : !shown ? `<div class="td-empty">${MI.todo}<b>Nothing here yet</b><span>Pick ${esc(tdKindLabel(f))} above to add one.</span></div>` : "";
   return `<div class="td">
-    <div class="td-head"><div class="td-ht"><h2>Plans</h2><div class="td-views" role="group" aria-label="View">${[["list", "List"], ["board", "Board"], ["map", "Mind map"], ["garden", "Garden"]].map(([v, l]) => `<button type="button" class="td-view" data-act="td-view" data-v="${v}" aria-pressed="${tdView() === v}">${l}</button>`).join("")}</div><button type="button" class="btn ghost td-kbtn" data-act="td-kinds" title="Add, rename, recolor, reorder or delete kinds">${MENU_SVG("kind")}Kinds</button></div><p>${openAll.length ? `${openAll.length} open${overAll ? ` · <b class="td-ov">${overAll} overdue</b>` : ""}` : all.length ? "All done" : "Tasks, things to consider, ideas"}${tmToday() || tmRun() ? ` · <span class="tm-today">Today: <b data-tm-today>${tmFmt(tmToday())}</b> invested</span>` : ""}</p></div>
+    <div class="td-head"><div class="td-ht"><h2>Plans</h2><div class="td-views" role="group" aria-label="View">${[["list", "List"], ["board", "Board"], ["map", "Mind map"]].map(([v, l]) => `<button type="button" class="td-view" data-act="td-view" data-v="${v}" aria-pressed="${tdView() === v}">${l}</button>`).join("")}</div><button type="button" class="btn ghost td-kbtn" data-act="td-kinds" title="Add, rename, recolor, reorder or delete kinds">${MENU_SVG("kind")}Kinds</button></div><p>${openAll.length ? `${openAll.length} open${overAll ? ` · <b class="td-ov">${overAll} overdue</b>` : ""}` : all.length ? "All done" : "Tasks, things to consider, ideas"}${tmToday() || tmRun() ? ` · <span class="tm-today">Today: <b data-tm-today>${tmFmt(tmToday())}</b> invested</span>` : ""}</p></div>
     <div class="td-add">
       <label class="td-in"><span class="sr-only">New ${esc(tdKindLabel(kind).toLowerCase())}</span><input id="td_in" type="text" placeholder="${esc(tdPh(kind))}" autocomplete="off" enterkeyhint="done" maxlength="300"></label>
       <div class="td-opts td-kinds" role="group" aria-label="Kind">${tdKinds().map(kchip).join("")}${kindTip()}${kind === "todo" ? "" : addBtn}</div>
       ${kind === "todo" ? `<div class="td-opts"><span class="td-opts-l">Due</span>${chip("", "No date")}${chip("today", "Today")}${chip("tomorrow", "Tomorrow")}<label class="td-chip td-pick${picked ? " on" : ""}"><span>${picked ? esc(tdDueLabel(dueSel)) : "Pick date"}</span><input type="date" id="td_date" aria-label="Pick a due date" value="${picked ? esc(dueSel) : ""}"></label><button type="button" class="td-chip td-repc" data-act="td-repc" aria-haspopup="menu" aria-pressed="${!!REP[ui.tdRep]}">${REP_SVG}${REP[ui.tdRep] || "Repeat"}</button>${addBtn}</div>` : ""}
     </div>
-    ${tdView() === "garden" ? gardenHtml() : tdView() === "map" ? mapHtml() : tdView() === "board" ? boardHtml() : `${all.length ? `<div class="td-filter" role="group" aria-label="Show">${fchip("all", "All")}${kindList().map(k => fchip(k.id, k.sec)).join("")}</div>` : ""}
+    ${tdView() === "map" ? mapHtml() : tdView() === "board" ? boardHtml() : `${all.length ? `<div class="td-filter" role="group" aria-label="Show">${fchip("all", "All")}${kindList().map(k => fchip(k.id, k.sec)).join("")}</div>` : ""}
     ${empty || grp("over", "Overdue") + grp("today", "Today") + grp("up", "Upcoming") + grp("none", "No date") + ks.map(k => grp(k.id, k.sec, 1)).join("")}
     ${by.done.length ? `<section class="td-grp td-g-done"><h3><button type="button" class="td-fold" data-act="td-fold" aria-expanded="${!!ui.tdShowDone}">${SV_ICON.chev}Done<span>${by.done.length}</span></button><button type="button" class="link td-clear" data-act="td-cleardone">Clear done</button></h3>${ui.tdShowDone ? `<ul class="td-list">${by.done.map(t => tdRow(t, f === "all" && tdKind(t) !== "todo")).join("")}</ul>` : ""}</section>` : ""}`}
   </div>`;
@@ -5977,7 +6010,16 @@ document.addEventListener("contextmenu", e => { if (e.target.closest && e.target
 /* ---------- Focus timer: one at a time, kept in ui (survives reloads and page changes). Stop logs the seconds on the task, per day
    (t.m = {date: seconds}), so they sync and can be undone. Time invested feeds the habit garden. ---------- */
 const TM_MAX = 4 * 3600, TM_KEEP = 120;
-const tmRun = () => { const r = ui.tmr; return r && S.meta.tasks[r.kid] ? r : null; };
+// A running timer, optionally for a task (r.kid). If its task is deleted it carries on as plain study time.
+const tmRun = () => { const r = ui.tmr; if (!r) return null; if (r.kid && !S.meta.tasks[r.kid]) delete r.kid; return r; };
+// Each device logs its own study time per day, so two devices never overwrite each other.
+const DEV = (() => { const k = "prep-tracker-device-v1"; let v = lsGet(k, ""); if (!v) { v = newId("d"); lsSet(k, v); } return v; })();
+const tlogDay = d => Object.values((S.meta.tlog || {})[d] || {}).reduce((a, x) => a + (+(x && x.s) || 0), 0);
+// All time on a day: study time + time logged on tasks (+ the running timer for today).
+const tmDayAll = d => tlogDay(d) + tasks().reduce((a, t) => a + tmDay(t, d), 0) + (d === dayOff(0) ? tmElapsed(tmRun()) : 0);
+const tmWeekDays = () => { const td = dayOff(0), mon = addDays(td, -((ymdDate(td).getDay() + 6) % 7)); return [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mon, i)); };
+const tmWeek = () => tmWeekDays().filter(d => d <= dayOff(0)).reduce((a, d) => a + tmDayAll(d), 0);
+const tmName = r => r && r.kid ? S.meta.tasks[r.kid].t : "Study time";
 const tmElapsed = r => r ? Math.max(0, Math.floor(((r.acc || 0) + (r.at ? Date.now() - r.at : 0)) / 1000)) : 0;
 function tmFmt(sec) { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
   return h ? `${h}h ${String(m).padStart(2, "0")}m` : m || !sec ? `${m}m` : `${sec}s`; }
@@ -5985,7 +6027,7 @@ const tmClock = sec => { const h = Math.floor(sec / 3600), m = Math.floor(sec % 
 const tmDay = (t, d) => +((t.m || {})[d || dayOff(0)] || 0);
 const tmTotal = t => Object.values(t.m || {}).reduce((a, b) => a + (+b || 0), 0);
 // Today's invested time over all tasks, including the timer that is running now.
-const tmToday = () => tasks().reduce((a, t) => a + tmDay(t), 0) + tmElapsed(tmRun());
+const tmToday = () => tmDayAll(dayOff(0));
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 const STOP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg>';
@@ -5994,9 +6036,9 @@ function tmBtn(t) {
   return repOn(t) ? `<button type="button" class="tm-btn" data-act="tm-start" aria-label="Start timer: ${esc(t.t)}" title="Start a focus timer">${PLAY_SVG}</button>` : "";
 }
 function tmStart(kid) {
-  const t = S.meta.tasks[kid]; if (!t) return;
-  const r = tmRun(); if (r && r.kid === kid) return; if (r) tmStop(true);
-  ui.tmr = { kid, at: Date.now(), acc: 0, la: Date.now() }; saveUi(); render(); toast("Timer started · " + t.t.slice(0, 40));
+  const t = kid ? S.meta.tasks[kid] : null; if (kid && !t) return;
+  const r = tmRun(); if (r && (r.kid || "") === (kid || "")) return; if (r) tmStop(true);
+  ui.tmr = Object.assign({ at: Date.now(), acc: 0, la: Date.now() }, kid ? { kid } : {}); saveUi(); render(); toast("Timer started · " + (t ? t.t.slice(0, 40) : "Study time"));
 }
 function tmPause() { const r = tmRun(); if (!r) return; if (r.at) { r.acc = (r.acc || 0) + Date.now() - r.at; r.at = 0; } else { r.at = Date.now(); r.la = r.at; } saveUi(); tmPaint(); }
 // Stop: log the time on the task for today (capped at 4h, in case it was left running). Under a minute is not logged.
@@ -6004,8 +6046,10 @@ function tmStop(quiet, why) {
   const r = tmRun(); ui.tmr = null; saveUi(); if (!r) { tmPaint(); return; }
   const sec = tmElapsed(r), kid = r.kid, log = Math.min(sec, TM_MAX);
   if (sec < 60) { render(); if (!quiet) toast(why ? why + " · under a minute, not logged" : "Under a minute, not logged"); return; }
-  planAct("Log " + tmFmt(log), () => touchTask(kid, x => { x.m = x.m || {}; const d = dayOff(0); x.m[d] = (+x.m[d] || 0) + log;
+  if (kid) planAct("Log " + tmFmt(log), () => touchTask(kid, x => { x.m = x.m || {}; const d = dayOff(0); x.m[d] = (+x.m[d] || 0) + log;
     const ks = Object.keys(x.m).sort(); ks.slice(0, Math.max(0, ks.length - TM_KEEP)).forEach(k => delete x.m[k]); }));
+  else planAct("Log " + tmFmt(log), () => touchMeta(m => { m.tlog = m.tlog || {}; const d = dayOff(0), o = m.tlog[d] = m.tlog[d] || {}; o[DEV] = { s: (+(o[DEV] || {}).s || 0) + log, u: Date.now() };
+    const ks = Object.keys(m.tlog).sort(); ks.slice(0, Math.max(0, ks.length - 400)).forEach(k => delete m.tlog[k]); }));
   render(); toast(`${why ? why + " · logged" : "Logged"} ${tmFmt(log)}${sec > TM_MAX ? " (capped at 4h)" : ""} · today ${tmFmt(tmToday())}`, true);
 }
 // The floating timer bar, shown on every page while a timer runs; updated every second without a full render.
@@ -6014,12 +6058,35 @@ function tmPaint() {
   document.body.classList.toggle("tm-on", !!r);
   if (!r) { if (bar) bar.remove(); if (ui.tmr) { ui.tmr = null; saveUi(); } return; }
   if (!bar) { bar = document.createElement("div"); bar.id = "tmr"; bar.setAttribute("role", "timer"); document.body.appendChild(bar); }
-  const t = S.meta.tasks[r.kid], sec = tmElapsed(r), paused = !r.at;
-  const html = `<span class="tm-dot${paused ? " paused" : ""}" aria-hidden="true"></span><span class="tm-name">${esc(t.t)}</span><b class="tm-clock" data-tm-live>${tmClock(sec)}</b>
+  const sec = tmElapsed(r), paused = !r.at;
+  const html = `<span class="tm-dot${paused ? " paused" : ""}" aria-hidden="true"></span><button type="button" class="tm-name" data-act="tm-dlg" title="Today and this week">${esc(tmName(r))}</button><b class="tm-clock" data-tm-live>${tmClock(sec)}</b>
     <button type="button" class="tm-ic" data-act="tm-pause" aria-label="${paused ? "Resume" : "Pause"} timer">${paused ? PLAY_SVG : PAUSE_SVG}</button><button type="button" class="tm-ic tm-stopb" data-act="tm-stop" aria-label="Stop timer and log the time">${STOP_SVG}</button>`;
-  if (bar.dataset.k !== r.kid + paused) { bar.innerHTML = html; bar.dataset.k = r.kid + paused; }
+  if (bar.dataset.k !== (r.kid || "") + paused) { bar.innerHTML = html; bar.dataset.k = (r.kid || "") + paused; }
   document.querySelectorAll("[data-tm-live]").forEach(e => { e.textContent = tmClock(sec); });
   document.querySelectorAll("[data-tm-today]").forEach(e => { e.textContent = tmFmt(tmToday()); });
+  tmhPaint();
+}
+/* The timer in the top bar: today's total when idle, the live clock when running. Opens the timer panel. */
+function tmhHtml() {
+  const r = tmRun(), on = !!r, sec = on ? tmElapsed(r) : 0;
+  return `<button type="button" class="tmh${on ? " on" : ""}${on && !r.at ? " paused" : ""}" data-act="tm-dlg" aria-label="${on ? `Timer ${r.at ? "running" : "paused"}: ${esc(tmName(r))}, ${tmClock(sec)}` : `Timer. Today ${tmFmt(tmToday())}, this week ${tmFmt(tmWeek())}`}" title="${on ? esc(tmName(r)) : `Today ${tmFmt(tmToday())} · this week ${tmFmt(tmWeek())}`}">
+    ${on ? `<span class="tm-dot${r.at ? "" : " paused"}" aria-hidden="true"></span><b>${tmClock(sec)}</b>` : `${TIMER_SVG}<b>${tmFmt(tmToday())}</b>`}</button>`;
+}
+function tmhPaint() { const h = tmhHtml(); document.querySelectorAll(".tmh-slot").forEach(el => { if (el._h !== h) { el.innerHTML = h; el._h = h; } }); }
+const TIMER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/></svg>';
+// Timer panel: start (study time or a task), pause / stop, and today + this week with a Mon–Sun breakdown.
+async function tmDlg() {
+  const r = tmRun(), days = tmWeekDays(), DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], td = dayOff(0), vals = days.map(d => d > td ? 0 : tmDayAll(d)), mx = Math.max(3600, ...vals);
+  const open = tasks().filter(t => !t.done && !t.k).sort((a, b) => (repOn(b) ? 1 : 0) - (repOn(a) ? 1 : 0) || (a.due || "9999").localeCompare(b.due || "9999"));
+  const pick = `<div class="fld"><label for="f_tmk">Working on</label><select id="f_tmk"><option value="">Study time (no task)</option>${open.map(t => `<option value="${t.id}"${ui.tmLast === t.id ? " selected" : ""}>${esc(t.t.slice(0, 60))}${repOn(t) ? " ↻" : ""}</option>`).join("")}</select><div class="hint">Pick a task to also grow its plant in the garden.</div></div>`;
+  const c = await openDlg(`<div class="tmd"><h3>Timer</h3>
+    <div class="tmd-tot"><div><span>Today</span><b data-tm-today>${tmFmt(tmToday())}</b></div><div><span>This week</span><b>${tmFmt(tmWeek())}</b></div></div>
+    <ol class="tmd-week" aria-label="This week by day">${days.map((d, i) => `<li class="${d === td ? "td" : ""}${d > td ? " fut" : ""}"><i style="height:${Math.round(vals[i] / mx * 100)}%"></i><span>${DN[i]}</span><small>${d > td ? "" : tmFmt(vals[i])}</small></li>`).join("")}</ol>
+    ${r ? `<p class="tmd-now"><span class="tm-dot${r.at ? "" : " paused"}"></span>${esc(tmName(r))} · <b data-tm-live>${tmClock(tmElapsed(r))}</b></p>` : pick}
+    <div class="foot"><button type="button" class="btn ghost" data-r="no">Close</button>${r ? `<button type="button" class="btn" data-r="pause">${r.at ? "Pause" : "Resume"}</button><button type="button" class="btn pri" data-r="stop">Stop and log</button>` : `<button type="button" class="btn pri" data-r="start">${PLAY_SVG}Start</button>`}</div></div>`,
+    (v, fin) => fin(v === "start" ? "start:" + $("#f_tmk", dlg).value : v));
+  if (!c || c === "no") return;
+  if (c === "pause") tmPause(); else if (c === "stop") tmStop(); else if (c.startsWith("start:")) { const k = c.slice(6); ui.tmLast = k; tmStart(k || null); }
 }
 /* Away for 5 minutes (no mouse, keys, touch or scroll, or the tab hidden): the timer stops by itself and logs only up to the
    last activity. The last-activity time is kept with the timer, so it also works after closing and reopening the app. */
@@ -6037,17 +6104,17 @@ function tmIdleCheck() {
 let tmMoveT = 0; addEventListener("pointermove", () => { const n = Date.now(); if (n - tmMoveT > 2000) { tmMoveT = n; tmActive(); } }, { passive: true });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tmActive(); });
 setInterval(() => { if (ui.tmr && !tmIdleCheck()) { tmPaint(); stkPaint(); } }, 500);
+setInterval(() => { if (!ui.tmr) tmhPaint(); }, 30000);
 
-/* ---------- Habit garden: one plant per repeating task. It grows with time invested (timer minutes) plus 10 minutes for every
-   day ticked done, so ticking without the timer still counts. Time today waters it; 3+ days without anything makes it droop
-   (it recovers with the next session or tick). Growth is never lost. ---------- */
-const GD_STAGES = [["Seed", 0], ["Sprout", 15], ["Seedling", 60], ["Bush", 180], ["Tree", 600], ["Fruit tree", 1500]];
-const gdMins = t => Math.floor(tmTotal(t) / 60) + 10 * Object.values(t.h || {}).filter(Boolean).length;
-function gdStage(t) { const m = gdMins(t); let i = 0; GD_STAGES.forEach(([, at], n) => { if (m >= at) i = n; }); return i; }
-function gdLast(t) { const ds = Object.keys(t.m || {}).filter(d => t.m[d] > 0).concat(Object.keys(t.h || {}).filter(d => t.h[d])); return ds.sort().pop() || ""; }
-const gdWatered = t => tmDay(t) > 0 || (t.h || {})[dayOff(0)] === 1 || (tmRun() || {}).kid === t.id;
-const gdDry = t => { const l = gdLast(t) || ymd(new Date(t.at || Date.now())); return !gdWatered(t) && l < dayOff(-2); };
-function plantSvg(st, scale) {
+/* ---------- Plant drawings (seed → tree), used by the growth streak. ---------- */
+// Weekend bonus on a plant: flowers (Saturday) or fruit (Sunday).
+function decoSvg(st, deco) {
+  if (!deco || st < 0) return "";
+  const at = st >= 4 ? [[46, 44], [72, 40], [62, 56], [52, 30], [80, 54], [40, 56]] : st === 3 ? [[48, 70], [72, 70], [60, 56], [60, 76]] : st === 2 ? [[52, 66], [68, 62], [60, 50]] : [[54, 72], [66, 70]];
+  return `<g class="gd-deco">${at.map(([x, y]) => deco === "fr" ? `<circle cx="${x}" cy="${y}" r="4.6" fill="#e0533d"/><circle cx="${x - 1.4}" cy="${y - 1.6}" r="1.2" fill="#fff" opacity=".55"/>`
+    : `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(r => `<circle cx="0" cy="-3.2" r="2.6" fill="#f28fb3" transform="rotate(${r})"/>`).join("")}<circle r="1.9" fill="#ffd45c"/></g>`).join("")}</g>`;
+}
+function plantSvg(st, scale, deco) {
   const leaf = (x, y, r, rot) => `<ellipse class="gd-leaf" cx="${x}" cy="${y}" rx="${r}" ry="${r * .48}" transform="rotate(${rot} ${x} ${y})"/>`;
   const parts = [
     `<ellipse class="gd-seed" cx="60" cy="88" rx="5" ry="3.4"/>`,
@@ -6058,80 +6125,87 @@ function plantSvg(st, scale) {
   ];
   parts.push(parts[4] + [[46, 44], [72, 40], [62, 56], [52, 30], [80, 54], [40, 56]].map(([x, y]) => `<circle class="gd-fruit" cx="${x}" cy="${y}" r="4.2"/>`).join(""));
   return `<svg class="gd-svg" viewBox="0 0 120 120" aria-hidden="true"><ellipse class="gd-shadow" cx="60" cy="116" rx="26" ry="3"/>
-    <g class="gd-pl">${st < 0 ? "" : scale && scale !== 1 ? `<g transform="translate(60 91) scale(${scale}) translate(-60 -91)">${parts[st]}</g>` : parts[st]}</g><path class="gd-soil" d="M38 91h44"/><path class="gd-pot" d="M36 92h48l-5 23H41z"/><rect class="gd-rim" x="33" y="88" width="54" height="7" rx="2.5"/>
+    <g class="gd-pl">${st < 0 ? "" : scale && scale !== 1 ? `<g transform="translate(60 91) scale(${scale}) translate(-60 -91)">${parts[st]}${decoSvg(st, deco)}</g>` : parts[st] + decoSvg(st, deco)}</g><path class="gd-soil" d="M38 91h44"/><path class="gd-pot" d="M36 92h48l-5 23H41z"/><rect class="gd-rim" x="33" y="88" width="54" height="7" rx="2.5"/>
     <g class="gd-drops"><path d="M22 34c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z"/><path d="M96 24c-2.4 3.2-3.2 4.8-3.2 6.4a3.2 3.2 0 0 0 6.4 0c0-1.6-.8-3.2-3.2-6.4z"/></g></svg>`;
 }
-function gdCard(t) {
-  const st = gdStage(t), m = gdMins(t), next = GD_STAGES[st + 1], prev = GD_STAGES[st][1], ss = repStats(t), r = tmRun(), on = r && r.kid === t.id;
-  const pct = next ? Math.min(100, Math.round((m - prev) / (next[1] - prev) * 100)) : 100, wat = gdWatered(t), dry = gdDry(t);
-  const status = on ? "Growing now" : wat ? "Watered today" : dry ? "Thirsty — a session will perk it up" : "Waiting for today";
-  return `<li class="gd-card${wat ? " wet" : ""}${dry ? " dry" : ""}${on ? " on" : ""}" data-kid="${t.id}" data-k="todo" data-stage="${st}">
-    <button type="button" class="gd-pic" data-act="td-menu" aria-haspopup="menu" aria-label="${esc(t.t)}: ${GD_STAGES[st][0]}. ${status}. Actions">${plantSvg(st)}</button>
-    <div class="gd-info"><b class="gd-name">${esc(t.t)}</b>
-      <span class="gd-stage">${GD_STAGES[st][0]}${ss.streak ? ` · 🔥${ss.streak}` : ""}</span>${gdPath(t)}
-      <div class="gd-bar" role="progressbar" aria-label="Growth to ${next ? next[0] : "full size"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-      <span class="gd-next">${next ? `${tmFmt((next[1] - m) * 60)} to ${next[0]}` : "Fully grown"}</span>
-      <span class="gd-time">Today <b${on ? " data-tm-today-task" : ""}>${tmFmt(tmDay(t) + (on ? tmElapsed(r) : 0))}</b> · Total ${tmFmt(tmTotal(t) + (on ? tmElapsed(r) : 0))}</span>
-      <span class="gd-status">${status}</span>
-      <div class="gd-acts">${on ? `<button type="button" class="btn tm-go on" data-act="tm-stop"><span data-tm-live>${tmClock(tmElapsed(r))}</span> Stop</button>` : `<button type="button" class="btn tm-go" data-act="tm-start">${PLAY_SVG}Start timer</button>`}
-        ${(t.h || {})[dayOff(0)] === 1 ? `<span class="gd-doneday">${TD_CK}Done today</span>` : `<button type="button" class="btn ghost" data-act="td-ck" aria-label="Mark as done: ${esc(t.t)}">${TD_CK}Done</button>`}</div>
-    </div></li>`;
-}
-// The 6 growth stages as a row of dots: reached ones filled, the current one ringed.
-function gdPath(t) {
-  const st = gdStage(t);
-  return `<ol class="gd-path" aria-label="Growth: ${GD_STAGES[st][0]}, stage ${st + 1} of ${GD_STAGES.length}">${GD_STAGES.map(([n], i) => `<li class="${i < st ? "on" : i === st ? "on cur" : ""}" title="${n}"><span class="sr-only">${n}${i === st ? " (now)" : i < st ? " (reached)" : ""}</span></li>`).join("")}</ol>`;
-}
-function gardenHtml() {
-  const list = tasks().filter(repOn).sort((a, b) => gdMins(b) - gdMins(a) || (a.at || 0) - (b.at || 0)), tot = tmToday(), wet = list.filter(gdWatered).length;
-  return `<div class="gd" aria-label="Habit garden">
-    <div class="gd-head"><div><b>Habit garden</b><span>${list.length ? `${wet} of ${list.length} watered today` : "Your repeating tasks grow here"}</span></div><div class="gd-tot"><span>Invested today</span><b data-tm-today>${tmFmt(tot)}</b></div></div>
-    ${list.length ? `<ul class="gd-list">${list.map(gdCard).join("")}</ul><p class="mm-hint">Plants grow with the time you put in (timer) and every day you tick. Growth is never lost; a plant left for 3 days just gets thirsty.</p>`
-      : `<div class="td-empty">${plantSvg(1)}<b>Nothing planted yet</b><span>Make a To do repeat (⋯ → Repeat…) and it sprouts here.</span></div>`}
-  </div>`;
-}
-
-/* ---------- Streak in the top corner: a day counts when you tick a habit, finish a Plans task, or log 1+ minute on the timer.
-   🔥 = days in a row (today counts once it is active; until then the streak from yesterday still shows). Dots = this week, Mon–Sun. ---------- */
+/* ---------- Growth streak. A day counts when you tick a habit, finish a Plans task, or log 1+ minute on the timer.
+   Each active weekday grows the plant one stage: seed, sprout, seedling, plant, tree. A missed weekday is just a dot: growth pauses
+   and carries on with the next active weekday (it never resets). Sat / Sun are optional: activity adds flowers (Sat) or fruit (Sun)
+   and skipping them is not a miss. 5 active weekdays = 1 tree; 4 trees = 1 field. The header shows this week + trees grown. ---------- */
 function actMap() {
   const a = {}, add = (d, k, n) => { if (!d) return; const x = a[d] = a[d] || { sec: 0, ticks: 0, done: 0 }; x[k] += n; };
   tasks().forEach(t => { Object.entries(t.h || {}).forEach(([d, v]) => { if (v) add(d, "ticks", 1); }); Object.entries(t.m || {}).forEach(([d, v]) => add(d, "sec", +v || 0)); if (t.done) add(ymd(new Date(t.done)), "done", 1); });
+  Object.keys(S.meta.tlog || {}).forEach(d => add(d, "sec", tlogDay(d)));
   const r = tmRun(); if (r) add(dayOff(0), "sec", tmElapsed(r));
   return a;
 }
 const actOn = x => !!x && (x.ticks > 0 || x.done > 0 || x.sec >= 60);
-// A streak grows one plant a week: day 1 seed … day 7 fruit tree, then a new seed. Every 7 days in a row = one tree grown.
-const STK_STAGES = [["Seed", 0, 1], ["Sprout", 1, 1], ["Seedling", 2, 1], ["Bush", 3, 1], ["Young tree", 4, .78], ["Tree", 4, 1], ["Fruit tree", 5, 1]];
-const stkPlant = run => run > 0 ? STK_STAGES[(run - 1) % 7] : null;
-const stkIcon = (run, cls) => { const p = stkPlant(run); return `<span class="stk-ic${cls ? " " + cls : ""}" aria-hidden="true">${p ? plantSvg(p[1], p[2]) : plantSvg(-1)}</span>`; };
-function runAt(a, d) { let n = 0; while (actOn(a[d]) && n < 3650) { n++; d = addDays(d, -1); } return n; }
+const STK_STAGES = [["Seed", 0, 1], ["Sprout", 1, 1], ["Seedling", 2, 1], ["Plant", 3, .85], ["Tree", 4, 1]], STK_N = STK_STAGES.length, STK_FIELD = 4;
+const isWkend = d => { const g = ymdDate(d).getDay(); return g === 0 || g === 6; };
+// A tree field: a patch of ground with a few trees.
+const FIELD_SVG = '<svg class="gd-svg fld-svg" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="98" rx="54" ry="12" fill="#a9d18e"/><ellipse cx="60" cy="96" rx="46" ry="8" fill="#8cc070"/>' + [[34, 70, .7], [86, 70, .7], [60, 62, 1]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-3" y="0" width="6" height="26" rx="2" fill="#8a5a3b"/><circle cx="0" cy="-6" r="17" fill="#5fae62"/><circle cx="-9" cy="2" r="11" fill="#4b9a52"/><circle cx="9" cy="2" r="11" fill="#4b9a52"/></g>`).join("") + '</svg>';
+// k = how many active weekdays so far (1, 2, …) → the stage that day reached.
+const stkPlant = k => k > 0 ? STK_STAGES[(k - 1) % STK_N] : null;
+// The plant drawing for a day: its stage, plus flowers on Saturday / fruit on Sunday.
+const stkSvg = (k, deco) => { const p = stkPlant(k); return p ? plantSvg(p[1], p[2], deco) : plantSvg(-1); };
+const TREE_IC = () => `<span class="stk-ic" aria-hidden="true">${plantSvg(4)}</span>`;
 function streakInfo() {
   const a = actMap(), td = dayOff(0), today = actOn(a[td]);
-  let n = 0, d = today ? td : dayOff(-1); while (actOn(a[d]) && n < 3650) { n++; d = addDays(d, -1); }
-  let best = 0, run = 0, prev = ""; Object.keys(a).filter(k => actOn(a[k])).sort().forEach(k => { run = prev && addDays(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; });
-  const now = ymdDate(td), mon = addDays(td, -((now.getDay() + 6) % 7)), week = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(mon, i); return { d, on: actOn(a[d]), run: d > td ? 0 : runAt(a, d), fut: d > td, today: d === td, x: a[d] || { sec: 0, ticks: 0, done: 0 } }; });
-  return { n, best: Math.max(best, n), today, week, a, trees: Math.floor(n / 7), toTree: 7 - n % 7 };
+  // Only weekdays grow the plant. Weekends are optional: activity there adds flowers (Sat) or fruit (Sun), a skipped one is no miss.
+  const days = Object.keys(a).filter(d => d <= td && actOn(a[d]) && !isWkend(d)).sort(), ord = {}; days.forEach((d, i) => { ord[d] = i + 1; });
+  const kAt = d => days.filter(x => x <= d).length, deco = d => ymdDate(d).getDay() === 6 ? "fl" : "fr";
+  const n = days.length, trees = Math.floor(n / STK_N), mon = addDays(td, -((ymdDate(td).getDay() + 6) % 7));
+  let proj = n; // today (not done yet) and the weekdays ahead show the stage they would grow
+  const week = [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(mon, i), fut = d > td, x = a[d] || { sec: 0, ticks: 0, done: 0 };
+    if (i >= 5) { const on = !fut && actOn(a[d]); return { d, wk: 1, on, k: on ? kAt(d) : proj, deco: deco(d), rest: !on, fut, today: d === td, x }; }
+    const on = !!ord[d], open = fut || (d === td && !on);
+    return { d, on, k: on ? ord[d] : open ? ++proj : 0, open, miss: !on && !open, fut, today: d === td, x }; });
+  const prog = n ? (n - 1) % STK_N + 1 : 0;
+  return { n, today, week, a, ord, kAt, deco, trees, fields: Math.floor(trees / STK_FIELD), loose: trees % STK_FIELD, prog, toTree: STK_N - n % STK_N };
 }
+const plu = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+function stkSummary(s) {
+  if (!s.n) return "Do something on a weekday (tick a habit, finish a task or run the timer) to plant a seed";
+  return `${stkPlant(s.n)[0]} (${s.prog} of ${STK_N}) · ${s.toTree === STK_N ? "a tree just grew!" : `${plu(s.toTree, "more weekday")} to the next tree`}${s.today ? "" : isWkend(dayOff(0)) ? ` · weekend: optional, adds ${ymdDate(dayOff(0)).getDay() === 6 ? "flowers" : "fruit"}` : " · today not done yet"}`;
+}
+// This week, Mon–Sun: the stage each active weekday reached, a dot for a missed weekday, faint stages ahead;
+// Sat / Sun are optional: flowers or fruit when active, nothing when skipped.
+function weekRow(s, cls) {
+  const DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  return `<ol class="wkr${cls ? " " + cls : ""}">${s.week.map((w, i) => { const p = stkPlant(w.k);
+    const nm = w.wk ? (w.deco === "fl" ? "Flowers" : "Fruit") : p ? p[0] : "";
+    const lbl = w.wk ? (w.on ? `${nm} on the ${p ? p[0].toLowerCase() : "pot"}` : "optional") : w.on ? `${p[0]}${w.k % STK_N === 0 ? ", tree grown" : ""}` : w.miss ? "missed" : w.today ? `today: ${p[0]}` : `${p[0]} ahead`;
+    const st = w.wk ? (w.on ? "on" : "rest") : w.on ? "on" : w.miss ? "miss" : "open";
+    const ic = w.miss ? `<i class="wkr-dot"></i>` : stkSvg(w.k, w.wk ? w.deco : "");
+    return `<li class="${st}${w.wk ? " wk" : ""}${w.today ? " td" : ""}${!w.wk && w.on && w.k % STK_N === 0 ? " tree" : ""}" title="${DN[i]} · ${lbl}"><span class="wkr-d" aria-hidden="true">${DN[i]}</span><span class="stk-ic" aria-hidden="true">${ic}</span><small aria-hidden="true">${w.miss ? "missed" : w.wk && !w.on ? "optional" : nm}</small><span class="sr-only">${DN[i]}: ${lbl}</span></li>`; }).join("")}</ol>`;
+}
+// Header chip: this week's growth + trees grown. On a narrow phone header only the trees show (the week is on the home screen).
 function streakChip() {
-  const s = streakInfo(), act = s.week.filter(w => w.on).length, p = stkPlant(s.n);
-  const tip = `${s.n}-day streak${p ? " · " + p[0] : ""}${s.trees ? ` · ${s.trees} tree${s.trees === 1 ? "" : "s"} grown` : ""} · this week ${act}/7`;
-  return `<button type="button" class="stk${s.today ? " lit" : ""}" data-act="streak" aria-label="Streak: ${s.n} day${s.n === 1 ? "" : "s"} in a row${p ? ", " + p[0] : ""}${s.today ? "" : ", today not done yet"}. ${s.trees} tree${s.trees === 1 ? "" : "s"} grown. This week ${act} of 7 days. Details" title="${esc(tip)}">
-    ${stkIcon(s.n, "stk-now")}<b>${s.n}</b>${s.trees ? `<span class="stk-trees" aria-hidden="true"><span class="stk-ic">${plantSvg(5)}</span><b>${s.trees}</b></span>` : ""}<span class="stk-w" aria-hidden="true">${s.week.map(w => stkIcon(w.on ? w.run : 0, `${w.on ? "on" : w.fut ? "fut" : "miss"}${w.today ? " td" : ""}`)).join("")}</span></button>`;
+  const s = streakInfo(), sum = stkSummary(s);
+  return `<button type="button" class="stk${s.today ? " lit" : ""}" data-act="streak" aria-label="Streak: ${plu(s.trees, "tree")} grown. This week ${s.week.filter(w => w.on && !w.wk).length} of 5 weekdays. ${esc(sum)}. Details" title="${esc(plu(s.trees, "tree") + " grown · " + sum)}">
+    ${weekRow(s, "wkr-chip")}<span class="stk-part stk-tr${s.trees ? "" : " zero"}">${TREE_IC()}<b class="stk-n">${s.trees}</b></span></button>`;
 }
-function stkPaint() { const h = streakChip(); document.querySelectorAll(".stk-slot").forEach(el => { if (el._h !== h) { el.innerHTML = h; el._h = h; } }); }
+function stkPaint() { const h = streakChip(); document.querySelectorAll(".stk-slot").forEach(el => { if (el._h !== h) { el.innerHTML = h; el._h = h; } });
+  const g = wkgHtml(); document.querySelectorAll(".wkg-slot").forEach(el => { if (el._h !== g) { el.innerHTML = g; el._h = g; } }); }
+// Phone home screen: the same week of growth as a card (the phone header has room for the tree count only).
+function wkgHtml() {
+  const s = streakInfo();
+  return `<div class="wkg${s.today ? " lit" : ""}" data-act="streak"><button type="button" class="wkg-h" data-act="streak" aria-label="This week's growth: ${esc(stkSummary(s))}. ${plu(s.trees, "tree")} grown. Details">
+      <b>This week</b><span class="wkg-cnt" aria-hidden="true">${TREE_IC()}${s.trees}</span><span class="wkg-sub">${esc(stkSummary(s))}</span></button>${weekRow(s)}</div>`;
+}
 function streakDlg() {
-  const s = streakInfo(), DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wkSec = s.week.reduce((t, w) => t + w.x.sec, 0), act = s.week.filter(w => w.on).length;
-  const start = addDays(s.week[0].d, -21), last = [...Array(28)].map((_, i) => { const d = addDays(start, i), fut = d > dayOff(0); return { d, on: actOn(s.a[d]), run: fut ? 0 : runAt(s.a, d), sec: (s.a[d] || {}).sec || 0, fut }; });
-  const p = stkPlant(s.n), forest = s.trees ? `<div class="stk-forest" aria-label="${s.trees} tree${s.trees === 1 ? "" : "s"} grown">${[...Array(Math.min(s.trees, 12))].map(() => plantSvg(5)).join("")}${s.trees > 12 ? `<b>+${s.trees - 12}</b>` : ""}</div>` : "";
-  openDlg(`<div class="stk-dlg"><div class="stk-big${s.today ? " lit" : ""}">${stkIcon(s.n, "stk-hero")}<div><b>${s.n} day${s.n === 1 ? "" : "s"} in a row${p ? ` · ${p[0]}` : ""}</b><small>${s.today ? "Today is done — nice." : s.n ? "Do one thing today to keep it growing." : "Tick a habit or run the timer to plant a seed."} ${s.n ? `${s.toTree === 7 ? "A new tree just grew!" : `Next tree in ${s.toTree} day${s.toTree === 1 ? "" : "s"}.`} ` : ""}Best: ${s.best} day${s.best === 1 ? "" : "s"}.</small></div></div>
-    <h4>Trees grown: ${s.trees}${s.trees ? "" : " — 7 days in a row grows one"}</h4>${forest}
-    <h4>This week · ${act} of 7 days · ${tmFmt(wkSec)} invested</h4>
-    <ol class="stk-week">${s.week.map((w, i) => `<li class="${w.on ? "on" : ""}${w.fut ? " fut" : ""}${w.today ? " td" : ""}"><span>${DN[i]}</span>${stkIcon(w.on ? w.run : 0, w.on ? "on" : w.fut ? "fut" : "miss")}<small>${w.fut ? "" : w.on ? stkPlant(w.run)[0] : w.today ? "today" : "missed"}</small><small class="stk-min">${w.x.sec >= 60 ? tmFmt(w.x.sec) : ""}</small><span class="sr-only">${w.on ? "active" : w.fut ? "coming" : w.today ? "not yet" : "missed"}</span></li>`).join("")}</ol>
+  const s = streakInfo(), DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wkSec = s.week.reduce((t, w) => t + w.x.sec, 0), act = s.week.filter(w => w.on && !w.wk).length, wkn = s.week.filter(w => w.on && w.wk).length, td = dayOff(0);
+  const start = addDays(s.week[0].d, -21), last = [...Array(28)].map((_, i) => { const d = addDays(start, i), wk = isWkend(d), fut = d > td, on = !fut && actOn(s.a[d]);
+    return { d, wk, on, k: wk ? (on ? s.kAt(d) : 0) : s.ord[d] || 0, deco: wk ? s.deco(d) : "", sec: (s.a[d] || {}).sec || 0, fut }; });
+  const row = (n, svg, lbl) => `<div class="stk-forest" aria-label="${n} ${lbl}">${n ? [...Array(Math.min(n, 12))].map(() => svg).join("") + (n > 12 ? `<b>+${n - 12}</b>` : "") : `<span class="stk-empty">${svg}</span>`}</div>`;
+  openDlg(`<div class="stk-dlg"><div class="stk-big${s.today ? " lit" : ""}"><span class="stk-ic stk-hero">${plantSvg(4)}</span><div><b>${plu(s.trees, "tree")} grown</b><small>${esc(stkSummary(s))}. ${plu(s.n, "active day")} in all.</small></div></div>
+    <h4>This week · ${act} of 5 weekdays${wkn ? ` + ${wkn} weekend day${wkn === 1 ? "" : "s"}` : ""} · ${tmFmt(wkSec)} invested</h4>${weekRow(s, "wkr-big")}
+    <div class="stk-bar" role="progressbar" aria-label="Growth to the next tree" aria-valuemin="0" aria-valuemax="${STK_N}" aria-valuenow="${s.prog}"><i style="width:${Math.round(s.prog / STK_N * 100)}%"></i></div>
+    <div class="stk-cnt"><div><h5>Trees <b>${s.loose}</b><small>/ ${STK_FIELD}</small></h5>${row(s.loose, plantSvg(4), "trees")}</div><div><h5>Tree fields <b>${s.fields}</b></h5>${row(s.fields, FIELD_SVG, "fields")}</div></div>
     <h4>Last 4 weeks</h4>
-    <div class="stk-grid" role="img" aria-label="${last.filter(x => x.on).length} active days in the last 4 weeks">${DN.map(n => `<span>${n[0]}</span>`).join("")}${last.map(x => `<i class="${x.on ? "on" : x.fut ? "fut" : "miss"}" title="${x.d}${x.on ? ` · ${stkPlant(x.run)[0]} · ${tmFmt(x.sec)}` : x.fut ? "" : " · missed"}">${x.on ? plantSvg(stkPlant(x.run)[1], stkPlant(x.run)[2]) : ""}</i>`).join("")}</div>
-    <p class="stk-note">A day counts when you tick a habit, finish a Plans task, or log a minute or more on the timer. Each day in a row grows the plant one step; 7 days grow a tree.</p>
-    <div class="foot"><button type="button" class="btn ghost" data-r="no">Close</button><button type="button" class="btn pri" data-r="garden">Open garden</button></div></div>`,
-    (r, fin) => { fin(r); if (r === "garden") { ui.tdView = "garden"; saveUi(); go("todo"); } });
+    <div class="stk-grid" role="img" aria-label="${last.filter(x => x.k).length} active days in the last 4 weeks">${DN.map(n => `<span>${n[0]}</span>`).join("")}${last.map(x => `<i class="${x.on ? "on" : x.fut ? "fut" : x.wk ? "rest" : "miss"}" title="${x.d}${x.on ? ` · ${x.wk ? (x.deco === "fl" ? "flowers" : "fruit") : stkPlant(x.k)[0]} · ${tmFmt(x.sec)}` : x.fut ? "" : x.wk ? " · weekend (optional)" : " · missed"}">${x.on ? stkSvg(x.k, x.deco) : x.fut || x.wk ? "" : `<b class="wkr-dot"></b>`}</i>`).join("")}</div>
+    <p class="stk-note">A day counts when you tick a habit, finish a Plans task, or log a minute or more on the timer. Each active weekday grows the plant one step: seed, sprout, seedling, plant, tree. A missed weekday is just a dot: the plant waits and keeps growing on your next active weekday. Saturday and Sunday are optional: activity there adds flowers (Sat) and fruit (Sun), and skipping them costs nothing. ${STK_N} active weekdays = 1 tree; ${STK_FIELD} trees = 1 tree field.</p>
+    <div class="foot"><button type="button" class="btn pri" data-r="no">Close</button></div></div>`, (r, fin) => fin(r));
 }
 
 /* Undo for Plans: every change to entries or kinds is recorded (what it changed, before and after). Undo puts back the "before"
@@ -6139,12 +6213,12 @@ function streakDlg() {
 const PLAN_UNDO_MAX = 30; let planUndo = [];
 const pStrip = x => { if (!x) return null; const c = Object.assign({}, x); delete c.u; return JSON.stringify(c); };
 function planAct(label, fn) {
-  const b = { t: clone(S.meta.tasks || {}), k: clone(S.meta.kinds || {}) }, uiB = { tdKind: ui.tdKind, tdF: ui.tdF };
+  const b = { t: clone(S.meta.tasks || {}), k: clone(S.meta.kinds || {}), l: clone(S.meta.tlog || {}) }, uiB = { tdKind: ui.tdKind, tdF: ui.tdF };
   const r = fn();
-  const a = { t: S.meta.tasks || {}, k: S.meta.kinds || {} }, ch = { t: {}, k: {} };
-  ["t", "k"].forEach(g => new Set([...Object.keys(b[g]), ...Object.keys(a[g])]).forEach(id => {
+  const a = { t: S.meta.tasks || {}, k: S.meta.kinds || {}, l: S.meta.tlog || {} }, ch = { t: {}, k: {}, l: {} };
+  ["t", "k", "l"].forEach(g => new Set([...Object.keys(b[g]), ...Object.keys(a[g])]).forEach(id => {
     if (pStrip(b[g][id]) !== pStrip(a[g][id])) ch[g][id] = { before: b[g][id] ? clone(b[g][id]) : null, after: a[g][id] ? clone(a[g][id]) : null }; }));
-  if (Object.keys(ch.t).length || Object.keys(ch.k).length) { planUndo.push({ label, ch, ui: uiB }); if (planUndo.length > PLAN_UNDO_MAX) planUndo.shift(); }
+  if (Object.keys(ch.t).length || Object.keys(ch.k).length || Object.keys(ch.l).length) { planUndo.push({ label, ch, ui: uiB }); if (planUndo.length > PLAN_UNDO_MAX) planUndo.shift(); }
   return r;
 }
 function undoLast() {
@@ -6157,6 +6231,9 @@ function undoLast() {
     Object.entries(e.ch.k).forEach(([id, c]) => { if (pStrip(m.kinds[id]) !== pStrip(c.after)) { kept++; return; }
       // a built-in kind with no record means "defaults"; a kind that didn't exist before is removed again
       m.kinds[id] = c.before ? Object.assign(clone(c.before), { u: now }) : KIND_DEF.some(d => d.id === id) ? { u: now } : { del: 1, u: now }; });
+    Object.entries(e.ch.l || {}).forEach(([d, c]) => { m.tlog = m.tlog || {}; const cur = m.tlog[d] = m.tlog[d] || {};
+      if (JSON.stringify(cur[DEV] || null) !== JSON.stringify((c.after || {})[DEV] || null)) { kept++; return; }
+      cur[DEV] = { s: +(((c.before || {})[DEV] || {}).s) || 0, u: now }; });
   });
   if (kindById(e.ui.tdKind)) ui.tdKind = e.ui.tdKind; if (e.ui.tdF === "all" || kindById(e.ui.tdF)) ui.tdF = e.ui.tdF; saveUi(); render();
   toast("Undone: " + e.label + (kept ? ` (${kept} changed since, kept as is)` : ""));
@@ -6282,7 +6359,7 @@ function mobTabsHtml(cur) {
   const n = tdOpenDue(), badge = `<b class="td-badge"${n ? "" : " hidden"}>${n > 99 ? "99+" : n}</b>`;
   return t("notes", MI.notes, NB() ? "Notes" : "Study", "mtab", 'data-t="notes"') + t("todo", MI.todo + badge, "Plans", "mtab", 'data-t="todo"') + t("search", SV_ICON.search, "Search", "mtab", 'data-t="search"') + t("revise", MI.revise, "Revise", "mtab", 'data-t="revise"') + t("more", MI.more, "More", "mtab", 'data-t="more"');
 }
-const mobBar = (title, back, right = "") => `<header class="mob-bar">${back ? `<button type="button" class="mob-back" data-act="mback" aria-label="Back to ${esc(back)}">${MI.back}<span>${esc(back)}</span></button>` : ""}<h1 class="mob-title${back ? " sm" : ""}">${esc(title)}</h1><div class="mob-bar-r">${back ? "" : `<span class="stk-slot"></span>`}${right}</div></header>`;
+const mobBar = (title, back, right = "") => `<header class="mob-bar">${back ? `<button type="button" class="mob-back" data-act="mback" aria-label="Back to ${esc(back)}">${MI.back}<span>${esc(back)}</span></button>` : ""}<h1 class="mob-title${back ? " sm" : ""}">${esc(title)}</h1><div class="mob-bar-r">${back ? "" : `<span class="tmh-slot"></span><span class="stk-slot"></span>`}${right}</div></header>`;
 const mobFab = (act, label) => `<button type="button" class="mob-fab" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}">${SV_ICON.plus}</button>`;
 function mobNoteRow(s, t, i) {
   const rev = isRev(i.id), done = isDone(i.id), prev = String(i.n || i.a || "").replace(/[#*`>\[\]_|-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90);
@@ -6298,6 +6375,7 @@ function mobHomeHtml(cur) {
     return `<div class="sv-secwrap mob-chw"><button type="button" class="mob-ch" data-act="sec" data-id="${s.id}" aria-current="${s.id === cur}"><span class="mob-ch-ic">${MI.folder}</span><span class="mob-ch-t"><b>${esc(s.name)}</b><small>${s.topics.length} topic${s.topics.length === 1 ? "" : "s"} · ${it.length} ${NB() ? "note" : "question"}${it.length === 1 ? "" : "s"}${NB() ? "" : ` · ${d} done`}</small></span>${SV_ICON.chev}</button></div>`; }).join("");
   return mobBar(appTitle(), "", `<button type="button" class="mob-ico mob-sync" data-act="view" data-v="data" data-s="${R.state}" aria-label="Storage and sync: ${esc(syncDetail())}" title="${esc(syncDetail())}">${MI.db}<i aria-hidden="true"></i></button>`) +
     `<div class="mob-body">
+      <div class="wkg-slot"></div>
       <button type="button" class="mob-card mob-gn" data-act="mgeneral">${SV_ICON.doc}<span><b>General Notes</b><small>${S.meta.notes ? esc(String(S.meta.notes).replace(/\s+/g, " ").slice(0, 60)) : "Notes that don’t belong to a chapter"}</small></span>${SV_ICON.chev}</button>
       <div class="mob-label">${NB() ? "Chapters" : "Sections"} <span>${secs.length}</span></div>
       <div class="mob-chs">${cards}</div>
@@ -6401,7 +6479,7 @@ function render() {
   if (mob) { document.body.classList.remove("focus", "sv3", "m-nb", "m-home"); renderMobile(r); }
   else if (r.v === "revise") renderRevise(); else if (r.v === "data") renderData(); else if (r.v === "todo") renderTodo(); else renderStudy(r.id);
   tdBadges();
-  tmPaint(); stkPaint();
+  tmPaint(); stkPaint(); tmhPaint();
   renderBulkBar();
   requestAnimationFrame(hlAll);
   const ta = $("#e_a"); if (ta) { autosize(ta); autosize($("#e_deep")); autosize($("#e_n")); autosize($("#e_resources")); autosize($("#e_f")); }
@@ -6729,7 +6807,7 @@ document.addEventListener("click", async e => {
     case "td-repc": { const c = await menu(b, "Repeat", repMenuItems(ui.tdRep || ""), "Repeat"); if (c == null) break; ui.tdRep = c.slice(4); saveUi(); render(); { const i = $("#td_in"); if (i) i.focus({ preventScroll: true }); } break; }
     case "td-ck": { const kid = b.closest("[data-kid]").dataset.kid; if (repOn(S.meta.tasks[kid])) { tdRepTick(kid); break; } const was = !!(S.meta.tasks[kid] || {}).done; planAct(was ? "Reopen" : "Done", () => touchTask(kid, t => { t.done = was ? 0 : Date.now(); })); render(); toast(was ? "Moved back to open" : "Done", true); break; }
     case "td-fold": ui.tdShowDone = !ui.tdShowDone; saveUi(); render(); break;
-    case "td-view": ui.tdView = ["map", "board", "garden"].includes(b.dataset.v) ? b.dataset.v : "list"; saveUi(); render(); break;
+    case "td-view": ui.tdView = ["map", "board"].includes(b.dataset.v) ? b.dataset.v : "list"; saveUi(); render(); break;
     case "mm-fold": ui.mmFold = ui.mmFold || {}; if (ui.mmFold[b.dataset.k]) delete ui.mmFold[b.dataset.k]; else ui.mmFold[b.dataset.k] = 1; saveUi(); render(); { const f = $(`.mm-fold[data-k="${b.dataset.k}"]`); if (f) f.focus({ preventScroll: true }); } break;
     case "mm-add": mmAdd(b.dataset.k); break;
     case "kind-menu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; kindMenu(b, b.dataset.k); break;
@@ -6737,6 +6815,7 @@ document.addEventListener("click", async e => {
     case "tm-start": tmStart(b.closest("[data-kid]").dataset.kid); break;
     case "tm-stop": tmStop(); break;
     case "tm-pause": tmPause(); break;
+    case "tm-dlg": tmDlg(); break;
     case "pl-undo": { const t = $("#toast"); t.classList.remove("on", "has-act"); undoLast(); break; }
     case "td-edit": await tdEditDlg(b.closest("[data-kid]").dataset.kid); break;
     case "td-menu": { if (Date.now() - (b._menuClosedAt || 0) < 300 || Date.now() - (b._mmDragged || 0) < 400) break; const kid = b.closest("[data-kid]").dataset.kid, t = S.meta.tasks[kid]; if (!t) break; const k = tdKind(t), leaf = b.classList.contains("mm-leaf");
