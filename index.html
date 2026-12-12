@@ -256,6 +256,8 @@ dialog::backdrop{background:rgba(8,14,12,.55)}
 
 #toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:22px;font-size:.92rem;font-weight:700;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:calc(100vw - 30px);text-align:center}
 #toast.on{opacity:1}
+#toast.has-act{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px}#toast.has-act.on{pointer-events:auto}
+.toast-undo{border:0;border-radius:999px;background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);font:inherit;font-weight:800;padding:6px 14px;min-height:32px;cursor:pointer}.toast-undo:hover{background:color-mix(in srgb,var(--bg) 28%,transparent)}
 
 @media (min-width:900px){
   .wrap{padding:22px 24px 60px}
@@ -3759,7 +3761,12 @@ function observeMarkdownDiagrams() {
 }
 /* ---------- small ui helpers ---------- */
 let toastT;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2600); }
+function toast(msg, undo) {
+  const t = $("#toast"); clearTimeout(toastT);
+  if (undo && planUndo.length) { t.innerHTML = `<span>${esc(msg)}</span><button type="button" class="toast-undo" data-act="pl-undo">Undo</button>`; t.classList.add("has-act"); }
+  else { t.textContent = msg; t.classList.remove("has-act"); }
+  t.classList.add("on"); toastT = setTimeout(() => t.classList.remove("on", "has-act"), undo ? 6000 : 2600);
+}
 const dlg = $("#dlg");
 function openDlg(html, wire) {
   return new Promise(res => {
@@ -5663,11 +5670,11 @@ function tdSubmit() {
   const i = $("#td_in"); if (!i) return;
   const p = tdParse(i.value, ui.tdKind);
   if (!p.t.trim()) { i.focus(); toast("Type something first"); return; }
-  addTask(p.t, p.k === "todo" ? tdResolveDue(ui.tdDue) : "", p.k); i.value = ""; if (p.k === "todo") ui.tdDue = ""; // a date is used up only by a To do
+  planAct("Add " + p.t.trim().slice(0, 40), () => addTask(p.t, p.k === "todo" ? tdResolveDue(ui.tdDue) : "", p.k)); i.value = ""; if (p.k === "todo") ui.tdDue = ""; // a date is used up only by a To do
   // Show what was added: if the filter hides that kind, switch to it.
   if (tdFilter() !== "all" && tdFilter() !== p.k) ui.tdF = p.k;
   saveUi(); render(); const n = $("#td_in"); if (n) n.focus();
-  if (p.k !== tdKindOk(ui.tdKind)) toast("Added to " + tdSec(p.k));
+  toast(p.k !== tdKindOk(ui.tdKind) ? "Added to " + tdSec(p.k) : "Added", true);
 }
 /* Alt+N from anywhere: add a task or thought to Plans without leaving the current screen. */
 async function planCapture() {
@@ -5691,9 +5698,9 @@ async function planCapture() {
     });
   dlg.classList.add("dlg-capture");
   const v = await p; dlg.classList.remove("dlg-capture"); if (!v) return;
-  addTask(v.t, v.k === "todo" ? tdResolveDue(due) : "", v.k);
+  planAct("Add " + v.t.trim().slice(0, 40), () => addTask(v.t, v.k === "todo" ? tdResolveDue(due) : "", v.k));
   if (route().v === "todo") render(); else tdBadges();
-  toast("Saved to Plans · " + tdSec(v.k));
+  toast("Saved to Plans · " + tdSec(v.k), true);
 }
 document.addEventListener("keydown", e => { if (e.target && e.target.id === "td_in" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); tdSubmit(); } });
 document.addEventListener("click", e => { const i = e.target && e.target.id === "td_date" ? e.target : null; if (i && i.showPicker) { try { i.showPicker(); } catch (x) {} } });
@@ -5743,13 +5750,15 @@ window.addEventListener("resize", () => { if ($(".mm")) mmLines(); });
 async function tdEditDlg(kid) {
   const t = S.meta.tasks[kid]; if (!t) return; const k = tdKind(t);
   const v = await formDlg(k === "todo" ? "Edit task" : "Edit " + tdKindLabel(k).toLowerCase(), [{ name: "t", label: k === "todo" ? "Task" : tdKindLabel(k), value: t.t }].concat(k === "todo" ? [{ name: "due", label: "Due date (optional)", type: "date", value: t.due || "" }] : []), "Save"); if (!v) return;
-  if (!v.t.trim()) { toast("It needs a name"); return; } touchTask(kid, x => { x.t = v.t.trim().slice(0, 300); if (k === "todo") x.due = v.due || ""; }); render();
+  if (!v.t.trim()) { toast("It needs a name"); return; } const before = pStrip(S.meta.tasks[kid]);
+  planAct("Edit", () => touchTask(kid, x => { x.t = v.t.trim().slice(0, 300); if (k === "todo") x.due = v.due || ""; })); render();
+  if (pStrip(S.meta.tasks[kid]) !== before) toast("Saved", true);
 }
 async function mmAdd(k) {
   if (!kindById(k)) return; const name = tdSec(k);
   const v = await formDlg("Add to " + name, [{ name: "t", label: k === "todo" ? "Task" : tdKindLabel(k), placeholder: tdPh(k) }].concat(k === "todo" ? [{ name: "due", label: "Due date (optional)", type: "date" }] : []), "Add");
   if (!v) return; if (!v.t.trim()) { toast("Type something first"); return; }
-  addTask(v.t, k === "todo" ? v.due || "" : "", k); render(); toast("Added to " + name);
+  planAct("Add " + v.t.trim().slice(0, 40), () => addTask(v.t, k === "todo" ? v.due || "" : "", k)); render(); toast("Added to " + name, true);
 }
 // Drag an entry (.dd-item: mind-map leaf or board card) onto another kind (.dd-zone: branch or column). Mouse/pen: starts after a small move. Touch: hold still ~350ms, then drag (a quick swipe still scrolls).
 let mmDrag = null;
@@ -5761,7 +5770,7 @@ function mmEnd(drop, up) {
   if (!d.on) return;
   if (up) d.leaf._mmDragged = Date.now(); // the click that follows a drop must not open the menu
   const k = drop && drop.dataset.k;
-  if (k && k !== d.k) { setKind(d.kid, k); render(); toast("Moved to " + tdSec(k)); }
+  if (k && k !== d.k) { planAct("Move to " + tdSec(k), () => setKind(d.kid, k)); render(); toast("Moved to " + tdSec(k), true); }
 }
 function mmStart(d, e) {
   d.on = true; d.leaf.classList.add("dragging"); document.body.classList.add("mm-dragging");
@@ -5806,6 +5815,33 @@ document.addEventListener("pointerdown", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && mmDrag && mmDrag.on) { e.preventDefault(); e.stopPropagation(); mmEnd(null); } }, true);
 document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".dd-item")) e.preventDefault(); });
+/* Undo for Plans: every change to entries or kinds is recorded (what it changed, before and after). Undo puts back the "before"
+   of each changed entry/kind, unless it has changed again since (e.g. from another device), which is kept. Restores sync as new edits. */
+const PLAN_UNDO_MAX = 30; let planUndo = [];
+const pStrip = x => { if (!x) return null; const c = Object.assign({}, x); delete c.u; return JSON.stringify(c); };
+function planAct(label, fn) {
+  const b = { t: clone(S.meta.tasks || {}), k: clone(S.meta.kinds || {}) }, uiB = { tdKind: ui.tdKind, tdF: ui.tdF };
+  const r = fn();
+  const a = { t: S.meta.tasks || {}, k: S.meta.kinds || {} }, ch = { t: {}, k: {} };
+  ["t", "k"].forEach(g => new Set([...Object.keys(b[g]), ...Object.keys(a[g])]).forEach(id => {
+    if (pStrip(b[g][id]) !== pStrip(a[g][id])) ch[g][id] = { before: b[g][id] ? clone(b[g][id]) : null, after: a[g][id] ? clone(a[g][id]) : null }; }));
+  if (Object.keys(ch.t).length || Object.keys(ch.k).length) { planUndo.push({ label, ch, ui: uiB }); if (planUndo.length > PLAN_UNDO_MAX) planUndo.shift(); }
+  return r;
+}
+function undoLast() {
+  const e = planUndo.pop(); if (!e) { toast("Nothing to undo"); return; }
+  let kept = 0; const now = Date.now();
+  touchMeta(m => {
+    m.tasks = m.tasks || {}; m.kinds = m.kinds || {}; m.off = m.off || {};
+    Object.entries(e.ch.t).forEach(([id, c]) => { if (pStrip(m.tasks[id]) !== pStrip(c.after)) { kept++; return; }
+      if (c.before) { m.tasks[id] = Object.assign(clone(c.before), { u: now }); delete m.off["k:" + id]; } else { delete m.tasks[id]; m.off["k:" + id] = now; } });
+    Object.entries(e.ch.k).forEach(([id, c]) => { if (pStrip(m.kinds[id]) !== pStrip(c.after)) { kept++; return; }
+      // a built-in kind with no record means "defaults"; a kind that didn't exist before is removed again
+      m.kinds[id] = c.before ? Object.assign(clone(c.before), { u: now }) : KIND_DEF.some(d => d.id === id) ? { u: now } : { del: 1, u: now }; });
+  });
+  if (kindById(e.ui.tdKind)) ui.tdKind = e.ui.tdKind; if (e.ui.tdF === "all" || kindById(e.ui.tdF)) ui.tdF = e.ui.tdF; saveUi(); render();
+  toast("Undone: " + e.label + (kept ? ` (${kept} changed since, kept as is)` : ""));
+}
 /* ---------- Managing kinds: the Kinds dialog, and the ⋯ on a section / column / branch ---------- */
 async function deleteKindDlg(id) {
   const k = kindById(id); if (!k || k.fixed) return false;
@@ -5816,8 +5852,8 @@ async function deleteKindDlg(id) {
     to = await pickDlg(`Delete “${k.n}”?`, `Its ${n} entr${n === 1 ? "y" : "ies"} will move to the kind you pick. Nothing is lost.`, "Move entries to", [{ opts: others }], "Delete kind");
     if (!to) return false;
   } else if (!(await confirmDlg(`Delete “${k.n}”?`, "It has no entries.", "Delete kind", true))) return false;
-  dropKind(id, to); render();
-  toast(`Deleted ${k.n}` + (n ? ` · ${n} moved to ${tdSec(to)}` : ""));
+  planAct("Delete kind " + k.n, () => dropKind(id, to)); render();
+  toast(`Deleted ${k.n}` + (n ? ` · ${n} moved to ${tdSec(to)}` : ""), true);
   return true;
 }
 function colorDlg(id) {
@@ -5829,15 +5865,15 @@ async function renameKindDlg(id) {
   const k = kindById(id); if (!k) return;
   const v = await formDlg("Rename kind", [{ name: "n", label: "Name", value: k.n }], "Save"); if (!v) return;
   const err = kindNameErr(v.n, id); if (err) { toast(err); return; }
-  renameKind(id, v.n); render(); toast("Renamed to " + v.n.trim());
+  planAct("Rename " + k.n, () => renameKind(id, v.n)); render(); toast("Renamed to " + v.n.trim(), true);
 }
 async function kindMenu(b, id) {
   const k = kindById(id); if (!k || k.fixed) return;
   const l = kindList().filter(x => !x.fixed), i = l.findIndex(x => x.id === id);
   const c = await menu(b, k.n, [["rename", "Rename", 0, "edit"], ["color", "Change color", 0, "kcolor"], i > 0 && ["kup", "Move earlier", 0, "up"], i < l.length - 1 && ["kdown", "Move later", 0, "down"], ["manage", "Manage kinds", 0, "kind"], ["kdel", "Delete kind", 1, "del"]], "Kind actions");
   if (c === "rename") renameKindDlg(id);
-  else if (c === "color") { const col = await colorDlg(id); if (col) { colorKind(id, col); render(); } }
-  else if (c === "kup" || c === "kdown") { moveKind(id, c === "kup" ? -1 : 1); render(); }
+  else if (c === "color") { const col = await colorDlg(id); if (col) { planAct("Color of " + k.n, () => colorKind(id, col)); render(); toast("Color changed", true); } }
+  else if (c === "kup" || c === "kdown") { planAct("Move " + k.n, () => moveKind(id, c === "kup" ? -1 : 1)); render(); toast("Moved " + k.n, true); }
   else if (c === "manage") kindsDlg();
   else if (c === "kdel") deleteKindDlg(id);
 }
@@ -5862,18 +5898,18 @@ async function kindsDlg() {
   const paint = () => { const d = $(".dl", dlg); if (!d) return; const a = document.activeElement, keep = a && a.dataset && a.dataset.r; d.innerHTML = html(); applyKindCss();
     const f = focusNew ? $("#f_knew", dlg) : keep ? dlg.querySelector(`[data-r="${keep}"]`) : null; if (f) f.focus(); focusNew = false; render(); };
   const commit = inp => { const id = inp.dataset.id, k = kindById(id); if (!k || inp.value.trim() === k.n) return;
-    const err = kindNameErr(inp.value, id); if (err) { toast(err); inp.value = k.n; return; } renameKind(id, inp.value); toast("Renamed to " + inp.value.trim()); render(); applyKindCss(); };
+    const err = kindNameErr(inp.value, id); if (err) { toast(err); inp.value = k.n; return; } planAct("Rename " + k.n, () => renameKind(id, inp.value)); toast("Renamed to " + inp.value.trim(), true); render(); applyKindCss(); };
   for (;;) {
     const r = await openDlg(html(), (r, fin, b) => {
       if (r === "no") return fin(null);
       if (r === "ok" || r === "add") { const a = document.activeElement;
         if (a && a.classList.contains("kd-name")) { commit(a); a.blur(); return; }
         const i = $("#f_knew", dlg); if (!i) return; const err = kindNameErr(i.value); if (err) { toast(err); i.focus(); return; }
-        addKind(i.value); toast("Added " + i.value.trim()); focusNew = true; paint(); return; }
+        planAct("Add kind " + i.value.trim(), () => addKind(i.value)); toast("Added " + i.value.trim(), true); focusNew = true; paint(); return; }
       const [op, id, c] = r.split(":");
       if (op === "pal") { pal = pal === id ? null : id; paint(); }
-      else if (op === "c") { colorKind(id, c); pal = null; paint(); }
-      else if (op === "up" || op === "down") { if (moveKind(id, op === "up" ? -1 : 1)) paint(); }
+      else if (op === "c") { planAct("Color of " + tdKindLabel(id), () => colorKind(id, c)); pal = null; paint(); }
+      else if (op === "up" || op === "down") { if (planAct("Move " + tdKindLabel(id), () => moveKind(id, op === "up" ? -1 : 1))) paint(); }
       else if (op === "del") fin({ del: id });
     });
     dlg.onchange = null;
@@ -5883,7 +5919,7 @@ async function kindsDlg() {
   render();
 }
 document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("kd-name") && dlg.contains(e.target)) { const id = e.target.dataset.id, k = kindById(id); if (!k || e.target.value.trim() === k.n) return;
-  const err = kindNameErr(e.target.value, id); if (err) { toast(err); e.target.value = k.n; return; } renameKind(id, e.target.value); toast("Renamed to " + e.target.value.trim()); render(); applyKindCss(); } });
+  const err = kindNameErr(e.target.value, id); if (err) { toast(err); e.target.value = k.n; return; } planAct("Rename " + k.n, () => renameKind(id, e.target.value)); toast("Renamed to " + e.target.value.trim(), true); render(); applyKindCss(); } });
 /* ---------- Plans board: one column per kind; drag a card to another column to change its kind (shares the mind map's drag code). ---------- */
 function bdCard(t) {
   const g = tdGroup(t), lbl = tdKind(t) === "todo" ? tdDueLabel(t.due) : "";
@@ -6369,35 +6405,36 @@ document.addEventListener("click", async e => {
     case "td-due": ui.tdDue = b.dataset.d; saveUi(); render(); { const i = $("#td_in"); if (i) i.focus({ preventScroll: true }); } break;
     case "td-kind": ui.tdKind = tdKindOk(b.dataset.k); if (ui.tdKind !== "todo") ui.tdDue = ""; saveUi(); render(); { const i = $("#td_in"); if (i) i.focus({ preventScroll: true }); } break;
     case "td-f": ui.tdF = b.dataset.f; if (ui.tdF !== "all") { ui.tdKind = ui.tdF; if (ui.tdF !== "todo") ui.tdDue = ""; } saveUi(); render(); break;
-    case "td-ck": { const kid = b.closest("[data-kid]").dataset.kid, was = !!(S.meta.tasks[kid] || {}).done; touchTask(kid, t => { t.done = was ? 0 : Date.now(); }); render(); toast(was ? "Moved back to open" : "Done"); break; }
+    case "td-ck": { const kid = b.closest("[data-kid]").dataset.kid, was = !!(S.meta.tasks[kid] || {}).done; planAct(was ? "Reopen" : "Done", () => touchTask(kid, t => { t.done = was ? 0 : Date.now(); })); render(); toast(was ? "Moved back to open" : "Done", true); break; }
     case "td-fold": ui.tdShowDone = !ui.tdShowDone; saveUi(); render(); break;
     case "td-view": ui.tdView = ["map", "board"].includes(b.dataset.v) ? b.dataset.v : "list"; saveUi(); render(); break;
     case "mm-fold": ui.mmFold = ui.mmFold || {}; if (ui.mmFold[b.dataset.k]) delete ui.mmFold[b.dataset.k]; else ui.mmFold[b.dataset.k] = 1; saveUi(); render(); { const f = $(`.mm-fold[data-k="${b.dataset.k}"]`); if (f) f.focus({ preventScroll: true }); } break;
     case "mm-add": mmAdd(b.dataset.k); break;
     case "kind-menu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; kindMenu(b, b.dataset.k); break;
     case "td-kinds": kindsDlg(); break;
+    case "pl-undo": { const t = $("#toast"); t.classList.remove("on", "has-act"); undoLast(); break; }
     case "td-edit": await tdEditDlg(b.closest("[data-kid]").dataset.kid); break;
     case "td-menu": { if (Date.now() - (b._menuClosedAt || 0) < 300 || Date.now() - (b._mmDragged || 0) < 400) break; const kid = b.closest("[data-kid]").dataset.kid, t = S.meta.tasks[kid]; if (!t) break; const k = tdKind(t), leaf = b.classList.contains("mm-leaf");
       const c = await menu(b, t.t, (leaf ? [["td-done", "Mark as done", 0, "check"]] : []).concat(k === "todo"
         ? [["td-edit", "Edit task", 0, "edit"], !t.done && t.due !== dayOff(0) && ["today", "Due today"], !t.done && t.due !== dayOff(1) && ["tomorrow", "Due tomorrow"], !t.done && t.due && ["nodate", "Remove due date"], ["td-kind", "Change kind", 0, "kind"], ["td-del", "Delete task", 1, "del"]]
         : [["td-edit", "Edit", 0, "edit"], ["td-mktask", "Make it a task", 0, "mktask"], ["td-kind", "Change kind", 0, "kind"], ["td-del", "Delete", 1, "del"]]), "Actions"); if (!c) break;
       if (c === "td-edit") await tdEditDlg(kid);
-      else if (c === "td-done") { touchTask(kid, x => { x.done = Date.now(); }); render(); toast("Done"); }
-      else if (c === "td-del") { dropTasks([kid]); render(); toast(k === "todo" ? "Task deleted" : "Deleted"); }
+      else if (c === "td-done") { planAct("Done", () => touchTask(kid, x => { x.done = Date.now(); })); render(); toast("Done", true); }
+      else if (c === "td-del") { planAct("Delete", () => dropTasks([kid])); render(); toast(k === "todo" ? "Task deleted" : "Deleted", true); }
       else if (c === "td-kind") {
         const nk = await menu(b, "Change kind", kindList().filter(x => x.id !== k).map(x => ["kind:" + x.id, x.fixed ? "To do" : "Move to " + x.sec, 0, kindIcon(x.id)]), "Move to"); if (!nk) break;
-        setKind(kid, nk.slice(5)); render(); toast("Moved to " + tdSec(nk.slice(5)));
+        planAct("Move to " + tdSec(nk.slice(5)), () => setKind(kid, nk.slice(5))); render(); toast("Moved to " + tdSec(nk.slice(5)), true);
       }
       else if (c === "td-mktask") {
         const v = await formDlg("Make it a task", [{ name: "t", label: "Task", value: t.t }, { name: "due", label: "Due date (optional)", type: "date", value: "" }], "Make task"); if (!v) break;
         if (!v.t.trim()) { toast("A task needs a name"); break; }
-        setKind(kid, "todo"); touchTask(kid, x => { x.t = v.t.trim().slice(0, 300); x.due = v.due || ""; }); render(); toast("Now a task" + (v.due ? " · due " + tdDueLabel(v.due).toLowerCase() : ""));
+        planAct("Make it a task", () => { setKind(kid, "todo"); touchTask(kid, x => { x.t = v.t.trim().slice(0, 300); x.due = v.due || ""; }); }); render(); toast("Now a task" + (v.due ? " · due " + tdDueLabel(v.due).toLowerCase() : ""), true);
       }
-      else { touchTask(kid, x => { x.due = c === "nodate" ? "" : tdResolveDue(c); }); render(); toast(c === "nodate" ? "Due date removed" : "Due " + tdDueLabel(tdResolveDue(c)).toLowerCase()); }
+      else { planAct("Due date", () => touchTask(kid, x => { x.due = c === "nodate" ? "" : tdResolveDue(c); })); render(); toast(c === "nodate" ? "Due date removed" : "Due " + tdDueLabel(tdResolveDue(c)).toLowerCase(), true); }
       break; }
     case "td-cleardone": { const f = tdFilter(), ids = tasks().filter(t => t.done && tdShown(t, f)).map(t => t.id); if (!ids.length) break;
       if (!(await confirmDlg(`Clear ${ids.length} done item${ids.length === 1 ? "" : "s"}?`, "They are removed from every device that syncs with this tracker.", "Clear", true))) break;
-      dropTasks(ids); render(); toast("Cleared"); break; }
+      planAct("Clear done", () => dropTasks(ids)); render(); toast("Cleared " + ids.length, true); break; }
     case "mback": mobBack(); break;
     case "mrename": { const v = await formDlg("Rename the app", [{ name: "n", label: "App name", placeholder: APP_TITLE, value: appTitle() }], "Save"); if (!v) break; const t = v.n.trim() || APP_TITLE; touchMeta(m => { m.title = t === APP_TITLE ? "" : t.slice(0, 60); m.titleU = Date.now(); }); render(); break; }
     case "mopen": { if (editing && !saveEdit(true)) return; const f = findItem(b.dataset.id); if (!f) break; ui.focusItem = f.i.id; ui.mScr = "note"; ui.mt = "notes"; ui.svSel = null; ui.focusTab = ui.focusTab || "notes"; openI.clear(); openI.add(f.i.id); saveUi(); if (r.id !== f.s.id) go("sec-" + f.s.id); else render(); window.scrollTo(0, 0); break; }
@@ -7003,6 +7040,8 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && bulk && !document.querySelector(".popmenu")) { e.preventDefault(); bulkEnd(); return; }
   if (keyIs(e, "capture")) { e.preventDefault(); planCapture(); return; } // works while typing too
   { const typingG = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+    // ⌘Z / Ctrl+Z on Plans (not while typing in a field) undoes the last Plans change.
+    if (!typingG && route().v === "todo" && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "z") { e.preventDefault(); undoLast(); return; }
     if (keyIs(e, "save")) { e.preventDefault(); if (Object.keys(S.dirty).length) flush(); else toast("All changes are saved"); return; }
     if (!typingG && !document.querySelector(".popmenu") && !(rv && rv.active && route().v === "revise") && globalKey(e)) return; }
   if (route().v === "study" && $(".rd") && !document.querySelector(".popmenu, .fm-editor-box.ed-full") && !e.metaKey && !e.ctrlKey) {

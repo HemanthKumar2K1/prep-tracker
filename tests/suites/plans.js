@@ -477,6 +477,92 @@ async page => {
     await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-kinds-phone.png' });
     await ctx.close(); }
 
+  // undo: toast button and ⌘Z / Ctrl+Z, several steps, safe with later changes
+  { const { ctx, P } = await mk({ width: 1400, height: 950 }, { theme: 'notebook', hideProg: true });
+    await P.evaluate(() => { addTask('Keep me', dayOff(0)); addTask('An idea', '', 'idea'); go('todo'); }); await P.waitForTimeout(300);
+    const notesBefore = await notes(P);
+    const snap = () => P.evaluate(() => JSON.stringify(Object.entries(S.meta.tasks).sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => { const c = Object.assign({}, v); delete c.u; return [k, c]; })) + '}{' + JSON.stringify(Object.entries(S.meta.kinds || {}).sort(([a], [b]) => a < b ? -1 : 1).map(([k, v]) => [k, v.del ? 'del' : (v.n || '') + (v.c || '')])));
+    const undoBtn = async () => { await P.click('#toast .toast-undo'); await P.waitForTimeout(200); };
+    const s0 = await snap();
+    // delete → Undo button
+    await P.locator('.td-row', { hasText: 'Keep me' }).locator('.td-more').click(); await P.click('.popmenu-item[data-r=td-del]'); await P.waitForTimeout(200);
+    check('undo: toast after delete has an Undo button', await P.locator('#toast.on .toast-undo').isVisible() && /Task deleted/.test(await P.textContent('#toast')));
+    await undoBtn();
+    check('undo: Undo brings the deleted task back (same id, due date kept)', (await rowsIn(P, 'today')).join() === 'Keep me' && await P.evaluate(() => { const t = tasks().find(x => x.t === 'Keep me'); return !!t && t.due === dayOff(0) && !S.meta.off['k:' + t.id]; }));
+    check('undo: toast confirms', /Undone: Delete/.test(await P.textContent('#toast')));
+    check('undo: state equals before the delete', (await snap()) === s0);
+    // tick → ⌘Z
+    await P.locator('.td-row', { hasText: 'Keep me' }).locator('.td-ck').click(); await P.waitForTimeout(150);
+    await P.click('.td-head h2'); await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(200);
+    check('undo: ⌘Z / Ctrl+Z undoes a tick', await P.evaluate(() => !tasks().find(t => t.t === 'Keep me').done));
+    // several steps back
+    await P.fill('#td_in', 'Step one'); await P.keyboard.press('Enter'); await P.waitForTimeout(100);
+    await P.locator('.td-row', { hasText: 'An idea' }).locator('.td-more').click(); await P.click('.popmenu-item[data-r=td-kind]'); await P.waitForTimeout(150); await P.click('.popmenu-item[data-r="kind:think"]'); await P.waitForTimeout(150);
+    await P.locator('.td-row', { hasText: 'Keep me' }).locator('.td-more').click(); await P.click('.popmenu-item[data-r=tomorrow]'); await P.waitForTimeout(150);
+    await P.click('.td-head h2');
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    check('undo step 1: due date back to today', await P.evaluate(() => tasks().find(t => t.t === 'Keep me').due === dayOff(0)));
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    check('undo step 2: kind back to Idea', await P.evaluate(() => tasks().find(t => t.t === 'An idea').k === 'idea'));
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    check('undo step 3: added entry removed (with a deletion mark for sync)', await P.evaluate(() => !tasks().some(t => t.t === 'Step one') && Object.keys(S.meta.off).some(k => k.startsWith('k:'))));
+    check('undo: back to the starting state', (await snap()) === s0);
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    check('undo: says so when there is nothing left', /Nothing to undo/.test(await P.textContent('#toast')));
+    // ⌘Z while typing is the field's own undo
+    await P.fill('#td_in', 'typing'); await P.focus('#td_in'); await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(100);
+    check('undo: ⌘Z in the add field does not undo Plans', (await snap()) === s0);
+    await P.fill('#td_in', '');
+    // clear done
+    await P.evaluate(() => { tasks().forEach(t => touchTask(t.id, x => { x.done = Date.now(); })); ui.tdShowDone = true; render(); });
+    const s1 = await snap();
+    await P.click('[data-act=td-cleardone]'); await P.click('#dlg .btn[data-r=ok]'); await P.waitForTimeout(200);
+    check('undo: Clear done removed them', await P.evaluate(() => tasks().length === 0));
+    await undoBtn();
+    check('undo: Undo brings all cleared entries back', (await snap()) === s1);
+    await P.evaluate(() => { tasks().forEach(t => touchTask(t.id, x => { x.done = 0; })); render(); });
+    // edit dialog
+    await P.locator('.td-row', { hasText: 'Keep me' }).locator('.td-t').click(); await P.waitForTimeout(200); await P.fill('#f_t', 'Renamed'); await P.click('#dlg .btn[data-r=ok]'); await P.waitForTimeout(200);
+    await undoBtn();
+    check('undo: an edit is undone', await P.evaluate(() => tasks().some(t => t.t === 'Keep me') && !tasks().some(t => t.t === 'Renamed')));
+    // kinds: delete kind with entries, rename, add
+    const s2 = await snap();
+    await P.click('[data-act=td-kinds]'); await P.waitForTimeout(200);
+    await P.click('#dlg [data-r="del:idea"]'); await P.waitForTimeout(200); await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(250);
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(150);
+    check('undo: kind deleted, its entry moved to To do', await P.evaluate(() => !kindById('idea') && !tasks().find(t => t.t === 'An idea').k));
+    await P.click('.td-head h2'); await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(200);
+    check('undo: deleting a kind is undone with its entries', await P.evaluate(() => kindById('idea') && kindById('idea').n === 'Idea' && tasks().find(t => t.t === 'An idea').k === 'idea'));
+    await P.evaluate(() => { planAct('Rename', () => renameKind('think', 'Decide')); planAct('Add kind', () => addKind('Books')); render(); });
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    check('undo: added kind removed', await P.evaluate(() => !kindList().some(k => k.n === 'Books')));
+    await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(150);
+    check('undo: built-in rename goes back to its default name', await P.evaluate(() => kindById('think').n === 'Consider' && kindById('think').sec === 'Thinking about'));
+    check('undo: entries back to start after the kind changes', (await snap()).split('}{')[0] === s2.split('}{')[0]);
+    // a change made since (e.g. by sync) is kept
+    await P.locator('.td-row', { hasText: 'An idea' }).locator('.td-more').click(); await P.click('.popmenu-item[data-r=td-kind]'); await P.waitForTimeout(150); await P.click('.popmenu-item[data-r="kind:some"]'); await P.waitForTimeout(150);
+    await P.evaluate(() => { const id = tasks().find(t => t.t === 'An idea').id; S.meta.tasks[id].t = 'An idea (edited elsewhere)'; S.meta.tasks[id].u = Date.now(); render(); });
+    await P.click('.td-head h2'); await P.keyboard.press('ControlOrMeta+z'); await P.waitForTimeout(200);
+    check('undo: an entry changed since is kept, and the toast says so', await P.evaluate(() => tasks().find(t => t.t === 'An idea (edited elsewhere)').k === 'some') && /changed since, kept/.test(await P.textContent('#toast')));
+    // drag on the board can be undone
+    await P.click('[data-act=td-view][data-v=board]'); await P.waitForTimeout(200);
+    { const a = await P.locator('.bd-card', { hasText: 'Keep me' }).locator('.bd-t').boundingBox(), b = await P.locator('.bd-col[data-k=think]').boundingBox();
+      await P.mouse.move(a.x + 30, a.y + a.height / 2); await P.mouse.down(); await P.mouse.move(a.x + 50, a.y + a.height / 2, { steps: 3 }); await P.mouse.move(b.x + b.width / 2, b.y + b.height - 20, { steps: 8 }); await P.mouse.up(); await P.waitForTimeout(250); }
+    check('undo: drag shows Undo too', await P.locator('#toast.on .toast-undo').isVisible() && await P.evaluate(() => tasks().find(t => t.t === 'Keep me').k === 'think'));
+    await undoBtn();
+    check('undo: dragged card back in To do with its due date', await P.evaluate(() => { const t = tasks().find(x => x.t === 'Keep me'); return !t.k && t.due === dayOff(0); }));
+    // undo syncs as a new edit
+    const m = await P.evaluate(() => { const id = tasks().find(x => x.t === 'Keep me').id, mine = S.meta.tasks[id];
+      const other = normMeta({ tasks: { [id]: Object.assign({}, mine, { k: 'think', due: '', u: mine.u - 1000 }) } });
+      return mergeMeta(normMeta(S.meta), other).tasks[id].k || 'todo'; });
+    check('undo: the restored version wins a merge with the older copy', m === 'todo');
+    check('undo: notes untouched', (await notes(P)) === notesBefore);
+    check('undo: Undo toast stays ~6s, plain toasts ~2.6s', await P.evaluate(() => /6000/.test(toast.toString()) && /2600/.test(toast.toString())));
+    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-undo.png' });
+    await ctx.close(); }
+
   check('no JS errors', errors.length === 0, errors.slice(0, 2).join(' | '));
   const fails = results.filter(x => x.startsWith('FAIL'));
   return `${results.length - fails.length}/${results.length} passed\n` + results.join('\n');
