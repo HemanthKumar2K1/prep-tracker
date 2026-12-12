@@ -1,5 +1,5 @@
 async page => {
-  // Quick capture (⌥N / Alt+N from anywhere → Inbox chapter) and smaller pasted images (WebP when the browser can encode it).
+  // Quick capture to Inbox (menus; ⌥N / Alt+N now adds to Plans, see plans.js) and smaller pasted images (WebP when the browser can encode it).
   const BASE = 'http://localhost:8765/';
   const results = [], errors = [];
   const check = (n, ok, info = '') => results.push((ok ? 'PASS ' : 'FAIL ') + n + (info ? ' — ' + info : ''));
@@ -23,9 +23,9 @@ async page => {
   {
     const { ctx, P } = await mk('notebook');
     const before = await snap(P);
-    await P.keyboard.press('Alt+n'); await P.waitForTimeout(250);
+    await P.evaluate(() => { quickCapture(); }); await P.waitForTimeout(250);
     let d = await dlgOpen(P);
-    check('Alt+N opens Quick capture with the title focused', d.open && d.h === 'Quick capture' && d.focus === 'f_qt', JSON.stringify(d));
+    check('Quick capture opens with the title focused', d.open && d.h === 'Quick capture' && d.focus === 'f_qt', JSON.stringify(d));
     await P.keyboard.type('What is a deadlock?'); await P.keyboard.press('Enter'); await P.waitForTimeout(300);
     let ib = await inbox(P);
     check('Enter saves: Inbox chapter created with a "To sort" topic', ib.n === 1 && ib.flag[0] && ib.topics[0] === 'To sort' && ib.items.length === 1 && ib.items[0].q === 'What is a deadlock?', JSON.stringify(ib));
@@ -37,9 +37,9 @@ async page => {
     // while typing in a note: the note text must not change
     await P.evaluate(() => { const t = fmEditMode('n'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }); await P.waitForTimeout(200);
     const noteBefore = await P.evaluate(() => findItem('a').i.n);
-    await P.keyboard.press('Alt+n'); await P.waitForTimeout(250);
+    await P.evaluate(() => { quickCapture(); }); await P.waitForTimeout(250);
     d = await dlgOpen(P);
-    check('Alt+N works while typing in a note', d.open && d.focus === 'f_qt', JSON.stringify(d));
+    check('Quick capture opens while a note is being edited', d.open && d.focus === 'f_qt', JSON.stringify(d));
     await P.keyboard.type('Kafka ISR'); await P.click('#f_qa'); await P.keyboard.type('In-sync replicas\nline two');
     await P.keyboard.press('ControlOrMeta+Enter'); await P.waitForTimeout(300);
     ib = await inbox(P);
@@ -65,8 +65,8 @@ async page => {
 
     // entry points: shortcuts list, notebook toolbar menu
     await P.evaluate(() => shortcutsDlg()); await P.waitForTimeout(200);
-    const ks = await P.evaluate(() => [...document.querySelectorAll('#dlg .ks-row')].map(r => r.textContent).find(t => /Quick capture/.test(t)) || '');
-    check('shortcut is listed and changeable in Keyboard shortcuts', /Quick capture to Inbox/.test(ks) && /(⌥N|Alt\+N)/.test(ks), ks);
+    const ks = await P.evaluate(() => [...document.querySelectorAll('#dlg .ks-row')].map(r => r.textContent).find(t => /(⌥N|Alt\+N)/.test(t)) || '');
+    check('Alt+N in Keyboard shortcuts now adds to Plans', /Add to Plans/.test(ks), ks);
     await P.keyboard.press('Escape'); await P.waitForTimeout(150);
     await P.click('[data-act="sv-toolmenu"]'); await P.waitForTimeout(200);
     const mi = await P.evaluate(() => [...document.querySelectorAll('.popmenu [data-k], .popmenu button')].map(b => b.textContent.trim()));
@@ -81,11 +81,11 @@ async page => {
     const { ctx, P } = await mk('neetcode');
     await P.evaluate(() => { S.secs.ib = { id: 'ib', name: 'inbox', u: 1, topics: [{ id: 'tx', name: 'Mine', items: [{ id: 'z', q: 'old', a: '', tags: [] }] }] }; S.meta.order.push('ib'); S.meta.known.push('ib'); persistLocal(); go('revise'); });
     await P.waitForTimeout(300);
-    await P.keyboard.press('Alt+n'); await P.waitForTimeout(250);
+    await P.evaluate(() => { quickCapture(); }); await P.waitForTimeout(250);
     await P.keyboard.type('From revise'); await P.keyboard.press('Enter'); await P.waitForTimeout(300);
     const r = await P.evaluate(() => ({ n: sections().filter(x => /inbox/i.test(x.name)).length, items: sec('ib').topics[0].items.map(i => i.q), topic: sec('ib').topics[0].name, v: route().v }));
     check('an existing "inbox" chapter is reused, into its first topic', r.n === 1 && r.topic === 'Mine' && r.items.join() === 'old,From revise', JSON.stringify(r));
-    check('Alt+N works from the Revise screen and stays there', r.v === 'revise', r.v);
+    check('Quick capture works from the Revise screen and stays there', r.v === 'revise', r.v);
     await ctx.close();
   }
   // collapsed rail + menu

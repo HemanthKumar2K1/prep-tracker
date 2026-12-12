@@ -19,7 +19,7 @@ async page => {
   { const { ctx, P } = await mk({ width: 1400, height: 900 }, { theme: 'notebook', hideProg: true });
     // header tab
     const tab = P.locator('.views [data-v="todo"]');
-    check('header has a To-do tab between Revise and Storage', await P.$$eval('.views button', b => b.map(x => x.dataset.v).join(',')) === 'study,revise,todo,data');
+    check('header has a Plans tab between Revise and Storage', await P.$$eval('.views button', b => b.map(x => x.dataset.v).join(',')) === 'study,revise,todo,data');
     await tab.click(); await P.waitForTimeout(300);
     check('#todo route opens the To-do view', await P.evaluate(() => location.hash === '#todo' && $('#main').dataset.v === 'todo'));
     check('To-do tab marked current', await tab.getAttribute('aria-current') === 'page');
@@ -63,7 +63,7 @@ async page => {
     const more = P.locator('.td-row', { hasText: 'Renamed task' }).locator('.td-more');
     await more.click(); await P.waitForTimeout(150);
     const items = await P.$$eval('.popmenu-item', b => b.map(x => x.dataset.r + ':' + (x.querySelector('svg').innerHTML.length > 20)));
-    check('menu: Edit, Due tomorrow, Remove due date, Delete (each with its own icon)', items.join() === 'td-edit:true,tomorrow:true,nodate:true,td-del:true', items.join());
+    check('menu: Edit, Due tomorrow, Remove due date, Change kind, Delete (each with its own icon)', items.join() === 'td-edit:true,tomorrow:true,nodate:true,td-kind:true,td-del:true', items.join());
     check('⋯ shows pressed while open', await more.getAttribute('aria-expanded') === 'true');
     await P.click('.popmenu-item[data-r=tomorrow]'); await P.waitForTimeout(150);
     check('Due tomorrow moves it to Upcoming', (await rowsIn(P, 'up')).includes('Renamed task'));
@@ -92,7 +92,7 @@ async page => {
     check('phone: 5 bottom tabs incl. To-do', await P.$$eval('.mob-tab', t => t.map(x => x.dataset.t).join()) === 'notes,todo,search,revise,more');
     check('phone: To-do tab badge shows 1', await P.textContent('.mob-tab[data-t=todo] .td-badge') === '1');
     await P.tap('.mob-tab[data-t=todo]'); await P.waitForTimeout(300);
-    check('phone: To-do screen with one title', await P.evaluate(() => location.hash === '#todo') && await P.locator('.mob-title').textContent() === 'To-do' && !(await P.locator('.td-head h2').isVisible()));
+    check('phone: Plans screen with one title', await P.evaluate(() => location.hash === '#todo') && await P.locator('.mob-title').textContent() === 'Plans' && !(await P.locator('.td-head h2').isVisible()));
     check('phone: tab marked current', await P.getAttribute('.mob-tab[data-t=todo]', 'aria-current') === 'page');
     const w = await P.evaluate(() => document.documentElement.scrollWidth);
     check('phone: no sideways scroll', w <= 390, String(w));
@@ -101,7 +101,7 @@ async page => {
     await P.fill('#td_in', 'Typed on phone'); await P.tap('[data-act=td-add]'); await P.waitForTimeout(150);
     check('phone: Add works', (await rowsIn(P, 'none')).join() === 'Typed on phone');
     await P.locator('.td-row', { hasText: 'Phone today' }).locator('.td-more').tap(); await P.waitForTimeout(200);
-    check('phone: ⋯ opens a sheet with icons', await P.locator('#dlg[open] .sheet-action').count() === 4);
+    check('phone: ⋯ opens a sheet with icons', await P.locator('#dlg[open] .sheet-action').count() === 5);
     await P.tap('#dlg .btn[data-r=""]'); await P.waitForTimeout(150);
     await P.tap('.mob-tab[data-t=notes]'); await P.waitForTimeout(200);
     check('phone: Notes tab goes back to chapters', await P.evaluate(() => route().v === 'study'));
