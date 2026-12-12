@@ -63,7 +63,7 @@ async page => {
     const more = P.locator('.td-row', { hasText: 'Renamed task' }).locator('.td-more');
     await more.click(); await P.waitForTimeout(150);
     const items = await P.$$eval('.popmenu-item', b => b.map(x => x.dataset.r + ':' + (x.querySelector('svg').innerHTML.length > 20)));
-    check('menu: Edit, Due tomorrow, Remove due date, Change kind, Delete (each with its own icon)', items.join() === 'td-edit:true,tomorrow:true,nodate:true,td-kind:true,td-del:true', items.join());
+    check('menu: Edit, Repeat, Due tomorrow, Remove due date, Change kind, Delete (each with its own icon)', items.join() === 'td-edit:true,td-rep:true,tomorrow:true,nodate:true,td-kind:true,td-del:true', items.join());
     check('⋯ shows pressed while open', await more.getAttribute('aria-expanded') === 'true');
     await P.click('.popmenu-item[data-r=tomorrow]'); await P.waitForTimeout(150);
     check('Due tomorrow moves it to Upcoming', (await rowsIn(P, 'up')).includes('Renamed task'));
@@ -101,7 +101,7 @@ async page => {
     await P.fill('#td_in', 'Typed on phone'); await P.tap('[data-act=td-add]'); await P.waitForTimeout(150);
     check('phone: Add works', (await rowsIn(P, 'none')).join() === 'Typed on phone');
     await P.locator('.td-row', { hasText: 'Phone today' }).locator('.td-more').tap(); await P.waitForTimeout(200);
-    check('phone: ⋯ opens a sheet with icons', await P.locator('#dlg[open] .sheet-action').count() === 5);
+    check('phone: ⋯ opens a sheet with icons', await P.locator('#dlg[open] .sheet-action').count() === 6);
     await P.tap('#dlg .btn[data-r=""]'); await P.waitForTimeout(150);
     await P.tap('.mob-tab[data-t=notes]'); await P.waitForTimeout(200);
     check('phone: Notes tab goes back to chapters', await P.evaluate(() => route().v === 'study'));

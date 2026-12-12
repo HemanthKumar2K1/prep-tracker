@@ -363,7 +363,7 @@ async page => {
     check('phone board: hold + drag across columns changes the kind', (await P.evaluate(() => tasks().find(t => t.t === 'Phone task').k)) === 'some');
     await P.evaluate(() => { $('.bd').scrollLeft = 0; }); await P.waitForTimeout(150);
     await P.locator('.bd-t', { hasText: 'Old task' }).tap(); await P.waitForTimeout(250);
-    { const n = await P.locator('#dlg[open] .sheet-action').count(); check('phone board: tap opens the actions sheet (Edit, Due today, Due tomorrow, Change kind, Delete)', n === 5, String(n)); }
+    { const n = await P.locator('#dlg[open] .sheet-action').count(); check('phone board: tap opens the actions sheet (Edit, Repeat, Due today, Due tomorrow, Change kind, Delete)', n === 6, String(n)); }
     await P.tap('#dlg .btn[data-r=""]'); await P.waitForTimeout(150);
     await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-board-phone.png' });
     await ctx.close(); }
