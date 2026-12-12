@@ -29,7 +29,7 @@ async page => {
   check('three panels rendered', await page.locator('.sv-side').isVisible() && await page.locator('.sv-mid').isVisible() && await page.locator('.sv-detail').isVisible());
   const bx = s => page.locator(s).boundingBox();
   const side = await bx('.sv-side'), mid = await bx('.sv-mid'), det = await bx('.sv-detail');
-  check('side ≈280px, detail wider than middle', Math.abs(side.width - 280) < 2 && det.width > mid.width, `${side.width}/${Math.round(mid.width)}/${Math.round(det.width)}`);
+  check('side 264px, list 260–300px, editor widest', Math.abs(side.width - 264) < 2 && mid.width >= 259 && mid.width <= 301 && det.width > mid.width, `${side.width}/${Math.round(mid.width)}/${Math.round(det.width)}`);
   check('no page scroll (panels scroll themselves)', await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth));
   check('header one row: brand · views · progress', await page.evaluate(() => { const t = ['.top .brand', '.top .views', '.top .overall'].map(s => document.querySelector(s).getBoundingClientRect()); return Math.abs(t[0].top - t[1].top) < 20 && t[0].right < t[1].left && t[1].right < t[2].left; }));
   check('Study tab highlighted', await page.locator('.views button[data-v="study"]').getAttribute('aria-current') === 'page');

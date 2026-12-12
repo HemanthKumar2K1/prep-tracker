@@ -20,7 +20,7 @@ async page => { try { return await (async () => {
   const cw = async () => (await page.locator('.sv-mid').boundingBox()).width + ((await page.locator('.sv-detail').boundingBox()) || { width: 0 }).width; const mid0 = await cw();
   await btn.click(); await page.waitForTimeout(350);
   const w1 = (await side()).width, mid1 = await cw();
-  check('click → sidebar collapses to a narrow rail', w1 <= 73 && w1 >= 70, String(w1));
+  check('click → sidebar collapses to a narrow rail (64–72px)', w1 <= 73 && w1 >= 63, String(w1));
   check('the freed space goes to the content', mid1 > mid0 + 195, `${mid0}→${mid1}`);
   check('button now says Expand, focus kept on it', (await btn.getAttribute('aria-expanded')) === 'false' && (await btn.getAttribute('aria-label')) === 'Expand sidebar' && await page.evaluate(() => document.activeElement.dataset.act === 'sv-rail'));
   check('names/labels hidden, initials + rings shown', (await page.locator('.sv-sec-name:visible, .sv-sec-meta:visible, .sv-side-label:visible').count()) === 0 && (await page.locator('.sv-sec-ini').allInnerTexts()).join() === 'SB,MS,K' && (await page.locator('.sv-sec .pring:visible').count()) === 3);

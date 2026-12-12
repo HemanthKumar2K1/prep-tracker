@@ -54,18 +54,20 @@ async page => {
     check(`${theme}: F2 on a note row renames it; leaving the field saves`, await P.evaluate(() => S.secs.sb.topics[1].items[0].q) === 'MVC in Spring');
     await P.focus('#content #it-d .sv-q'); await P.keyboard.press('F2'); await P.waitForTimeout(150); await P.fill('#content .inl-row', '   '); await P.keyboard.press('Enter'); await P.waitForTimeout(200);
     check(`${theme}: an empty title is not saved`, await P.evaluate(() => S.secs.sb.topics[1].items[0].q) === 'MVC in Spring');
-    // hide chapter list
-    const w0 = await P.evaluate(() => $('.sv-mid').getBoundingClientRect().width);
-    await P.click('[data-act=sv-hide]'); await P.waitForTimeout(350);
-    check(`${theme}: Hide chapters removes the chapter list completely`, await P.evaluate(() => getComputedStyle($('.sv-side')).display === 'none') && (await P.evaluate(() => $('.sv-mid').getBoundingClientRect().left)) < 5);
-    check(`${theme}: the list column gets the room`, (await P.evaluate(() => $('.sv-mid').getBoundingClientRect().width)) > w0);
-    check(`${theme}: button now says Show chapters`, /Show chapters/.test(await P.textContent('[data-act=sv-hide]')) && (await P.getAttribute('[data-act=sv-hide]', 'aria-pressed')) === 'true');
+    // one control for the chapter list: the sidebar collapse icon ( [ ) — no separate Hide chapters button
+    const room = () => P.evaluate(() => $('.sv-mid').getBoundingClientRect().width + ($('.sv-detail') && getComputedStyle($('.sv-detail')).display !== 'none' ? $('.sv-detail').getBoundingClientRect().width : 0));
+    check(`${theme}: single toggle — no Hide chapters button, one collapse icon in the sidebar`, await P.locator('[data-act=sv-hide]').count() === 0 && await P.locator('.sv-side [data-act=sv-rail]').count() === 1 && await P.locator('[data-act=sv-rail]').count() === 1, JSON.stringify(await P.evaluate(() => ({ hide: document.querySelectorAll('[data-act=sv-hide]').length, rail: [...document.querySelectorAll('[data-act=sv-rail]')].map(b => b.parentElement.className), w: innerWidth }))));
+    const r0 = await room();
+    await P.click('[data-act=sv-rail]'); await P.waitForTimeout(350);
+    check(`${theme}: collapse icon shrinks the list to the slim rail`, await P.evaluate(() => $('.sv').classList.contains('sv-rail') && $('.sv-side').getBoundingClientRect().width < 80));
+    check(`${theme}: the freed room goes to the list and editor`, (await room()) > r0);
+    check(`${theme}: the rail has the expand icon (one control, state-aware)`, await P.locator('[data-act=sv-rail]').count() === 1 && (await P.getAttribute('[data-act=sv-rail]', 'aria-expanded')) === 'false' && /Expand/.test(await P.getAttribute('[data-act=sv-rail]', 'aria-label')));
     await P.reload(); await P.waitForTimeout(500);
-    check(`${theme}: stays hidden after a reload`, await P.evaluate(() => getComputedStyle($('.sv-side')).display === 'none'));
-    await P.click('#content'); await P.keyboard.press('\\'); await P.waitForTimeout(300);
-    check(`${theme}: \\ key shows it again`, await P.evaluate(() => getComputedStyle($('.sv-side')).display !== 'none' && !ui.svHide));
-    await P.keyboard.press('\\'); await P.waitForTimeout(200);
-    check(`${theme}: \\ key hides it`, await P.evaluate(() => !!ui.svHide)); await P.click('[data-act=sv-hide]'); await P.waitForTimeout(200);
+    check(`${theme}: stays collapsed after a reload`, await P.evaluate(() => $('.sv').classList.contains('sv-rail')));
+    await P.click('#content'); await P.keyboard.press('['); await P.waitForTimeout(300);
+    check(`${theme}: [ key expands it again`, await P.evaluate(() => !$('.sv').classList.contains('sv-rail') && getComputedStyle($('.sv-side')).display !== 'none'));
+    await P.evaluate(() => { ui.svHide = true; saveUi(); render(); }); await P.waitForTimeout(200);
+    check(`${theme}: an old saved "hidden" layout can't strand the list`, await P.evaluate(() => getComputedStyle($('.sv-side')).display !== 'none' && !$('.sv').classList.contains('sv-hide')));
     check(`${theme}: no garden strip when nothing repeats`, await P.locator('.gds').count() === 0);
     await ctx.close();
   }
@@ -104,7 +106,7 @@ async page => {
     check('details: Mon–Sun row, Sat / Sun marked optional', await P.locator('#dlg .wkr-big li').count() === 7 && (await P.$$eval('#dlg .wkr-big .wkr-d', x => x.map(y => y.textContent).join())) === 'Mon,Tue,Wed,Thu,Fri,Sat,Sun' && (await P.$$eval('#dlg .wkr-big li.wk small', x => x.map(y => y.textContent).join())) === 'optional,optional');
     check('details: progress bar to the next tree (1 of 5)', (await P.getAttribute('#dlg .stk-bar', 'aria-valuenow')) === '1' && (await P.getAttribute('#dlg .stk-bar', 'aria-valuemax')) === '5');
     check('details: last weekend shows flowers (Sat) and fruit (Sun) on the plant', await P.locator('#dlg .stk-grid i[title^="2026-12-05"] .gd-deco circle[fill="#f28fb3"]').count() > 0 && await P.locator('#dlg .stk-grid i[title^="2026-12-06"] .gd-deco circle[fill="#e0533d"]').count() > 0);
-    check('details: 4-week calendar — dots on missed weekdays only, nothing on skipped weekends', await P.locator('#dlg .stk-grid i').count() === 28 && await P.locator('#dlg .stk-grid i.miss .wkr-dot').count() === await P.locator('#dlg .stk-grid i.miss').count() && await P.locator('#dlg .stk-grid i.rest .wkr-dot').count() === 0 && await P.locator('#dlg .stk-grid i.rest').count() > 0 && /2026-12-07 · missed/.test(await P.locator('#dlg .stk-grid i.miss').last().getAttribute('title')));
+    check('details: 4-week calendar — dots on missed weekdays only, nothing on skipped weekends', await P.locator('#dlg .stk-grid i').count() === 28 && await P.locator('#dlg .stk-grid i.miss .wkr-dot').count() === await P.locator('#dlg .stk-grid i.miss').count() && await P.locator('#dlg .stk-grid i.rest .wkr-dot').count() === 0 && await P.locator('#dlg .stk-grid i.rest').count() > 0 && /2026-12-07 · no activity/.test(await P.locator('#dlg .stk-grid i.miss').last().getAttribute('title')));
     check('details: no Open garden button', await P.locator('#dlg [data-r=garden]').count() === 0);
     await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
     check('desktop: the week lives in the header (no extra card on the Study page)', await P.evaluate(() => { go('sec-sb'); return !document.querySelector('.gds') && !document.querySelector('.wkg'); }));
@@ -157,11 +159,11 @@ async page => {
     await setDays(11);
     check('11 active weekdays → chip shows 2 trees; today is a Seed', (await chip.locator('.stk-n').textContent()) === '2' && /2 trees grown · Seed/.test(await chip.getAttribute('title')));
     await chip.click(); await P.waitForTimeout(250);
-    check('details: 2 trees grown, 2 trees drawn', /2 trees grown/.test(await P.textContent('#dlg')) && await P.locator('#dlg .stk-cnt>div:first-child .stk-forest>.gd-svg').count() === 2);
+    check('details: 2 trees grown, 2 of 4 towards a field', /2 trees grown/.test(await P.textContent('#dlg')) && /^2\/4$/.test((await P.textContent('#dlg .stk-stats .stk-stat:nth-child(1) b')).trim()));
     await P.screenshot({ path: '/tmp/prep-tracker-shots/streak-trees.png' });
     await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
     await setDays(20); await chip.click(); await P.waitForTimeout(250);
-    check('20 active weekdays → 4 trees = 1 tree field', await P.evaluate(() => { const s = streakInfo(); return s.trees === 4 && s.fields === 1 && s.loose === 0; }) && await P.locator('#dlg .stk-cnt>div:last-child .stk-forest>.fld-svg').count() === 1);
+    check('20 active weekdays → 4 trees = 1 tree field', await P.evaluate(() => { const s = streakInfo(); return s.trees === 4 && s.fields === 1 && s.loose === 0; }) && (await P.textContent('#dlg .stk-stats .stk-stat:nth-child(2) b')).trim() === '1' && await P.locator('#dlg .stk-stats .stk-stat:nth-child(2) .fld-svg').count() === 1);
     await ctx.close(); }
 
   { const { ctx, P } = await atTime({ width: 390, height: 844 }, { theme: 'notebook', mobApp: true }, WED, { hasTouch: true, isMobile: true });

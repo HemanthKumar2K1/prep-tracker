@@ -3316,6 +3316,143 @@ html body #dlg .set-head{position:sticky;top:0;z-index:2;background:var(--surfac
 html body #dlg .fld+.mobile-setting{margin-top:10px}
 html[data-theme="neetcode"] body .md :not(pre)>code{color:#F9A8D4}
 html body .fm-tag-x{opacity:.85}
+/* ==========================================================================================
+   Design system v2 — one source of truth for sizes, radii, surfaces and the 3-pane study layout.
+   8px grid · controls 32px · chips 26px · editor tools 28px · rail / modal CTA 36px · icons 16px, 1.75 stroke.
+   The writing canvas is always the lightest surface; teal (--accent) marks selection only.
+   ========================================================================================== */
+:root{
+  --ds-1:4px;--ds-2:8px;--ds-3:12px;--ds-4:16px;--ds-5:24px;
+  --ds-r-sm:6px;--ds-r:8px;--ds-r-lg:12px;--ds-pill:9999px;
+  --ds-h-ctl:32px;--ds-h-chip:26px;--ds-h-tool:28px;--ds-h-rail:36px;
+  --ds-ic:16px;--ds-ic-lg:18px;--ds-stroke:1.75;
+  --ds-canvas:var(--surface);--ds-hair:color-mix(in srgb,var(--line) 75%,transparent);
+}
+:root[data-theme="notebook"]{--ds-canvas:#FFFDF9}
+
+/* ---------- icons: one outline style ---------- */
+html body :is(.fm-tool,.sv-tool,.sv-side-tog,.sv-create-main,.top .sync,.top .github-refresh,.tmh,.dlg-x,.sv-chev,.sub-tool,.sv-ren,.sv-star) svg{stroke-width:var(--ds-stroke)}
+html body .fm-tool svg,html body .sv-side-tog svg,html body .sv-tool svg{width:var(--ds-ic);height:var(--ds-ic)}
+
+/* ---------- 3-pane study: the writing canvas dominates; the note list is 260–300px ---------- */
+@media (min-width:1024px){
+  html body .sv:not(.sv-noside){grid-template-columns:264px clamp(260px,21vw,300px) minmax(0,1fr)!important}
+  html body .sv.sv-rail:not(.sv-noside){grid-template-columns:64px clamp(260px,21vw,300px) minmax(0,1fr)!important}
+  html body .sv.sv-hide:not(.sv-noside){grid-template-columns:clamp(260px,21vw,300px) minmax(0,1fr)!important}
+  html body .sv:not(.sv-noside) .sv-mid{padding:16px 14px 40px 16px}
+  html body .sv:not(.sv-noside) .sv-title-row{flex-wrap:wrap;row-gap:8px}
+  html body .sv:not(.sv-noside) .sv-title-row h1{flex:1 1 100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .sv:not(.sv-noside) .sv-detail{padding:14px 16px}
+  html body .sv:not(.sv-noside) .sv-crumb-row{min-width:0;flex-wrap:nowrap}
+  html body .sv:not(.sv-noside) .sv-crumb{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .sv:not(.sv-noside) .sv-tt h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+}
+
+/* ---------- controls (mouse / trackpad; touch keeps its 40px+ targets) ---------- */
+@media (pointer:fine) and (min-width:761px){
+html body .sv-mid-head .btn,html body .sv-tool,html body .sv-side-tog{height:var(--ds-h-ctl);min-height:var(--ds-h-ctl);padding:6px 12px;border-radius:var(--ds-r);font-size:.8125rem;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+html body .sv-side-tog{padding:6px 10px}
+html body .sv-tool.sv-tool-more{padding:0;width:var(--ds-h-ctl)}
+html body :is(.sv-mid-head .btn,.sv-tool,.sv-side-tog,.sv-chip,.fm-addtag,.fm-tool,.fm-tab):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html body .sv-chip{height:var(--ds-h-chip);min-height:var(--ds-h-chip)!important;padding:4px 10px;border-radius:var(--ds-pill);font-size:.8125rem}
+html body .fm-addtag,html body .fm-tags .tag{height:var(--ds-h-chip);padding:4px 10px;border-radius:var(--ds-pill);font-size:.75rem;display:inline-flex;align-items:center}
+html body .fm-toolbar{gap:2px;padding:6px 8px;background:transparent!important;border-bottom:1px solid var(--ds-hair)}
+html body .fm-tool{width:var(--ds-h-tool);height:var(--ds-h-tool);min-width:var(--ds-h-tool);padding:0;border-radius:var(--ds-r-sm);display:inline-grid;place-items:center}
+html body .fm-tool:hover{background:var(--sunk)}
+html body .fm-tab{height:var(--ds-h-ctl);padding:6px 12px;border-radius:var(--ds-r);font-size:.8125rem}
+html body .fm-tab svg{width:var(--ds-ic);height:var(--ds-ic)}
+
+}
+/* ---------- surfaces: the editor canvas is the lightest thing on screen ---------- */
+html body .fm-editor-box{background:var(--ds-canvas)!important;border-color:var(--ds-hair)!important;border-radius:var(--ds-r-lg)}
+@media (min-width:761px){html body .fm-editor-box :is(.fm-view,textarea){padding:24px 28px!important;background:transparent}}
+:root[data-theme="notebook"] .fm-editor-box{box-shadow:0 1px 2px rgba(60,45,40,.06)}
+
+/* ---------- middle pane: flat list, hairline dividers, clear type scale ---------- */
+html body .sv .sv-mid-head .sv-title-row h1{font-size:1.375rem;line-height:1.25;font-weight:700}
+html body .sv #content .sv-topic{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--ds-hair)!important;margin:0!important;padding:4px 0}
+html body .sv #content .sv-topic:last-of-type{border-bottom:0!important}
+html body .sv #content .sv-topic.has-cur:not(.open)>.sv-th{background:color-mix(in srgb,var(--accent-soft) 60%,transparent)!important;border-radius:var(--ds-r)}
+html body .sv #content .sv-th{background:none!important;border:0!important;min-height:40px}
+html body .sv #content .sv-tt h3{font-size:.9375rem;font-weight:700;color:var(--ink)}
+html body .sv #content .sv-topic.sv-flat{border-bottom:0!important}
+html body .sv #content .sv-tbody{padding:0 0 6px!important;background:none!important;border:0!important}
+html body .sv #content .sub-g{border:0!important;background:none!important;margin:6px 0 0!important;padding:0!important}
+html body .sv #content .sub-h{border:0!important;background:none!important;min-height:28px;padding-left:2px}
+html body .sv #content .sub-h .sub-name{font-size:.75rem!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)!important}
+html body .sv #content .sv-row{border:0!important;background:none!important;box-shadow:none!important;border-radius:var(--ds-r)!important;min-height:40px;padding:0 4px 0 8px!important;margin:1px 0!important}
+html body .sv #content .sv-row:hover{background:color-mix(in srgb,var(--sunk) 70%,transparent)!important}
+html body .sv #content .sv-row[aria-current="true"]{background:var(--accent-soft)!important;box-shadow:inset 3px 0 0 var(--accent)!important}
+html body .sv #content .sv-row .sv-q{font-size:.875rem;padding:10px 4px}
+html body .sv #content .sv-qt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+html body .sv .sv-scope{border:0;background:none;padding:4px 2px 8px;border-bottom:1px solid var(--ds-hair);margin-bottom:6px}
+html body .sv .sv-scope b{font-size:1rem;color:var(--ink)}
+html body .sv .sv-scope>span:first-child{font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+html body :is(.sv-tn,.sv-tc,.sv-desc,.sv-crumb,.sv-prog){font-size:max(12px,1em)}
+
+/* ---------- chapter list: neutral cards, a thin colour bar for identity, teal only when selected ---------- */
+html[data-theme^="notebook"] body .sv-secwrap.nb{background:var(--surface);color:var(--ink);border:1px solid var(--ds-hair);border-left:3px solid color-mix(in srgb,var(--ch,var(--line)) 60%,var(--line));border-radius:var(--ds-r);box-shadow:none}
+html[data-theme^="notebook"] body .sv-secwrap.nb:has(>.sec[aria-current="true"]){background:color-mix(in srgb,var(--accent-soft) 55%,var(--surface));border-color:color-mix(in srgb,var(--accent) 35%,var(--ds-hair));border-left-color:var(--accent);box-shadow:none}
+html[data-theme^="notebook"] body .sv-secwrap.nb>.sec{color:var(--ink)!important}
+html[data-theme^="notebook"] body .sv-secwrap.nb .sv-chev{color:var(--muted)}
+html body .sv-secwrap.nb .sv-sub{padding:2px 8px 8px!important}
+html body .sv-secwrap.nb .sv-subrow{margin:0!important}
+html body .sv-secwrap.nb .sv-subt{border-radius:var(--ds-r-sm);padding:6px 8px!important;font-size:.8125rem;color:var(--ink)}
+html body .sv-secwrap.nb .sv-subt[aria-current="true"]{background:var(--accent-soft);color:var(--accent-text,var(--accent));font-weight:650}
+/* collapsed rail: 36px squares with a 3px colour bar */
+html body .sv.sv-rail .sv-sec,html body .sv.sv-rail .sv-sec[aria-current="true"]{width:var(--ds-h-rail)!important;height:var(--ds-h-rail)!important;border-radius:var(--ds-r)!important}
+html[data-theme^="notebook"] body .sv.sv-rail .sv-sec:not(.addsec){background:var(--surface);border-color:var(--ds-hair)}
+html[data-theme^="notebook"] body .sv.sv-rail .sv-sec:not(.addsec)::before{left:3px;top:9px;bottom:9px;background:color-mix(in srgb,var(--ch,var(--line)) 60%,var(--line))}
+html[data-theme^="notebook"] body .sv.sv-rail .sv-sec:not(.addsec)[aria-current="true"]{background:var(--accent-soft);border-color:transparent;box-shadow:0 0 0 1.5px var(--accent)}
+html[data-theme^="notebook"] body .sv.sv-rail .sv-sec:not(.addsec)[aria-current="true"]::before{background:var(--accent)}
+html body .sv.sv-rail .sv-sec .sv-sec-ini{font-size:12px;font-weight:700}
+html body .sv.sv-rail :is(.sv-create-main,.sv-general){width:var(--ds-h-rail)!important;height:var(--ds-h-rail)!important;min-height:0!important;padding:0!important;border-radius:var(--ds-r)!important;display:grid!important;place-items:center;position:relative}
+html body .sv.sv-rail .sv-create{width:var(--ds-h-rail)!important;min-height:0!important}
+html body .sv.sv-rail :is(.sv-create-main,.sv-general) svg{width:var(--ds-ic-lg);height:var(--ds-ic-lg)}
+.sv-create-caret{display:none}
+html body .sv.sv-rail .sv-create-caret{display:grid;place-items:center;position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--on-accent) 85%,transparent);color:var(--accent)}
+html body .sv.sv-rail .sv-create-caret svg{width:10px;height:10px;stroke-width:2.6}
+
+/* ---------- header utility bar (wide screens): one height, icon buttons 32px / 8px radius, pills for metrics ---------- */
+@media (min-width:1000px){
+  html body .top :is(.sync,.github-refresh){width:var(--ds-h-ctl);height:var(--ds-h-ctl);border-radius:var(--ds-r)}
+  html body .top :is(.sync,.github-refresh) svg{width:var(--ds-ic);height:var(--ds-ic)}
+  html body .top :is(.tmh,.stk){height:var(--ds-h-ctl);border-radius:var(--ds-pill)}
+  html body .top .views button{height:var(--ds-h-ctl);padding:6px 12px;border-radius:var(--ds-r);font-size:14px}
+}
+.wkr li.miss .wkr-dot{background:transparent;border:1.5px solid var(--muted);opacity:.5}
+
+/* ---------- dialog close × ---------- */
+.dlg-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:var(--ds-r);background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.dlg-x:hover{background:var(--sunk);color:var(--ink)}.dlg-x:focus-visible{outline:2px solid var(--accent)}
+.dlg-x svg{width:var(--ds-ic-lg);height:var(--ds-ic-lg)}
+
+/* ---------- Trees dialog ---------- */
+html body dialog:has(.stk-dlg){width:min(600px,calc(100vw - 20px))}
+html body .dl:has(>.stk-dlg){padding:20px 24px 16px}
+.stk-dlg{position:relative}
+.stk-head{display:flex;align-items:center;gap:12px;padding-right:40px;margin-bottom:6px}
+.stk-head .stk-hero{width:48px;height:48px}.stk-head h3{margin:0;font-size:20px}.stk-head small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.stk-dlg h4{margin:16px 0 8px;font-size:14px;font-weight:700;color:var(--ink)}.stk-dlg h4 span{font-weight:500;color:var(--muted);font-size:13px;margin-left:6px}
+.stk-dlg .wkr-big{gap:6px}.stk-dlg .wkr-big li{padding:10px 8px;gap:6px;border:1px solid var(--ds-hair);border-radius:var(--ds-r)}
+.stk-dlg .wkr-big li.td{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.stk-dlg .wkr-big .wkr-d{font-size:12px}.stk-dlg .wkr-big small{font-size:12px;min-height:1.15em}
+.stk-barrow{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:12px;color:var(--muted)}.stk-barrow .stk-bar{flex:1;margin:0}.stk-barrow b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stk-split{display:grid;grid-template-columns:minmax(0,1fr) 196px;gap:16px;align-items:start}
+.stk-split .stk-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.stk-split .stk-grid>span{font-size:11px;letter-spacing:.04em;text-transform:uppercase;text-align:center;color:var(--muted)}
+.stk-split .stk-grid>i{aspect-ratio:1;border-radius:var(--ds-r-sm);display:grid;place-items:center;padding:3px;background:color-mix(in srgb,var(--sunk) 60%,transparent)}
+.stk-split .stk-grid>i .gd-svg{width:100%;height:100%}.stk-split .stk-grid>i.rest{background:none;border:1px dashed var(--ds-hair)}.stk-split .stk-grid>i.fut{background:none}
+.stk-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:34px}
+.stk-stat{border:1px solid var(--ds-hair);border-radius:var(--ds-r);padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stk-stat .stk-ic{width:22px;height:22px}.stk-stat b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--ink)}.stk-stat b small{font-size:12px;color:var(--muted);margin-left:1px}.stk-stat>span:last-child{font-size:12px;color:var(--muted);line-height:1.2}
+.stk-legend{display:flex;align-items:center;justify-content:center;gap:6px;list-style:none;margin:18px 0 0;padding:10px;border-radius:var(--ds-r);background:color-mix(in srgb,var(--sunk) 55%,transparent)}
+.stk-legend li{display:flex;flex-direction:column;align-items:center;gap:2px}.stk-legend .stk-ic{width:30px;height:30px}.stk-legend small{font-size:12px;color:var(--muted)}.stk-legend .stk-arrow{color:var(--muted);font-size:13px;padding-bottom:16px}
+.stk-wkend{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0 0;font-size:12px;color:var(--muted)}.stk-wkend .stk-ic{width:22px;height:22px}
+.stk-rules{margin:10px 0 0;font-size:13px;color:var(--muted)}.stk-rules summary{cursor:pointer;width:max-content;font-weight:600;color:var(--accent)}.stk-rules summary:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+.stk-rules ul{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
+.stk-dlg .foot .btn{height:36px;padding:8px 18px;border-radius:var(--ds-r)}
+@media (max-width:560px){.stk-split{grid-template-columns:1fr}.stk-stats{grid-template-columns:repeat(4,1fr);margin-top:4px}.stk-stat{padding:8px}.stk-legend .stk-ic{width:24px;height:24px}.stk-legend{gap:3px}}
 </style>
 </head>
 <body>
@@ -4284,32 +4421,34 @@ function topicIsOpen(t, filtering) {
   return !!(filtering || ui.focus || ui.showAns || (editing && t.items.some(i => i.id === editing.id)));
 }
 const FM_TAG_LABEL = { cv: "CV", must: "Must Know" };
+// Outline icons in one style (Lucide-like geometry): 24-unit box, round caps, stroke set by CSS (1.75 at 16px).
+const LU = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const FM_ICON = {
   ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5l1.6 4.4 4.4 1.6-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z"/><path d="M18 14l.8 2.2 2.2.8-2.2.8L18 20l-.8-2.2-2.2-.8 2.2-.8z"/></svg>',
-  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>',
+  mic: LU('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>'),
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>',
   grip: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
   target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="M21 3l-6.5 6.5"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  x: LU('<path d="M18 6 6 18M6 6l12 12"/>'),
   star: '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
-  notes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
-  answer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
-  resources: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-  revision: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>',
-  ul: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></svg>',
-  ol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1V9M3.5 15.5a1.3 1.3 0 0 1 2.5.5c0 1-2.5 2-2.5 3H6"/></svg>',
-  quote: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11.5C4 8 6 5.5 9 5v2.2c-1.5.5-2.4 1.7-2.5 3.3H9.5V18H4zm10 0C14 8 16 5.5 19 5v2.2c-1.5.5-2.4 1.7-2.5 3.3h3V18H14z"/></svg>',
-  table: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 15h18M9 4v16M15 4v16"/></svg>',
-  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
-  bold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/></svg>',
-  italic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 4h-4M14 20h-4M15 4L9 20M10 4h6M8 20h6"/></svg>',
-  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
-  redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg>',
-  left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-  right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  notes: LU('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>'),
+  answer: LU('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>'),
+  resources: LU('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'),
+  revision: LU('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  ul: LU('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+  ol: LU('<path d="M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>'),
+  quote: LU('<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>'),
+  table: LU('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M12 3v18"/>'),
+  code: LU('<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>'),
+  bold: LU('<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>'),
+  italic: LU('<path d="M19 4h-9M14 20H5M15 4 9 20"/>'),
+  undo: LU('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
+  redo: LU('<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'),
+  left: LU('<path d="m12 19-7-7 7-7M19 12H5"/>'),
+  right: LU('<path d="M5 12h14m-7-7 7 7-7 7"/>'),
   more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
-  expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
+  expand: LU('<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>')
 };
 function fmToolbar(field) {
   const tool = (format, label, inner) => `<button type="button" class="fm-tool" data-act="focus-format" data-format="${format}" data-field="${field}" title="${label}" aria-label="${label}">${inner}</button>`;
@@ -4467,8 +4606,8 @@ function mobileHomeHtml(cur) {
   return `<div class="m-home-screen"><h2 class="m-title">Chapters</h2>${html}${empty}</div>`;
 }
 // Hide the chapter list completely (wide Study screen), for more room; the button at the top of the page brings it back.
-const sideTog = () => `<button type="button" class="sv-side-tog" data-act="sv-hide" aria-pressed="${!!ui.svHide}" aria-controls="strip" title="${ui.svHide ? "Show" : "Hide"} chapter list ( \\ )">${ui.svHide ? SV_ICON.railOpen : SV_ICON.railClose}<span>${ui.svHide ? "Show chapters" : "Hide chapters"}</span></button>`;
-function svSideToggle() { ui.svHide = !ui.svHide; saveUi(); render(); const t = $('[data-act="sv-hide"]'); if (t) t.focus({ preventScroll: true }); }
+// The chapter list has one control: the collapse icon in the sidebar ( [ ) — full list ⇄ slim rail.
+function svSideToggle() { if (!SV_WIDE.matches) ui.tabSide = !ui.tabSide; else ui.svRail = !ui.svRail; ui.svHide = false; saveUi(); render(); const t = $('[data-act="sv-rail"]'); if (t) t.focus({ preventScroll: true }); }
 function svSideHtml(cur, full) {
   const secs = sections(), rail = full ? false : railOn();
   const ini = n => (String(n).trim().split(/[\s&/+-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("") || "?").toUpperCase();
@@ -4476,7 +4615,7 @@ function svSideHtml(cur, full) {
   return `${NB() && !rail ? "" : railBtn}
     ${NB() && !rail ? `<div class="sv-tools" role="toolbar" aria-label="Notebook actions"><button type="button" class="sv-tool sv-tool-lbl" data-act="sv-newnote" title="New note in the current topic" aria-label="New note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span>Note</span></button><button type="button" class="sv-tool sv-tool-lbl" data-act="addsec" title="New chapter" aria-label="New chapter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.5 13h5"/></svg><span>Chapter</span></button><button type="button" class="sv-tool sv-tool-more" data-act="sv-toolmenu" aria-haspopup="menu" aria-label="More notebook actions" title="New topic, paste outline, sort, fold all">${FM_ICON.more}</button><span class="sv-tools-gap"></span>${railBtn}</div>` : `
     <div class="sv-create">
-      <button type="button" class="sv-create-main" data-act="sv-create" ${rail ? `aria-haspopup="menu" title="New ${NB() ? "note" : "question"} or chapter" aria-label="New ${NB() ? "note" : "question"} or chapter"` : `title="${NB() ? "New chapter" : "New question in the current topic"}" aria-label="${NB() ? "Create chapter" : "Create question"}"`}>${SV_ICON.plus}<span>Create</span></button>
+      <button type="button" class="sv-create-main" data-act="sv-create" ${rail ? `aria-haspopup="menu" title="Create: new ${NB() ? "note" : "question"} or chapter" aria-label="Create: new ${NB() ? "note" : "question"} or chapter"` : `title="${NB() ? "New chapter" : "New question in the current topic"}" aria-label="${NB() ? "Create chapter" : "Create question"}"`}>${SV_ICON.plus}<span>Create</span>${rail ? `<i class="sv-create-caret" aria-hidden="true">${SV_ICON.down}</i>` : ""}</button>
       <details class="sv-create-more"><summary aria-label="More create options">${SV_ICON.down}</summary>
         <div class="sv-menu" role="menu">
           ${NB() ? `<button type="button" role="menuitem" data-act="sv-newnote">New note in current topic</button>` : `<button type="button" role="menuitem" data-act="addsec">New section</button>`}
@@ -4542,7 +4681,7 @@ function renderStudy3(s) {
     c.innerHTML = `<div class="sv-blank"><b>No sections yet.</b><p>Create a section to start tracking questions.</p><div class="acts" style="justify-content:center"><button type="button" class="btn pri" data-act="addsec">Create section</button><button type="button" class="btn" data-act="showsample">Show sample chapter</button></div></div>`;
     detail.innerHTML = ui.svSel === "general" ? svGeneralHtml() : "";
     $(".sv").classList.toggle("sv-noside", ui.svSel !== "general");
-    $(".sv").classList.toggle("sv-rail", railOn()); $(".sv").classList.toggle("sv-hide", !!ui.svHide);
+    $(".sv").classList.toggle("sv-rail", railOn()); $(".sv").classList.remove("sv-hide");
     return;
   }
   const all = itemsOf(s), dn = all.filter(i => isDone(i.id)).length, starred = all.filter(i => isRev(i.id)).length;
@@ -4560,7 +4699,7 @@ function renderStudy3(s) {
   const searchFocused = document.activeElement && document.activeElement.id === "q";
   if (!searchFocused || !head.querySelector("#q")) {
     head.innerHTML = `
-      <div class="sv-crumb-row">${sideTog()}<nav class="sv-crumb" aria-label="Location"><span>Study</span>${SV_ICON.chev}<span>${esc(s.name)}</span></nav></div>
+      <div class="sv-crumb-row"><nav class="sv-crumb" aria-label="Location"><span>Study</span>${SV_ICON.chev}<span>${esc(s.name)}</span></nav></div>
       <div class="sv-title-row"><h2 class="inl-t" data-act="isname" data-sid="${s.id}" tabindex="0" title="${esc(s.name)} — click to rename">${esc(s.name)}</h2><div class="sv-acts"><button type="button" class="btn sv-btn" data-act="focus" title="Study one question at a time">${FM_ICON.target}<span>Focus</span></button><button type="button" class="btn sv-btn" data-act="rdmode" aria-pressed="${!!readTopic(s)}" title="Read every note in the current topic">${FM_ICON.notes}<span>Read mode</span></button><button type="button" class="btn sv-btn" data-act="revsec">Review</button><button type="button" class="btn sv-btn sv-icon-btn" data-act="smenu" aria-label="Section options" title="Section options">${FM_ICON.more}</button></div></div>
       ${s.desc ? `<p class="sv-desc inl-t" data-act="isdesc" data-sid="${s.id}" tabindex="0" title="Click to edit">${esc(s.desc)}</p>` : `<button type="button" class="inl-add sv-desc-add" data-act="isdesc" data-sid="${s.id}">+ Add description</button>`}
       <div class="sv-prog-row"><span>${dn} of ${all.length} done • ${all.length - dn} remaining</span><span>${pct}%</span></div>
@@ -4575,7 +4714,7 @@ function renderStudy3(s) {
   { const rt = readTopic(s); if (rt) {
       const pick = !ui.svNone && rt.items.find(i => i.id === ui.focusItem);
       c.innerHTML = readHtml(s, rt, true); rdHighlight(c);
-      $(".sv").classList.toggle("sv-noside", !pick); $(".sv").classList.toggle("sv-rail", railOn()); $(".sv").classList.toggle("sv-hide", !!ui.svHide);
+      $(".sv").classList.toggle("sv-noside", !pick); $(".sv").classList.toggle("sv-rail", railOn()); $(".sv").classList.remove("sv-hide");
       detail.innerHTML = pick ? fmCardHtml(all, findItem(pick.id), "panel") : "";
       return; } }
   if (searchQ.trim()) {
@@ -4599,7 +4738,7 @@ function renderStudy3(s) {
       const open = t === onlyT || topicIsOpen(t, filtering) || (!NB() && !filtering && ui.openT[t.id] === undefined && t.items.some(i => i.id === (selected ? selected.id : ui.focusItem)));
       const td = t.items.filter(i => isDone(i.id)).length;
       const curId = selected ? selected.id : ui.focusItem, hasCur = !!curId && t.items.some(i => i.id === curId);
-      return `<section class="topic sv-topic ${open ? "open" : ""}${hasCur ? " has-cur" : ""}" data-tid="${t.id}" draggable="${!filtering}">
+      return `<section class="topic sv-topic ${open ? "open" : ""}${hasCur ? " has-cur" : ""}${t === onlyT ? " sv-flat" : ""}" data-tid="${t.id}" draggable="${!filtering}">
           <div class="sv-th"><button type="button" class="sv-tt" data-act="topic" aria-expanded="${open}"${hasCur && !open ? ` title="The open note is in this topic"` : ""}>${SV_ICON.chev}<h3>${esc(t.name)}</h3><span class="sv-tn">${td} / ${t.items.length}</span><span class="sv-tc" title="${t.items.length} note${t.items.length === 1 ? "" : "s"}">${t.items.length}</span></button><button type="button" class="sv-ren" data-act="itopic" data-tid="${t.id}" title="Rename topic (F2)" aria-label="Rename topic ${esc(t.name)}">${PEN_SVG}</button><button type="button" class="sv-tread" data-act="readtopic" data-tid="${t.id}" title="Read this topic" aria-label="Read ${esc(t.name)}">${FM_ICON.notes}</button><button type="button" class="sv-tmenu" data-act="tmenu" aria-label="Options for ${esc(t.name)}" title="Topic options">${FM_ICON.more}</button></div>
           ${open ? `<div class="sv-tbody">${subBody(s, t, its, i => svRowHtml(s, t, i), filtering)}${!t.items.length && !(t.subs || []).length ? `<p class="sv-empty-topic">No ${NB() ? "notes" : "questions"} here yet.</p>` : ""}<div class="sub-adds"><button type="button" class="sv-addq" data-act="addq">${SV_ICON.plus}${L_ADDQ()}</button><button type="button" class="sv-addq sub-add" data-act="addsub" data-tid="${t.id}">${SV_ICON.plus}Subtopic</button></div></div>` : ""}
         </section>`;
@@ -4611,7 +4750,7 @@ function renderStudy3(s) {
   if (selChanged) { const row = $("#it-" + selected.id); if (row) row.scrollIntoView({ block: "nearest" }); }
   // Nothing open: drop the empty right panel so the question list gets the room.
   $(".sv").classList.toggle("sv-noside", ui.svSel !== "general" && !selected);
-  $(".sv").classList.toggle("sv-rail", railOn()); $(".sv").classList.toggle("sv-hide", !!ui.svHide);
+  $(".sv").classList.toggle("sv-rail", railOn()); $(".sv").classList.remove("sv-hide");
   if (ui.svSel === "general") detail.innerHTML = svGeneralHtml();
   else if (selected) detail.innerHTML = fmCardHtml(all, findItem(selected.id), "panel");
   else detail.innerHTML = `<div class="sv-detail-empty">${SV_ICON.doc}<b>No question selected</b><p>${all.length ? "Pick a question to open its notes, answer and resources." : "Add a question to this section to start writing notes."}</p></div>`;
@@ -4692,7 +4831,7 @@ const KEY_DEFS = [
   ["search", "Search", "/", "Go"], ["goStudy", "Go to Study", "alt+1", "Go"], ["goRevise", "Go to Revise", "alt+2", "Go"], ["goStorage", "Go to Storage", "alt+3", "Go"],
   ["next", "Next note", "j", "Notes"], ["prev", "Previous note", "k", "Notes"], ["star", "Star / favourite", "r", "Notes"], ["done", "Mark as done", "d", "Notes"],
   ["capture", "Add to Plans", "alt+n", "Create"], ["newNote", "New note", "n", "Create"], ["newChapter", "New chapter", "shift+n", "Create"], ["newTopic", "New topic", "shift+t", "Create"],
-  ["readMode", "Read mode", "m", "View"], ["focusMode", "Focus mode", "f", "View"], ["sidebar", "Collapse sidebar", "[", "View"], ["hideSide", "Hide chapter list", "\\", "View"], ["display", "Display settings", ",", "View"], ["shortcuts", "Keyboard shortcuts", "?", "View"],
+  ["readMode", "Read mode", "m", "View"], ["focusMode", "Focus mode", "f", "View"], ["sidebar", "Collapse sidebar", "[", "View"], ["display", "Display settings", ",", "View"], ["shortcuts", "Keyboard shortcuts", "?", "View"],
   ["save", "Save now", "mod+s", "Save"],
   ["rvShow", "Revise: show answer", "space", "Revise"], ["rvAgain", "Revise: revise again", "1", "Revise"], ["rvGot", "Revise: got it", "2", "Revise"], ["rvSkip", "Revise: skip", "s", "Revise"]];
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -6161,7 +6300,8 @@ function streakInfo() {
     const on = !!ord[d], open = fut || (d === td && !on);
     return { d, on, k: on ? ord[d] : open ? ++proj : 0, open, miss: !on && !open, fut, today: d === td, x }; });
   const prog = n ? (n - 1) % STK_N + 1 : 0;
-  return { n, today, week, a, ord, kAt, deco, trees, fields: Math.floor(trees / STK_FIELD), loose: trees % STK_FIELD, prog, toTree: STK_N - n % STK_N };
+  const wkn = Object.keys(a).filter(d => d <= td && isWkend(d) && actOn(a[d])).length;
+  return { n, wkn, today, week, a, ord, kAt, deco, trees, fields: Math.floor(trees / STK_FIELD), loose: trees % STK_FIELD, prog, toTree: STK_N - n % STK_N };
 }
 const plu = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 function stkSummary(s) {
@@ -6174,10 +6314,10 @@ function weekRow(s, cls) {
   const DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   return `<ol class="wkr${cls ? " " + cls : ""}">${s.week.map((w, i) => { const p = stkPlant(w.k);
     const nm = w.wk ? (w.deco === "fl" ? "Flowers" : "Fruit") : p ? p[0] : "";
-    const lbl = w.wk ? (w.on ? `${nm} on the ${p ? p[0].toLowerCase() : "pot"}` : "optional") : w.on ? `${p[0]}${w.k % STK_N === 0 ? ", tree grown" : ""}` : w.miss ? "missed" : w.today ? `today: ${p[0]}` : `${p[0]} ahead`;
+    const lbl = w.wk ? (w.on ? `${nm} on the ${p ? p[0].toLowerCase() : "pot"}` : "optional") : w.on ? `${p[0]}${w.k % STK_N === 0 ? ", tree grown" : ""}` : w.miss ? "no activity" : w.today ? `today: ${p[0]}` : `${p[0]} ahead`;
     const st = w.wk ? (w.on ? "on" : "rest") : w.on ? "on" : w.miss ? "miss" : "open";
     const ic = w.miss ? `<i class="wkr-dot"></i>` : stkSvg(w.k, w.wk ? w.deco : "");
-    return `<li class="${st}${w.wk ? " wk" : ""}${w.today ? " td" : ""}${!w.wk && w.on && w.k % STK_N === 0 ? " tree" : ""}" title="${DN[i]} · ${lbl}"><span class="wkr-d" aria-hidden="true">${DN[i]}</span><span class="stk-ic" aria-hidden="true">${ic}</span><small aria-hidden="true">${w.miss ? "missed" : w.wk && !w.on ? "optional" : nm}</small><span class="sr-only">${DN[i]}: ${lbl}</span></li>`; }).join("")}</ol>`;
+    return `<li class="${st}${w.wk ? " wk" : ""}${w.today ? " td" : ""}${!w.wk && w.on && w.k % STK_N === 0 ? " tree" : ""}" title="${DN[i]} · ${lbl}"><span class="wkr-d" aria-hidden="true">${DN[i]}</span><span class="stk-ic" aria-hidden="true">${ic}</span><small aria-hidden="true">${w.miss ? "&nbsp;" : w.wk && !w.on ? "optional" : nm}</small><span class="sr-only">${DN[i]}: ${lbl}</span></li>`; }).join("")}</ol>`;
 }
 // Header chip: this week's growth + trees grown. On a narrow phone header only the trees show (the week is on the home screen).
 function streakChip() {
@@ -6194,17 +6334,33 @@ function wkgHtml() {
       <b>This week</b><span class="wkg-cnt" aria-hidden="true">${TREE_IC()}${s.trees}</span><span class="wkg-sub">${esc(stkSummary(s))}</span></button>${weekRow(s)}</div>`;
 }
 function streakDlg() {
-  const s = streakInfo(), DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wkSec = s.week.reduce((t, w) => t + w.x.sec, 0), act = s.week.filter(w => w.on && !w.wk).length, wkn = s.week.filter(w => w.on && w.wk).length, td = dayOff(0);
+  const s = streakInfo(), DN = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], wkSec = s.week.reduce((t, w) => t + w.x.sec, 0), td = dayOff(0);
+  const act = s.week.filter(w => w.on && !w.wk).length, wkn = s.week.filter(w => w.on && w.wk).length;
   const start = addDays(s.week[0].d, -21), last = [...Array(28)].map((_, i) => { const d = addDays(start, i), wk = isWkend(d), fut = d > td, on = !fut && actOn(s.a[d]);
     return { d, wk, on, k: wk ? (on ? s.kAt(d) : 0) : s.ord[d] || 0, deco: wk ? s.deco(d) : "", sec: (s.a[d] || {}).sec || 0, fut }; });
-  const row = (n, svg, lbl) => `<div class="stk-forest" aria-label="${n} ${lbl}">${n ? [...Array(Math.min(n, 12))].map(() => svg).join("") + (n > 12 ? `<b>+${n - 12}</b>` : "") : `<span class="stk-empty">${svg}</span>`}</div>`;
-  openDlg(`<div class="stk-dlg"><div class="stk-big${s.today ? " lit" : ""}"><span class="stk-ic stk-hero">${plantSvg(4)}</span><div><b>${plu(s.trees, "tree")} grown</b><small>${esc(stkSummary(s))}. ${plu(s.n, "active day")} in all.</small></div></div>
-    <h4>This week · ${act} of 5 weekdays${wkn ? ` + ${wkn} weekend day${wkn === 1 ? "" : "s"}` : ""} · ${tmFmt(wkSec)} invested</h4>${weekRow(s, "wkr-big")}
-    <div class="stk-bar" role="progressbar" aria-label="Growth to the next tree" aria-valuemin="0" aria-valuemax="${STK_N}" aria-valuenow="${s.prog}"><i style="width:${Math.round(s.prog / STK_N * 100)}%"></i></div>
-    <div class="stk-cnt"><div><h5>Trees <b>${s.loose}</b><small>/ ${STK_FIELD}</small></h5>${row(s.loose, plantSvg(4), "trees")}</div><div><h5>Tree fields <b>${s.fields}</b></h5>${row(s.fields, FIELD_SVG, "fields")}</div></div>
-    <h4>Last 4 weeks</h4>
-    <div class="stk-grid" role="img" aria-label="${last.filter(x => x.k).length} active days in the last 4 weeks">${DN.map(n => `<span>${n[0]}</span>`).join("")}${last.map(x => `<i class="${x.on ? "on" : x.fut ? "fut" : x.wk ? "rest" : "miss"}" title="${x.d}${x.on ? ` · ${x.wk ? (x.deco === "fl" ? "flowers" : "fruit") : stkPlant(x.k)[0]} · ${tmFmt(x.sec)}` : x.fut ? "" : x.wk ? " · weekend (optional)" : " · missed"}">${x.on ? stkSvg(x.k, x.deco) : x.fut || x.wk ? "" : `<b class="wkr-dot"></b>`}</i>`).join("")}</div>
-    <p class="stk-note">A day counts when you tick a habit, finish a Plans task, or log a minute or more on the timer. Each active weekday grows the plant one step: seed, sprout, seedling, plant, tree. A missed weekday is just a dot: the plant waits and keeps growing on your next active weekday. Saturday and Sunday are optional: activity there adds flowers (Sat) and fruit (Sun), and skipping them costs nothing. ${STK_N} active weekdays = 1 tree; ${STK_FIELD} trees = 1 tree field.</p>
+  const stat = (v, l, ic) => `<div class="stk-stat">${ic || ""}<b>${v}</b><span>${l}</span></div>`;
+  const legend = `<ol class="stk-legend" aria-label="Growth stages">${STK_STAGES.map(([nm, st, sc]) => `<li><span class="stk-ic">${plantSvg(st, sc)}</span><small>${nm}</small></li>`).join(`<li class="stk-arrow" aria-hidden="true">→</li>`)}</ol>`;
+  openDlg(`<div class="stk-dlg">
+    <header class="stk-head stk-big${s.today ? " lit" : ""}"><span class="stk-ic stk-hero">${plantSvg(4)}</span><div><h3>${plu(s.trees, "tree")} grown</h3><small>${esc(stkSummary(s))}</small></div>
+      <button type="button" class="dlg-x" data-r="no" aria-label="Close" title="Close (Esc)">${FM_ICON.x}</button></header>
+    <h4>This week <span>${act} of 5 weekdays${wkn ? ` · ${plu(wkn, "weekend day")}` : ""} · ${tmFmt(wkSec)} on the timer</span></h4>${weekRow(s, "wkr-big")}
+    <div class="stk-barrow"><span>Next tree</span><div class="stk-bar" role="progressbar" aria-label="Growth to the next tree" aria-valuemin="0" aria-valuemax="${STK_N}" aria-valuenow="${s.prog}"><i style="width:${Math.round(s.prog / STK_N * 100)}%"></i></div><b>${s.prog} / ${STK_N}</b></div>
+    <div class="stk-split">
+      <div><h4>Last 4 weeks</h4>
+        <div class="stk-grid" role="img" aria-label="${last.filter(x => x.on).length} active days in the last 4 weeks">${DN.map(n => `<span>${n.slice(0, 2)}</span>`).join("")}${last.map(x => `<i class="${x.on ? "on" : x.fut ? "fut" : x.wk ? "rest" : "miss"}" title="${x.d}${x.on ? ` · ${x.wk ? (x.deco === "fl" ? "flowers" : "fruit") : stkPlant(x.k)[0]} · ${tmFmt(x.sec)}` : x.fut ? "" : x.wk ? " · weekend (optional)" : " · no activity"}">${x.on ? stkSvg(x.k, x.deco) : x.fut || x.wk ? "" : `<b class="wkr-dot"></b>`}</i>`).join("")}</div></div>
+      <div class="stk-stats">
+        ${stat(`${s.loose}<small>/${STK_FIELD}</small>`, "Trees to a field", `<span class="stk-ic">${plantSvg(4)}</span>`)}
+        ${stat(s.fields, s.fields === 1 ? "Tree field" : "Tree fields", `<span class="stk-ic">${FIELD_SVG}</span>`)}
+        ${stat(s.n, s.n === 1 ? "Active weekday" : "Active weekdays")}
+        ${stat(s.wkn, s.wkn === 1 ? "Weekend day" : "Weekend days")}
+      </div>
+    </div>
+    ${legend}
+    <p class="stk-wkend"><span class="stk-ic">${plantSvg(4, 1, "fl")}</span>Sat adds flowers <span class="stk-ic">${plantSvg(4, 1, "fr")}</span>Sun adds fruit · both optional</p>
+    <details class="stk-rules"><summary>How it works</summary><ul>
+      <li>A day counts when you tick a habit, finish a Plans task, or log a minute on the timer.</li>
+      <li>Each active weekday grows the plant one stage. A quiet weekday is just a dot: the plant waits, nothing is lost.</li>
+      <li>${STK_N} active weekdays grow 1 tree; ${STK_FIELD} trees make a tree field. Weekends only add flowers and fruit.</li></ul></details>
     <div class="foot"><button type="button" class="btn pri" data-r="no">Close</button></div></div>`, (r, fin) => fin(r));
 }
 
@@ -6972,9 +7128,9 @@ document.addEventListener("click", async e => {
     case "bsel": if (bulk) { const q = b.dataset.id; if (bulk.ids.has(q)) bulk.ids.delete(q); else bulk.ids.add(q); render(); const nb = $(`.bulk-ck[data-id="${q}"]`); if (nb) nb.focus({ preventScroll: true }); } break;
     case "ball": if (bulk) { const vis = bulkVisible(); if (vis.every(q => bulk.ids.has(q))) bulk.ids.clear(); else vis.forEach(q => bulk.ids.add(q)); render(); const nb = $('#bulkbar [data-act="ball"]'); if (nb) nb.focus(); } break;
     case "bend": bulkEnd(); break;
-    case "sv-hide": svSideToggle(); break;
+    case "sv-hide": svSideToggle(); break; // old saved layouts / links
     case "streak": streakDlg(); break;
-    case "sv-rail": if (!SV_WIDE.matches) ui.tabSide = !ui.tabSide; else ui.svRail = !ui.svRail; saveUi(); render(); { const t = $('[data-act="sv-rail"]'); if (t) t.focus({ preventScroll: true }); } break;
+    case "sv-rail": svSideToggle(); break;
     case "bdone": case "bundone": case "bmove": case "bexp": case "bdel": bulkAct(act); break;
     case "qmenu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; questionMenu(b.dataset.id || id, b); break;
     case "save": if (saveEdit(false)) { toast("Saved"); render(); } break;
@@ -7469,8 +7625,7 @@ document.addEventListener("keydown", e => {
     if (!typing && e.key === "F2" && document.activeElement) { const a = document.activeElement, row = a.closest && a.closest(".sv-row"), tp = a.closest && a.closest(".sv-th");
       if (row && row.closest("#content")) { e.preventDefault(); renNoteInline(row.dataset.id); return; }
       if (tp) { const sv = tp.closest(".sv-topic"); if (sv) { e.preventDefault(); renTopicInline(route().id, sv.dataset.tid); return; } } }
-    if (!typing && keyIs(e, "hideSide") && !ui.focus && document.body.classList.contains("sv3")) { e.preventDefault(); svSideToggle(); return; }
-    if (!typing && keyIs(e, "sidebar") && !ui.focus && document.body.classList.contains("sv3")) { e.preventDefault(); if (!SV_WIDE.matches) ui.tabSide = !ui.tabSide; else ui.svRail = !ui.svRail; saveUi(); render(); return; }
+    if (!typing && keyIs(e, "sidebar") && !ui.focus && document.body.classList.contains("sv3")) { e.preventDefault(); svSideToggle(); return; }
     if (e.key === "Enter" && e.target.dataset && e.target.dataset.act === "fm-edit") { e.preventDefault(); fmEditMode(e.target.dataset.field); return; }
     if (typing && e.key === "Escape" && e.target.classList.contains("fm-text")) { e.preventDefault(); const n = e.target.closest(".rd-note"); e.target.blur(); if (n) n.focus({ preventScroll: true }); return; }
     // Esc closes the innermost thing first: an open Create dropdown before the open question.

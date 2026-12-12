@@ -16,14 +16,14 @@ async page => {
     const r = await P.evaluate(() => { const cs = e => getComputedStyle(e); const cards = [...document.querySelectorAll('.sec:not(.addsec)')].filter(e => e.getBoundingClientRect().width > 0).slice(0, 9);
       return { theme: document.documentElement.dataset.theme, saved: JSON.parse(localStorage.getItem('prep-tracker-ui-v1')).theme, bg: cs(document.body).backgroundColor, scheme: cs(document.documentElement).colorScheme, meta: document.querySelector('meta[name="theme-color"]').content,
         h2: cs(document.querySelector('.rd-head h2') || document.querySelector('.m-title') || document.querySelector('h2')).color, ink: [cs(document.body).color, cs(document.body).backgroundColor],
-        cards: cards.map(c => { const box = c.closest('.sv-secwrap.nb') || c; return [cs(c.querySelector('.nm, .sv-sec-name') || c).color, cs(box).backgroundColor]; }), pri: (() => { const b = [...document.querySelectorAll('.btn.pri, .sv-create-main')].find(e => e.getBoundingClientRect().width > 0); if (!b) return null; let bgEl = b; while (bgEl && /rgba\(0, 0, 0, 0\)|transparent/.test(cs(bgEl).backgroundColor)) bgEl = bgEl.parentElement; return [cs(b).color, cs(bgEl).backgroundColor]; })() }; });
+        cards: cards.map(c => { const box = c.closest('.sv-secwrap.nb') || c; return [cs(c.querySelector('.nm, .sv-sec-name') || c).color, cs(box).backgroundColor, box.classList.contains('sv-secwrap') ? cs(box).borderLeftColor : cs(box).backgroundColor]; }), pri: (() => { const b = [...document.querySelectorAll('.btn.pri, .sv-create-main')].find(e => e.getBoundingClientRect().width > 0); if (!b) return null; let bgEl = b; while (bgEl && /rgba\(0, 0, 0, 0\)|transparent/.test(cs(bgEl).backgroundColor)) bgEl = bgEl.parentElement; return [cs(b).color, cs(bgEl).backgroundColor]; })() }; });
     check(`${name}: Notebook dark picked and saved`, r.theme === 'notebook-dark' && r.saved === 'notebook-dark');
     check(`${name}: dark charcoal page, dark color-scheme`, r.bg === 'rgb(37, 40, 56)' && /dark/.test(r.scheme), r.bg + ' ' + r.scheme);
     check(`${name}: phone toolbar colour follows`, r.meta === '#252838');
     check(`${name}: lavender headings (notebook layout rules apply)`, r.h2 === 'rgb(201, 214, 255)', r.h2);
     check(`${name}: body text contrast ≥ 4.5`, await P.evaluate(([a, b]) => __cr(a, b) >= 4.5, r.ink));
     const low = []; for (const [f, b] of r.cards) { const v = await P.evaluate(([a, c]) => __cr(a, c), [f, b]); if (v < 4.5) low.push(b + ':' + v.toFixed(2)); }
-    check(`${name}: section cards distinct and readable (≥ 4.5)`, r.cards.length >= (name === 'desktop' ? 9 : 2) && new Set(r.cards.map(c => c[1])).size === r.cards.length && low.length === 0, `${r.cards.length} cards ${low.join(',')}`);
+    check(`${name}: section cards distinct (own edge colour) and readable (≥ 4.5)`, r.cards.length >= (name === 'desktop' ? 9 : 2) && new Set(r.cards.map(c => c[2])).size === r.cards.length && low.length === 0, `${r.cards.length} cards ${low.join(',')}`);
     if (r.pri) check(`${name}: primary button contrast ≥ 4.5`, await P.evaluate(([a, b]) => __cr(a, b) >= 4.5, r.pri), r.pri.join(' on '));
     check(`${name}: no overflow`, (await P.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0);
     await P.evaluate(() => { ui.theme = 'notebook'; saveUi(); applyTheme(); }); await P.waitForTimeout(150);
