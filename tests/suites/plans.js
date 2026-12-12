@@ -187,7 +187,7 @@ async page => {
       touchTask(addTask('Finished idea', '', 'idea'), t => { t.done = Date.now(); }); go('todo'); });
     await P.waitForTimeout(300);
     const notesBefore = await notes(P);
-    check('map: List / Board / Mind map switch, List by default', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'List*,Board,Mind map' && await P.locator('.mm').count() === 0);
+    check('map: List / Board / Mind map / Garden switch, List by default', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'List*,Board,Mind map,Garden' && await P.locator('.mm').count() === 0);
     await P.click('[data-act=td-view][data-v=map]'); await P.waitForTimeout(250);
     check('map: shows the mind map, hides list and filter', await P.locator('.mm').isVisible() && await P.locator('.td-filter').count() === 0 && await P.locator('.td-list').count() === 0);
     const br = await P.$$eval('.mm-br', b => b.map(x => x.dataset.k + ':' + x.querySelectorAll('.mm-leaf').length + ':' + x.querySelector('.mm-fold b').textContent).join());
@@ -363,7 +363,7 @@ async page => {
     check('phone board: hold + drag across columns changes the kind', (await P.evaluate(() => tasks().find(t => t.t === 'Phone task').k)) === 'some');
     await P.evaluate(() => { $('.bd').scrollLeft = 0; }); await P.waitForTimeout(150);
     await P.locator('.bd-t', { hasText: 'Old task' }).tap(); await P.waitForTimeout(250);
-    { const n = await P.locator('#dlg[open] .sheet-action').count(); check('phone board: tap opens the actions sheet (Edit, Repeat, Due today, Due tomorrow, Change kind, Delete)', n === 6, String(n)); }
+    { const n = await P.locator('#dlg[open] .sheet-action').count(); check('phone board: tap opens the actions sheet (Edit, Start timer, Repeat, Due today, Due tomorrow, Change kind, Delete)', n === 7, String(n)); }
     await P.tap('#dlg .btn[data-r=""]'); await P.waitForTimeout(150);
     await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-board-phone.png' });
     await ctx.close(); }
