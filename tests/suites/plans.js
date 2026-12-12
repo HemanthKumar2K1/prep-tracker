@@ -187,7 +187,7 @@ async page => {
       touchTask(addTask('Finished idea', '', 'idea'), t => { t.done = Date.now(); }); go('todo'); });
     await P.waitForTimeout(300);
     const notesBefore = await notes(P);
-    check('map: List / Mind map switch, List by default', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'List*,Mind map' && await P.locator('.mm').count() === 0);
+    check('map: List / Board / Mind map switch, List by default', (await P.$$eval('[data-act=td-view]', b => b.map(x => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '*' : '')).join())) === 'List*,Board,Mind map' && await P.locator('.mm').count() === 0);
     await P.click('[data-act=td-view][data-v=map]'); await P.waitForTimeout(250);
     check('map: shows the mind map, hides list and filter', await P.locator('.mm').isVisible() && await P.locator('.td-filter').count() === 0 && await P.locator('.td-list').count() === 0);
     const br = await P.$$eval('.mm-br', b => b.map(x => x.dataset.k + ':' + x.querySelectorAll('.mm-leaf').length + ':' + x.querySelector('.mm-fold b').textContent).join());
@@ -223,10 +223,10 @@ async page => {
       if (release) await P.mouse.up(); await P.waitForTimeout(250); };
     { const a = await P.locator('.mm-leaf', { hasText: 'Pomodoro timer' }).boundingBox(), b = await P.locator('.mm-br[data-k=think] .mm-hd').boundingBox();
       await P.mouse.move(a.x + 20, a.y + a.height / 2); await P.mouse.down(); await P.mouse.move(a.x + 40, a.y + a.height / 2, { steps: 3 }); await P.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 }); await P.waitForTimeout(100);
-      check('map: while dragging, a ghost follows and the target branch lights up', await P.locator('.mm-ghost').count() === 1 && await P.locator('.mm-br.drop-on[data-k=think]').count() === 1 && await P.locator('.mm-leaf.dragging').count() === 1);
+      check('map: while dragging, a ghost follows and the target branch lights up', await P.locator('.dd-ghost').count() === 1 && await P.locator('.mm-br.drop-on[data-k=think]').count() === 1 && await P.locator('.dd-item.dragging').count() === 1);
       await P.mouse.up(); await P.waitForTimeout(250); }
     check('map: drop changes the kind', await P.evaluate(() => tasks().find(t => t.t === 'Pomodoro timer').k === 'think') && (await P.$$eval('.mm-br[data-k=think] .mm-lt', t => t.map(x => x.textContent))).includes('Pomodoro timer') && /Moved to Thinking about/.test(await P.textContent('#toast')));
-    check('map: no menu opens after a drag, ghost is gone', await P.locator('.popmenu').count() === 0 && await P.locator('.mm-ghost').count() === 0);
+    check('map: no menu opens after a drag, ghost is gone', await P.locator('.popmenu').count() === 0 && await P.locator('.dd-ghost').count() === 0);
     await dragTo('Revise Kafka', 'some');
     check('map: To do dragged to Someday loses its due date', await P.evaluate(() => { const t = tasks().find(x => x.t === 'Revise Kafka'); return t.k === 'some' && t.due === ''; }));
     await dragTo('Visit Japan', 'idea').catch(() => {});
@@ -234,7 +234,7 @@ async page => {
     await dragTo('Switch teams?', 'think');
     check('map: dropping on its own branch changes nothing', (await P.evaluate(() => JSON.stringify(S.meta.tasks))) === before);
     await dragTo('Switch teams?', 'idea', false); await P.keyboard.press('Escape'); await P.mouse.up(); await P.waitForTimeout(200);
-    check('map: Esc cancels a drag', (await P.evaluate(() => tasks().find(t => t.t === 'Switch teams?').k)) === 'think' && await P.locator('.mm-ghost').count() === 0);
+    check('map: Esc cancels a drag', (await P.evaluate(() => tasks().find(t => t.t === 'Switch teams?').k)) === 'think' && await P.locator('.dd-ghost').count() === 0);
     const k2 = await P.evaluate(() => tasks().find(t => t.t === 'Move to Bangalore').k);
     await P.locator('.mm-leaf', { hasText: 'Move to Bangalore' }).focus(); await P.keyboard.press('Enter'); await P.waitForTimeout(200);
     check('map: keyboard Enter on an entry opens its actions too', await P.locator('.popmenu').count() === 1 && k2 === 'think'); await P.keyboard.press('Escape');
@@ -267,7 +267,7 @@ async page => {
     [x, y] = await at('.mm-leaf >> text=Phone idea'); const bot = await P.evaluate(() => $('#mobTabs').getBoundingClientRect().top);
     const someTop = await P.evaluate(() => $('.mm-br[data-k=some] .mm-hd').getBoundingClientRect().top);
     await touch('pointerdown', 'Phone idea', x, y); await P.waitForTimeout(450);
-    check('phone map: press and hold picks the entry up', await P.locator('.mm-ghost').count() === 1);
+    check('phone map: press and hold picks the entry up', await P.locator('.dd-ghost').count() === 1);
     // hold the finger just above the tab bar: the page scrolls until Someday comes under it
     await touch('pointermove', null, x, y + 30); await touch('pointermove', null, x, bot - 20);
     let sc = 0; for (let n = 0; n < 40; n++) { await P.waitForTimeout(50); const hd = await P.evaluate(() => $('.mm-br[data-k=some] .mm-hd').getBoundingClientRect()); if (hd.top < bot - 30) break; }
@@ -280,6 +280,201 @@ async page => {
     check('phone map: tap opens the actions sheet', await P.locator('#dlg[open] .sheet-action').count() === 5);
     await P.tap('#dlg .btn[data-r=""]'); await P.waitForTimeout(150);
     await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-map-phone.png', fullPage: true });
+    await ctx.close(); }
+
+  // board view
+  { const { ctx, P } = await mk({ width: 1400, height: 950 }, { theme: 'notebook', hideProg: true });
+    await P.evaluate(() => { addTask('Revise Kafka', dayOff(0)); addTask('Late one', dayOff(-2)); addTask('Switch teams?', '', 'think'); addTask('Pomodoro timer', '', 'idea');
+      touchTask(addTask('Finished', '', 'some'), t => { t.done = Date.now(); }); go('todo'); });
+    await P.waitForTimeout(300);
+    const notesBefore = await notes(P);
+    await P.click('[data-act=td-view][data-v=board]'); await P.waitForTimeout(250);
+    check('board: Board view shown, switch pressed, list and filter hidden', await P.locator('.bd').isVisible() && await P.getAttribute('[data-act=td-view][data-v=board]', 'aria-pressed') === 'true' && await P.locator('.td-filter').count() === 0 && await P.locator('.td-list').count() === 0);
+    const cols = await P.$$eval('.bd-col', c => c.map(x => x.dataset.k + ':' + x.querySelector('.bd-name').textContent + ':' + x.querySelector('.bd-hd b').textContent + ':' + x.querySelectorAll('.bd-card').length).join());
+    check('board: four columns in order with counts (done left out)', cols === 'todo:To do:3:3,think:Thinking about:1:1,idea:Ideas:1:1,some:Someday:0:0', cols);
+    check('board: four columns side by side on desktop', await P.evaluate(() => new Set([...document.querySelectorAll('.bd-col')].map(c => Math.round(c.getBoundingClientRect().top))).size === 1));
+    { const o = await P.$$eval('.bd-col[data-k=todo] .bd-tt', t => t.map(x => x.textContent).join()); check('board: To do sorted by due date, no-date last', o === 'Late one,Revise Kafka,Old task', o); }
+    check('board: overdue label on the card', /Overdue/.test(await P.textContent('.bd-card[data-k=todo] .td-due.over')));
+    check('board: empty column invites a drop', /Drop a card here/.test(await P.textContent('.bd-col[data-k=some] .bd-empty')));
+    await P.reload(); await P.waitForTimeout(400);
+    check('board: view remembered after reload', await P.locator('.bd').isVisible());
+    // tick
+    await P.locator('.bd-card', { hasText: 'Late one' }).locator('.td-ck').click(); await P.waitForTimeout(200);
+    check('board: tick marks done and removes the card', await P.locator('.bd-card', { hasText: 'Late one' }).count() === 0 && await P.evaluate(() => !!tasks().find(t => t.t === 'Late one').done) && (await P.textContent('.bd-col[data-k=todo] .bd-hd b')) === '2');
+    // tap → menu (no Mark as done: the card has its own tick)
+    await P.locator('.bd-card', { hasText: 'Pomodoro timer' }).locator('.bd-t').click(); await P.waitForTimeout(200);
+    const mi = await P.$$eval('.popmenu-item', b => b.map(x => x.dataset.r).join());
+    check('board: tapping a card opens its actions', mi === 'td-edit,td-mktask,td-kind,td-del', mi); await P.keyboard.press('Escape'); await P.waitForTimeout(100);
+    // + on a column
+    await P.click('.bd-col[data-k=some] .mm-add'); await P.waitForTimeout(200);
+    check('board: + asks for an entry of that kind', (await dlgH(P)) === 'Add to Someday');
+    await P.keyboard.type('Visit Japan'); await P.keyboard.press('Enter'); await P.waitForTimeout(200);
+    check('board: added to Someday', (await P.$$eval('.bd-col[data-k=some] .bd-tt', t => t.map(x => x.textContent).join())) === 'Visit Japan');
+    // mouse drag between columns
+    const drag = async (text, k, release = true) => {
+      const a = await P.locator('.bd-card', { hasText: text }).locator('.bd-t').boundingBox(), b = await P.locator(`.bd-col[data-k=${k}]`).boundingBox();
+      await P.mouse.move(a.x + 30, a.y + a.height / 2); await P.mouse.down(); await P.mouse.move(a.x + 50, a.y + a.height / 2, { steps: 3 });
+      await P.mouse.move(b.x + b.width / 2, b.y + b.height - 20, { steps: 8 }); if (release) { await P.mouse.up(); await P.waitForTimeout(250); } };
+    await drag('Pomodoro timer', 'some', false); await P.waitForTimeout(100);
+    check('board: while dragging, ghost shows and target column lights up', await P.locator('.dd-ghost').count() === 1 && await P.locator('.bd-col.drop-on[data-k=some]').count() === 1);
+    await P.mouse.up(); await P.waitForTimeout(250);
+    check('board: drop moves the card to that column and kind', await P.evaluate(() => tasks().find(t => t.t === 'Pomodoro timer').k === 'some') && (await P.$$eval('.bd-col[data-k=some] .bd-tt', t => t.map(x => x.textContent))).includes('Pomodoro timer') && /Moved to Someday/.test(await P.textContent('#toast')));
+    check('board: no menu after a drag', await P.locator('.popmenu').count() === 0 && await P.locator('.dd-ghost').count() === 0);
+    await drag('Revise Kafka', 'idea');
+    check('board: To do dropped in Ideas loses its due date', await P.evaluate(() => { const t = tasks().find(x => x.t === 'Revise Kafka'); return t.k === 'idea' && t.due === ''; }));
+    await drag('Revise Kafka', 'todo');
+    check('board: dropped back into To do (no date)', await P.evaluate(() => { const t = tasks().find(x => x.t === 'Revise Kafka'); return !('k' in t) && t.due === ''; }));
+    const before = await P.evaluate(() => JSON.stringify(S.meta.tasks));
+    await drag('Switch teams?', 'think');
+    check('board: dropping in its own column changes nothing', (await P.evaluate(() => JSON.stringify(S.meta.tasks))) === before);
+    await drag('Switch teams?', 'idea', false); await P.keyboard.press('Escape'); await P.mouse.up(); await P.waitForTimeout(200);
+    check('board: Esc cancels a drag', (await P.evaluate(() => tasks().find(t => t.t === 'Switch teams?').k)) === 'think');
+    await P.evaluate(() => { const b = [...document.querySelectorAll('.bd-t')].find(x => x.textContent.includes('Switch teams?')); b.focus(); }); await P.keyboard.press('Enter'); await P.waitForTimeout(200);
+    check('board: keyboard Enter opens a card\'s actions', await P.locator('.popmenu').count() === 1); await P.keyboard.press('Escape');
+    check('board: notes untouched', (await notes(P)) === notesBefore);
+    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-board-desktop.png' });
+    for (const th of ['neetcode', 'notebook-dark']) { await P.evaluate(t => { ui.theme = t; saveUi(); render(); }, th); await P.waitForTimeout(150);
+      check(th + ': board card text readable', await P.evaluate(() => { const c = getComputedStyle($('.bd-t')).color, b = getComputedStyle($('.bd-card')).backgroundColor; return c !== b; }));
+      await P.screenshot({ path: `/tmp/prep-tracker-shots/plans-board-${th}.png` }); }
+    await P.setViewportSize({ width: 900, height: 900 }); await P.waitForTimeout(200);
+    check('board: narrower window wraps columns, no sideways scroll', await P.evaluate(() => document.documentElement.scrollWidth <= 900 && new Set([...document.querySelectorAll('.bd-col')].map(c => Math.round(c.getBoundingClientRect().top))).size === 2));
+    await ctx.close(); }
+
+  // board on a phone: swipe between columns, long-press drag with sideways auto-scroll
+  { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mobApp: true, tdView: 'board' }, { hasTouch: true, isMobile: true });
+    await P.evaluate(() => { addTask('Phone task', dayOff(0)); addTask('Phone idea', '', 'idea'); go('todo'); }); await P.waitForTimeout(400);
+    const w = await P.evaluate(() => document.documentElement.scrollWidth);
+    check('phone board: page never scrolls sideways; columns scroll inside the board', w <= 390 && await P.evaluate(() => { const b = $('.bd'); return b.scrollWidth > b.clientWidth && getComputedStyle(b).scrollSnapType.startsWith('x'); }), String(w));
+    check('phone board: a column is most of the screen wide', await P.evaluate(() => { const c = $('.bd-col').getBoundingClientRect().width; return c > 280 && c < 360; }));
+    check('phone board: cards are at least 44px tall', await P.evaluate(() => $('.bd-t').getBoundingClientRect().height >= 44));
+    const touch = (type, el, x, y) => P.evaluate(([type, sel, x, y]) => { const t = sel ? [...document.querySelectorAll('.bd-t')].find(l => l.textContent.includes(sel)) : document.elementFromPoint(x, y);
+      (t || document).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0 })); }, [type, el, x, y]);
+    const box = await P.locator('.bd-t', { hasText: 'Phone task' }).boundingBox(), bd = await P.locator('.bd').boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await touch('pointerdown', 'Phone task', x, y); await P.waitForTimeout(450);
+    check('phone board: press and hold picks the card up', await P.locator('.dd-ghost').count() === 1);
+    await touch('pointermove', null, x + 30, y); await touch('pointermove', null, bd.x + bd.width - 10, y);
+    for (let n = 0; n < 60; n++) { await P.waitForTimeout(50); if (await P.evaluate(() => { const c = $('.bd-col[data-k=some]').getBoundingClientRect(); return c.left < innerWidth - 60; })) break; }
+    const sl = await P.evaluate(() => $('.bd').scrollLeft);
+    check('phone board: holding at the right edge scrolls the columns', sl > 200, String(sl));
+    const tgt = await P.locator('.bd-col[data-k=some]').boundingBox();
+    const tx = Math.min(tgt.x + 60, 370), ty = tgt.y + 120;
+    await touch('pointermove', null, tx, ty); await touch('pointerup', null, tx, ty); await P.waitForTimeout(250);
+    check('phone board: hold + drag across columns changes the kind', (await P.evaluate(() => tasks().find(t => t.t === 'Phone task').k)) === 'some');
+    await P.evaluate(() => { $('.bd').scrollLeft = 0; }); await P.waitForTimeout(150);
+    await P.locator('.bd-t', { hasText: 'Old task' }).tap(); await P.waitForTimeout(250);
+    { const n = await P.locator('#dlg[open] .sheet-action').count(); check('phone board: tap opens the actions sheet (Edit, Due today, Due tomorrow, Change kind, Delete)', n === 5, String(n)); }
+    await P.tap('#dlg .btn[data-r=""]'); await P.waitForTimeout(150);
+    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-board-phone.png' });
+    await ctx.close(); }
+
+  // custom kinds: add, rename, recolor, reorder, delete (entries moved), menus, sync merge
+  { const { ctx, P } = await mk({ width: 1400, height: 950 }, { theme: 'notebook', hideProg: true });
+    await P.evaluate(() => { addTask('Idea one', '', 'idea'); touchTask(addTask('Idea done', '', 'idea'), t => { t.done = Date.now(); }); addTask('Think one', '', 'think'); go('todo'); });
+    await P.waitForTimeout(300);
+    const notesBefore = await notes(P);
+    await P.click('[data-act=td-kinds]'); await P.waitForTimeout(200);
+    const rows = () => P.$$eval('#dlg .kd-row', r => r.map(x => (x.querySelector('.kd-name') || x.querySelector('.kd-fn')).value || x.querySelector('.kd-fn').textContent));
+    check('kinds: dialog lists To do (fixed) and the three built-ins', (await rows()).join() === 'To do,Consider,Idea,Someday' && /Fixed/.test(await P.textContent('#dlg .kd-fixed')));
+    check('kinds: built-ins show their prefix', (await P.$$eval('#dlg .kd-p', k => k.map(x => x.textContent).join(''))) === '?*~');
+    // add
+    await P.fill('#f_knew', 'consider'); await P.click('#dlg [data-r=add]'); await P.waitForTimeout(150);
+    check('kinds: a duplicate name is refused', (await rows()).length === 4 && /already used/.test(await P.textContent('#toast')));
+    await P.fill('#f_knew', 'To do'); await P.keyboard.press('Enter'); await P.waitForTimeout(150);
+    check('kinds: "To do" is refused', (await rows()).length === 4);
+    await P.fill('#f_knew', 'Reading list'); await P.keyboard.press('Enter'); await P.waitForTimeout(200);
+    check('kinds: Enter adds a kind and keeps the dialog open for more', (await rows()).join() === 'To do,Consider,Idea,Someday,Reading list' && await P.evaluate(() => document.activeElement.id === 'f_knew'));
+    const rk = await P.evaluate(() => { const e = Object.entries(S.meta.kinds).find(([, x]) => x.n === 'Reading list'); return { id: e[0], c: e[1].c }; });
+    check('kinds: stored in synced data with a free color', /^q[a-z0-9]+$/.test(rk.id) && rk.c === 'rose', JSON.stringify(rk));
+    // rename in place
+    await P.locator('#dlg .kd-name[data-id=think]').fill('Decide'); await P.keyboard.press('Enter'); await P.waitForTimeout(200);
+    check('kinds: renaming in the dialog saves', await P.evaluate(() => kindById('think').n === 'Decide'));
+    // color
+    await P.click('#dlg [data-r="pal:idea"]'); await P.waitForTimeout(100);
+    check('kinds: color palette opens with 9 colors', await P.locator('#dlg .kd-pal .kd-dot').count() === 9);
+    await P.click('#dlg [data-r="c:idea:green"]'); await P.waitForTimeout(150);
+    check('kinds: picking a color saves and closes the palette', await P.evaluate(() => kindById('idea').c === 'green') && await P.locator('#dlg .kd-pal').count() === 0);
+    // reorder
+    await P.click(`#dlg [data-r="up:${rk.id}"]`); await P.waitForTimeout(150);
+    check('kinds: move earlier', (await rows()).join() === 'To do,Decide,Idea,Reading list,Someday');
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(200);
+    // effects on the page
+    const chips = await P.$$eval('[data-act=td-kind]', b => b.map(x => x.textContent.trim()).join());
+    check('kinds: chips follow names and order', chips === 'To do,Decide,Idea,Reading list,Someday', chips);
+    check('kinds: new color applied', await P.evaluate(() => getComputedStyle($('[data-act=td-kind][data-k=idea]')).getPropertyValue('--kc').trim() === '#16a34a'));
+    await P.click(`[data-act=td-kind][data-k=${rk.id}]`); await P.fill('#td_in', 'Designing Data-Intensive Apps'); await P.keyboard.press('Enter'); await P.waitForTimeout(150);
+    check('kinds: add an entry to the new kind; its section shows', await P.evaluate(k => tasks().some(t => t.k === k), rk.id) && (await groups(P)).includes('Reading list'));
+    await P.fill('#td_in', '? Change job'); await P.keyboard.press('Enter'); await P.waitForTimeout(150);
+    check('kinds: the ? prefix still goes to the renamed kind', await P.evaluate(() => tasks().find(t => t.t === 'Change job').k === 'think') && (await groups(P)).includes('Decide'));
+    const fl = await P.$$eval('[data-act=td-f]', b => b.map(x => x.childNodes[0].textContent).join());
+    check('kinds: filter chips include the new kind', fl === 'All,To do,Decide,Ideas,Reading list,Someday', fl);
+    // ⋯ on a list section
+    await P.locator(`.td-g-${rk.id} [data-act=kind-menu]`).click(); await P.waitForTimeout(150);
+    const km = await P.$$eval('.popmenu-item', b => b.map(x => x.dataset.r).join());
+    check('kinds: ⋯ on a section: Rename, Change color, Move earlier/later, Manage, Delete', km === 'rename,color,kup,kdown,manage,kdel', km);
+    await P.click('.popmenu-item[data-r=rename]'); await P.waitForTimeout(200); await P.fill('#f_n', 'Books'); await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(200);
+    check('kinds: rename from the ⋯ menu', (await groups(P)).includes('Books'));
+    // board + map show it
+    await P.click('[data-act=td-view][data-v=board]'); await P.waitForTimeout(200);
+    check('kinds: board has a column per kind, in order', (await P.$$eval('.bd-col', c => c.map(x => x.dataset.k).join())) === `todo,think,idea,${rk.id},some`);
+    await P.locator(`.bd-col[data-k=${rk.id}] [data-act=kind-menu]`).click(); await P.click('.popmenu-item[data-r=color]'); await P.waitForTimeout(200);
+    await P.click('#dlg [data-r="c:blue"]'); await P.waitForTimeout(150);
+    check('kinds: color from the board column ⋯', await P.evaluate(k => kindById(k).c === 'blue', rk.id));
+    check('kinds: To do column has no kind ⋯ (it is fixed)', await P.locator('.bd-col[data-k=todo] [data-act=kind-menu]').count() === 0);
+    await P.click('[data-act=td-view][data-v=map]'); await P.waitForTimeout(250);
+    check('kinds: map has a branch per kind and a line to each', await P.locator('.mm-br').count() === 5 && await P.locator('.mm-lines path').count() === 5);
+    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-kinds-map.png' });
+    // delete with entries → pick where they go
+    await P.click('[data-act=td-view][data-v=list]');
+    await P.click('[data-act=td-kinds]'); await P.waitForTimeout(200);
+    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-kinds-dialog.png' });
+    await P.click('#dlg [data-r="del:idea"]'); await P.waitForTimeout(200);
+    check('kinds: deleting a kind with entries asks where they go', /Delete “Idea”\?/.test(await dlgH(P)) && /2 entries/.test(await P.textContent('#dlg')) && (await P.$$eval('#f_pick option', o => o.map(x => x.textContent).join())) === 'To do,Decide,Books,Someday');
+    await P.selectOption('#f_pick', rk.id); await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(250);
+    check('kinds: entries (open and done) moved; kind gone; dialog back', await P.evaluate(k => tasks().filter(t => t.k === k).map(t => t.t).sort().join() === 'Designing Data-Intensive Apps,Idea done,Idea one' && !kindById('idea') && S.meta.kinds.idea.del === 1, rk.id) && (await rows()).join() === 'To do,Decide,Books,Someday');
+    await P.click('#dlg [data-r="del:some"]'); await P.waitForTimeout(200);
+    check('kinds: an empty kind just asks to confirm', /no entries/.test(await P.textContent('#dlg')));
+    await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(250);
+    check('kinds: Someday deleted', (await rows()).join() === 'To do,Decide,Books');
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(150);
+    await P.fill('#td_in', '~ Not a kind anymore'); await P.keyboard.press('Enter'); await P.waitForTimeout(150);
+    check('kinds: a deleted kind\'s prefix is kept as plain text', await P.evaluate(() => tasks().some(t => t.t === '~ Not a kind anymore')));
+    check('kinds: tip shows only prefixes that still exist', (await P.$$eval('.td-tip kbd', k => k.map(x => x.textContent).join(''))) === '?');
+    // limits
+    await P.evaluate(() => { for (let i = 0; i < 8; i++) addKind('Extra ' + i); render(); });
+    check('kinds: at most 8 kinds besides To do', await P.evaluate(() => kindList().length === 9));
+    await P.click('[data-act=td-kinds]'); await P.waitForTimeout(200);
+    check('kinds: add box replaced by a note when full', await P.locator('#f_knew').count() === 0 && /most kinds/.test(await P.textContent('#dlg')));
+    await P.click('#dlg [data-r=no]'); await P.waitForTimeout(150);
+    // Alt+N box lists kinds
+    await P.keyboard.press('Alt+n'); await P.waitForTimeout(200);
+    check('kinds: Alt+N box lists the current kinds', (await P.$$eval('#dlg [data-r^="k:"]', b => b.map(x => x.textContent).slice(0, 3).join())) === 'To do,Decide,Books');
+    await P.keyboard.press('Escape');
+    // unknown kind on an entry (deleted on another device) shows as To do
+    await P.evaluate(() => { S.meta.tasks.kx = { t: 'From a deleted kind', due: '', done: 0, at: 9, u: 9, k: 'qgone1' }; render(); });
+    check('kinds: an entry whose kind no longer exists shows under To do', (await rowsIn(P, 'none')).includes('From a deleted kind'));
+    check('kinds: notes untouched', (await notes(P)) === notesBefore);
+    await P.reload(); await P.waitForTimeout(400);
+    check('kinds: survive a reload and are in data.json', await P.evaluate(() => kindById('think').n === 'Decide' && Object.values(fileBody().meta.kinds).some(x => x.n === 'Books')));
+    const m = await P.evaluate(() => {
+      const A = normMeta({ kinds: { idea: { n: 'Old', u: 5 }, qa1: { n: 'Mine', c: 'rose', o: 4, u: 3 } } }), B = normMeta({ kinds: { idea: { del: 1, u: 9 }, qb2: { n: 'Theirs', o: 5, u: 4 } } });
+      const r = mergeMeta(A, B), r2 = mergeMeta(normMeta({ kinds: { think: { n: 'Newer', u: 20 } } }), normMeta({ kinds: { think: { del: 1, u: 10 } } }));
+      return { idea: r.kinds.idea, both: !!r.kinds.qa1 && !!r.kinds.qb2, think: r2.kinds.think.n, bad: Object.keys(normMeta({ kinds: [1] }).kinds).length };
+    });
+    check('kinds merge: a newer delete wins', m.idea && m.idea.del === 1);
+    check('kinds merge: kinds added on each device are kept', m.both);
+    check('kinds merge: a newer rename beats an older delete', m.think === 'Newer');
+    check('kinds merge: a broken kinds value is ignored', m.bad === 0);
+    await ctx.close(); }
+
+  // kinds dialog on a phone
+  { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mobApp: true }, { hasTouch: true, isMobile: true });
+    await P.evaluate(() => go('todo')); await P.waitForTimeout(300);
+    await P.tap('[data-act=td-kinds]'); await P.waitForTimeout(250);
+    check('phone kinds: dialog fits, buttons ≥ 38px', await P.evaluate(() => document.documentElement.scrollWidth <= 390 && $('#dlg .kd-b').getBoundingClientRect().height >= 38));
+    check('phone kinds: nothing in the dialog is cut off on the right', await P.evaluate(() => { const d = $('#dlg .dl'); return d.scrollWidth <= d.clientWidth + 1; }));
+    check('phone kinds: names are not cut off', await P.evaluate(() => [...document.querySelectorAll('#dlg .kd-name')].every(i => i.scrollWidth <= i.clientWidth + 1)));
+    await P.screenshot({ path: '/tmp/prep-tracker-shots/plans-kinds-phone.png' });
     await ctx.close(); }
 
   check('no JS errors', errors.length === 0, errors.slice(0, 2).join(' | '));

@@ -2883,9 +2883,6 @@ body.mob #main[data-v="todo"]{padding:0}
 .td-empty b{color:var(--ink);font-size:1rem}
 .td-row{--kc:var(--accent)}
 [data-k="todo"]{--kc:var(--accent)}
-[data-k="think"],.td-k-think{--kc:#d97706}
-[data-k="idea"],.td-k-idea{--kc:#8b5cf6}
-[data-k="some"],.td-k-some{--kc:#0d9488}
 .td-k-todo{--kc:var(--accent)}
 .td-kinds{gap:6px}
 .td-chip.td-kc[aria-pressed="true"]{background:color-mix(in srgb,var(--kc) 15%,transparent);color:color-mix(in srgb,var(--kc) 78%,var(--ink));border-color:color-mix(in srgb,var(--kc) 50%,transparent)}
@@ -2897,8 +2894,12 @@ body.mob #main[data-v="todo"]{padding:0}
 .td-fc .td-n{margin-left:7px;font-size:.74rem;font-weight:650;opacity:.75}
 .td-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .td-kp{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:color-mix(in srgb,var(--kc) 14%,transparent);color:color-mix(in srgb,var(--kc) 78%,var(--ink))}
-:is(.td-g-think,.td-g-idea,.td-g-some) h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--kc)}
-.td-g-think{--kc:#d97706}.td-g-idea{--kc:#8b5cf6}.td-g-some{--kc:#0d9488}
+.td-g-kind h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--kc)}
+.td-kmore{margin-left:auto!important;display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px 0;border:0;background:none;color:var(--muted);border-radius:7px;cursor:pointer;order:9}
+.td-kmore svg,.kd-more svg{width:16px;height:16px}.td-kmore:hover{background:var(--sunk);color:var(--ink)}
+.td-g-kind h3{flex-wrap:nowrap}.td-g-kind h3>span{order:8}
+.td-kbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;font-size:.84rem}.td-kbtn svg{width:16px;height:16px}
+.td-ht{justify-content:flex-start}.td-ht h2{margin-right:auto}
 .td-row:not(.done) .td-ck:hover::before{border-color:var(--kc)}
 .td-row[data-k]:not([data-k="todo"]) .td-ck[aria-pressed="true"]::before{background:var(--kc);border-color:var(--kc)}
 .td-ht{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -2929,16 +2930,52 @@ body.mob #main[data-v="todo"]{padding:0}
 .mm-l .mm-leaf{text-align:right}
 .mm-leaf:hover{border-color:color-mix(in srgb,var(--kc) 55%,var(--line))}
 .mm-lt{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mm-leaf.dragging{opacity:.35}
-.mm-ghost{position:fixed;left:0;top:0;z-index:1000;pointer-events:none;cursor:grabbing;box-shadow:0 10px 28px rgba(0,0,0,.18);border-color:var(--kc);opacity:.95}
+.dd-item.dragging{opacity:.35}
+.dd-ghost{position:fixed;margin:0;left:0;top:0;z-index:1000;pointer-events:none;cursor:grabbing;box-shadow:0 10px 28px rgba(0,0,0,.18);border-color:var(--kc);opacity:.95}
 body.mm-dragging,body.mm-dragging *{cursor:grabbing!important}
-.mm-br.drop-on{outline-color:var(--kc);background:color-mix(in srgb,var(--kc) 10%,transparent)}
+body.mm-dragging .bd{scroll-snap-type:none}
+.dd-zone.drop-on{outline-color:var(--kc);background:color-mix(in srgb,var(--kc) 10%,transparent)}
 .mm-none{margin:0 16px;font-size:.8rem;color:var(--muted)}
 .mm-hint{margin:4px 0 0;text-align:center;font-size:.78rem;color:var(--muted)}
-@media (max-width:767px){.mm{grid-template-columns:minmax(0,1fr);gap:18px}.mm-lines{display:none}.mm-col{display:contents}.mm-c{order:0;justify-self:start}
-  .mm-br{align-items:flex-start!important}.mm-br[data-k="todo"]{order:1}.mm-br[data-k="think"]{order:2}.mm-br[data-k="idea"]{order:3}.mm-br[data-k="some"]{order:4}
+@media (max-width:767px){.mm{grid-template-columns:minmax(0,1fr);gap:18px}.mm-lines{display:none}.mm-col{display:contents}.mm-c{order:-1;justify-self:start}
+  .mm-br{align-items:flex-start!important}
   .mm-l .mm-leaves{align-items:flex-start;border-right:0;padding-right:0;margin-right:0;padding-left:14px;margin-left:16px;border-left:2px solid color-mix(in srgb,var(--kc) 35%,transparent)}
   .mm-l .mm-leaf{text-align:left}.mm-leaf{max-width:100%;min-height:44px}.mm-fold,.mm-add{min-height:40px}.mm-add{width:40px}}
+#main[data-v="todo"][data-tdv="board"]>.layout{max-width:1200px}
+.bd{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:start}
+.bd-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:170px;padding:8px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--sunk) 65%,transparent);outline:2px dashed transparent;outline-offset:2px;transition:background .12s,outline-color .12s}
+.bd-hd{display:flex;align-items:center;gap:7px;padding:2px 2px 2px 8px;font-size:.88rem;font-weight:650;color:color-mix(in srgb,var(--kc) 78%,var(--ink))}
+.bd-hd::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--kc);flex:none}
+.bd-hd b{font-size:.74rem;font-weight:650;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--kc) 16%,transparent)}
+.bd-hd .mm-add{margin-left:auto;color:var(--muted)}.bd-hd .mm-add:hover{color:var(--ink)}
+.bd-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bd-card{display:flex;align-items:flex-start;gap:0;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--kc);border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.bd-card .td-ck{width:38px;height:38px;margin:2px 0 0 1px}
+.bd-t{flex:1;min-width:0;display:grid;gap:3px;text-align:left;border:0;background:none;color:var(--ink);font:inherit;font-size:.9rem;line-height:1.35;padding:10px 10px 10px 2px;cursor:grab;border-radius:0 10px 10px 0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bd-tt{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bd-t:hover{background:color-mix(in srgb,var(--kc) 6%,transparent)}
+.bd-t.dd-ghost{background:var(--surface);border:1px solid var(--kc);border-left-width:3px;border-radius:10px;padding-left:12px}
+.bd-empty{margin:0;padding:22px 10px;text-align:center;font-size:.8rem;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+@media (max-width:767px){.bd{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;scrollbar-width:none}.bd::-webkit-scrollbar{display:none}
+  .bd-col{flex:0 0 84%;scroll-snap-align:start;min-height:260px}.bd-t{min-height:44px}.bd-card .td-ck{width:42px;height:42px}}
+.kd-list{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}
+.kd-row{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.kd-sw{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1.5px var(--kc);background:var(--kc);cursor:pointer;padding:0}
+.kd-fixed .kd-sw{cursor:default;--kc:var(--accent)}
+.kd-fn{flex:1;font-weight:600;color:var(--ink);padding:6px 8px}.kd-note{font-size:.78rem;color:var(--muted);padding-right:6px}
+#dlg .kd-name{flex:1;min-width:0;width:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:6px 8px;min-height:34px}
+#dlg .kd-name:hover{border-color:var(--line)}#dlg .kd-name:focus{border-color:var(--accent);outline:none;background:var(--bg)}
+.kd-p{font:inherit;font-size:.76rem;font-weight:700;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--sunk);color:var(--ink)}
+.kd-n{min-width:22px;text-align:center;font-size:.76rem;font-weight:650;color:var(--muted);background:var(--sunk);border-radius:999px;padding:1px 6px}
+.kd-b{flex:none;display:grid;place-items:center;width:32px;height:32px;border:0;background:none;color:var(--muted);border-radius:8px;cursor:pointer}
+.kd-b svg{width:16px;height:16px}.kd-b:hover{background:var(--sunk);color:var(--ink)}.kd-del:hover{color:var(--danger)}
+.kd-pal{display:flex;flex-wrap:wrap;gap:8px;padding:4px 10px 8px}
+.kd-dot{width:30px;height:30px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--kc) 50%,transparent);background:var(--kc);cursor:pointer;padding:0}
+.kd-dot[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink)}
+.kd-add{display:flex;gap:8px;margin-bottom:8px}#dlg .kd-add input{flex:1;min-width:0;width:0}
+.kd-list,.kd-add,.kd-row{min-width:0;max-width:100%}
+.kd-more{width:30px}
+@media (max-width:767px){.kd-b{width:38px;height:38px}.kd-row{gap:2px}.kd-p,.kd-n{display:none}#dlg .kd-name{padding:6px 4px}}
 #dlg .pc-l{display:block;font-size:.84rem;font-weight:600;color:var(--muted);margin-bottom:6px}
 #dlg .pc-due[hidden]{display:none}
 @media (max-width:767px){.td-tip{display:none}.td-tip+.td-go{margin-left:0}.td-filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.td-filter .td-chip{flex:none}}
@@ -3225,7 +3262,7 @@ const newId = p => p + Date.now().toString(36).slice(-4) + Math.random().toStrin
 const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") ?? d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {}, tasks: (m && m.tasks && typeof m.tasks === "object" && !Array.isArray(m.tasks) && m.tasks) || {} });
+const normMeta = m => ({ u: m?.u || 0, order: Array.isArray(m?.order) ? m.order : null, known: Array.isArray(m?.known) ? m.known : [], done: m?.done || {}, rev: m?.rev || {}, notes: typeof m?.notes === "string" ? m.notes : "", notesU: m?.notesU || 0, title: typeof m?.title === "string" ? m.title : "", titleU: m?.titleU || 0, off: (m && typeof m.off === "object" && m.off) || {}, tasks: (m && m.tasks && typeof m.tasks === "object" && !Array.isArray(m.tasks) && m.tasks) || {}, kinds: (m && m.kinds && typeof m.kinds === "object" && !Array.isArray(m.kinds) && m.kinds) || {} });
 let S = { meta: normMeta(null), secs: {}, dirty: {} };
 let ui = Object.assign({ openT: {}, filter: "all", tag: "", showAns: false, mobileEnhanced: true, theme: "neetcode" }, lsGet(LSUI, {}));
 const openI = new Set();
@@ -3318,6 +3355,10 @@ function mergeMeta(a, b) {
     const x = ta[id], y = tb[id], t = !x ? y : !y ? x : (y.u || 0) > (x.u || 0) ? y : x, off = Math.max((a.off || {})["k:" + id] || 0, (b.off || {})["k:" + id] || 0);
     if (t && (t.u || 0) >= off) out.tasks[id] = clone(t); else if (off) out.off["k:" + id] = off;
   });
+  // Plans kinds: newest edit per kind wins (a deletion is a {del:1} edit).
+  out.kinds = {};
+  const ka = a.kinds || {}, kb = b.kinds || {};
+  new Set([...Object.keys(ka), ...Object.keys(kb)]).forEach(id => { const x = ka[id], y = kb[id], t = !x ? y : !y ? x : (y.u || 0) > (x.u || 0) ? y : x; if (t && typeof t === "object") out.kinds[id] = clone(t); });
   out.u = Math.max(a.u || 0, b.u || 0);
   return out;
 }
@@ -3778,6 +3819,8 @@ const MENU_ICON = {
   "k-think":'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/>',
   "k-idea":'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6V16h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3Z"/>',
   "k-some":'<path d="M5 3h14M5 21h14"/><path d="M7 3v3a5 5 0 0 0 10 0V3M7 21v-3a5 5 0 0 1 10 0v3"/>',
+  "k-custom":'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/>',
+  kcolor:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21a3 3 0 0 1 0-6h2"/>',
   hide:'<path d="M9.9 4.2A10.4 10.4 0 0 1 12 4c7 0 10 8 10 8a17 17 0 0 1-2.2 3.4M6.6 6.6A17 17 0 0 0 2 12s3 8 10 8a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>'
 };
 const MENU_HELP = {exp:"Export this content as a Markdown file",reset:"Clear completed and revision marks only",restore:"Replace edits with the original built-in content",del:"Remove this item and its contents"};
@@ -5470,14 +5513,78 @@ const LK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const dayOff = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return ymd(d); };
 const tasks = () => Object.entries(S.meta.tasks || {}).map(([id, t]) => Object.assign({ id }, t)).filter(t => t && typeof t.t === "string");
-const TD_KINDS = [["todo", "To do"], ["think", "Consider"], ["idea", "Idea"], ["some", "Someday"]];
-const TD_SEC = { think: "Thinking about", idea: "Ideas", some: "Someday" };
-const TD_PREFIX = { "?": "think", "*": "idea", "~": "some" };
-const tdKind = t => t && TD_KINDS.some(k => k[0] === t.k) ? t.k : "todo";
-const tdKindOk = k => TD_KINDS.some(x => x[0] === k) ? k : "todo";
-const tdKindLabel = k => (TD_KINDS.find(x => x[0] === k) || TD_KINDS[0])[1];
-// "? text" → Consider, "* text" → Idea, "~ text" → Someday; otherwise the kind picked in the chips.
-function tdParse(text, kind) { const m = /^\s*([?*~])\s+/.exec(String(text || "")); return m ? { t: text.slice(m[0].length), k: TD_PREFIX[m[1]] } : { t: String(text || ""), k: tdKindOk(kind) }; }
+/* Kinds: To do is fixed (due dates, badge). Consider / Idea / Someday are built in but can be renamed, recolored, reordered or deleted;
+   you can add your own. Edits live in meta.kinds (synced; newest edit per kind wins). A deleted kind keeps a {del:1} record. */
+const KIND_COLORS = [["amber", "#d97706"], ["violet", "#8b5cf6"], ["teal", "#0d9488"], ["rose", "#e11d48"], ["blue", "#2563eb"], ["green", "#16a34a"], ["orange", "#ea580c"], ["pink", "#db2777"], ["slate", "#64748b"]];
+const kcHex = c => (KIND_COLORS.find(x => x[0] === c) || KIND_COLORS[8])[1];
+const KIND_DEF = [
+  { id: "think", n: "Consider", sec: "Thinking about", c: "amber", p: "?", o: 1, ph: "Something to think about" },
+  { id: "idea", n: "Idea", sec: "Ideas", c: "violet", p: "*", o: 2, ph: "Add an idea" },
+  { id: "some", n: "Someday", sec: "Someday", c: "teal", p: "~", o: 3, ph: "Something for someday" }];
+const KIND_MAX = 8, KIND_NAME_MAX = 24;
+let _kindKey = null, _kindList = null;
+function kindList() {
+  const m = (S.meta && S.meta.kinds) || {}, key = JSON.stringify(m);
+  if (key === _kindKey && _kindList) return _kindList;
+  const out = [];
+  KIND_DEF.forEach(d => { const x = m[d.id] || {}; if (x.del) return;
+    out.push({ id: d.id, n: x.n || d.n, sec: x.n || d.sec, c: x.c || d.c, p: d.p, o: x.o != null ? +x.o : d.o, ph: x.n ? "Add to " + x.n : d.ph, builtin: 1 }); });
+  Object.entries(m).forEach(([id, x]) => { if (KIND_DEF.some(d => d.id === id) || !x || x.del || typeof x.n !== "string" || !/^q[a-z0-9]+$/.test(id)) return;
+    out.push({ id, n: x.n, sec: x.n, c: x.c || "slate", o: +x.o || 99, ph: "Add to " + x.n }); });
+  out.sort((a, b) => a.o - b.o || a.n.localeCompare(b.n));
+  _kindKey = key; _kindList = [{ id: "todo", n: "To do", sec: "To do", c: "", o: 0, ph: "Add a task", fixed: 1 }].concat(out);
+  return _kindList;
+}
+const kindById = id => kindList().find(k => k.id === id);
+const tdKinds = () => kindList().map(k => [k.id, k.n]);
+const tdKind = t => t && t.k && t.k !== "todo" && kindById(t.k) ? t.k : "todo";
+const tdKindOk = k => kindById(k) ? k : "todo";
+const tdKindLabel = k => (kindById(k) || kindList()[0]).n;
+const tdSec = k => (kindById(k) || kindList()[0]).sec;
+const tdPh = k => (kindById(k) || kindList()[0]).ph;
+const kindIcon = k => MENU_ICON["k-" + k] ? "k-" + k : "k-custom";
+// One small style sheet gives every kind its color (--kc) wherever it shows: chips, pills, rows, sections, map, board.
+function applyKindCss() {
+  let el = document.getElementById("kindCss"); if (!el) { el = document.createElement("style"); el.id = "kindCss"; document.head.appendChild(el); }
+  const css = kindList().filter(k => !k.fixed).map(k => `[data-k="${k.id}"],.td-k-${k.id},.td-g-${k.id}{--kc:${kcHex(k.c)}}`).join("\n");
+  if (el.textContent !== css) el.textContent = css;
+}
+// "? text" → Consider, "* text" → Idea, "~ text" → Someday (only while that built-in kind exists); otherwise the kind picked in the chips.
+function tdParse(text, kind) {
+  const m = /^\s*([?*~])\s+/.exec(String(text || "")), k = m && kindList().find(x => x.p === m[1]);
+  return k ? { t: text.slice(m[0].length), k: k.id } : { t: String(text || ""), k: tdKindOk(kind) };
+}
+const kindTip = () => { const b = kindList().filter(k => k.p); return b.length ? `<span class="td-tip" title="${esc(b.map(k => `Start with ${k.p} for ${k.n}`).join(", "))}">Tip: ${b.map(k => `<kbd>${k.p}</kbd>`).join(" ")} set the kind</span>` : ""; };
+function touchKind(id, fn) { touchMeta(m => { m.kinds = m.kinds || {}; const x = m.kinds[id] = m.kinds[id] || {}; fn(x); x.u = Date.now(); }); }
+function kindNameErr(n, except) {
+  n = String(n || "").trim();
+  if (!n) return "Type a name";
+  if (n.length > KIND_NAME_MAX) return "Keep it under " + KIND_NAME_MAX + " characters";
+  const l = n.toLowerCase();
+  if (["to do", "todo", "all", "done"].includes(l) || kindList().some(k => k.id !== except && (k.n.toLowerCase() === l || k.sec.toLowerCase() === l))) return "That name is already used";
+  return "";
+}
+function addKind(n, c) {
+  const l = kindList(); if (l.length - 1 >= KIND_MAX) return null;
+  const used = l.map(k => k.c), id = newId("q"), o = Math.max(0, ...l.map(k => k.o)) + 1;
+  c = c || (KIND_COLORS.find(x => !used.includes(x[0])) || KIND_COLORS[0])[0];
+  touchKind(id, x => { x.n = String(n).trim().slice(0, KIND_NAME_MAX); x.c = c; x.o = o; });
+  return id;
+}
+const renameKind = (id, n) => touchKind(id, x => { x.n = String(n).trim().slice(0, KIND_NAME_MAX); });
+const colorKind = (id, c) => touchKind(id, x => { x.c = c; });
+function moveKind(id, dir) {
+  const l = kindList().filter(k => !k.fixed), i = l.findIndex(k => k.id === id), j = i + dir; if (i < 0 || j < 0 || j >= l.length) return false;
+  [l[i], l[j]] = [l[j], l[i]]; l.forEach((k, n) => { if (k.o !== n + 1) touchKind(k.id, x => { x.o = n + 1; }); }); return true;
+}
+// Deleting moves every entry of that kind (open and done) to another kind first, so nothing is lost.
+function dropKind(id, to) {
+  to = to && to !== id && kindById(to) ? to : "todo";
+  const ids = tasks().filter(t => t.k === id).map(t => t.id); ids.forEach(kid => setKind(kid, to));
+  touchKind(id, x => { x.del = 1; });
+  if (ui.tdKind === id) ui.tdKind = "todo"; if (ui.tdF === id) ui.tdF = "all"; if (ui.mmFold) delete ui.mmFold[id]; saveUi();
+  return ids.length;
+}
 function tdGroup(t) { if (t.done) return "done"; const k = tdKind(t); if (k !== "todo") return k; if (!t.due) return "none"; const td = dayOff(0); return t.due < td ? "over" : t.due === td ? "today" : "up"; }
 function tdDueLabel(due) {
   if (!due) return ""; const td = dayOff(0);
@@ -5513,34 +5620,34 @@ function tdRow(t, pill) {
     <button type="button" class="td-more" data-act="td-menu" aria-haspopup="menu" aria-label="Actions: ${esc(t.t)}">${TD_MORE}</button>
   </li>`;
 }
-const tdView = () => ui.tdView === "map" ? "map" : "list";
-const tdFilter = () => ["all", ...TD_KINDS.map(k => k[0])].includes(ui.tdF) ? ui.tdF : "all";
+const tdView = () => ["map", "board"].includes(ui.tdView) ? ui.tdView : "list";
+const tdFilter = () => ui.tdF !== "all" && kindById(ui.tdF) ? ui.tdF : "all";
 const tdShown = (t, f) => f === "all" || tdKind(t) === f;
-const TD_PH = { todo: "Add a task", think: "Something to think about", idea: "Add an idea", some: "Something for someday" };
 function todoHtml() {
-  const all = tasks(), f = tdFilter(), by = { over: [], today: [], up: [], none: [], think: [], idea: [], some: [], done: [] };
+  applyKindCss();
+  const all = tasks(), f = tdFilter(), ks = kindList().filter(k => !k.fixed), by = { over: [], today: [], up: [], none: [], done: [] }; ks.forEach(k => { by[k.id] = []; });
   all.filter(t => tdShown(t, f)).forEach(t => by[tdGroup(t)].push(t));
   const byDue = (a, b) => (a.due || "").localeCompare(b.due || "") || (a.at || 0) - (b.at || 0), byAt = (a, b) => (a.at || 0) - (b.at || 0);
-  ["over", "today", "up"].forEach(k => by[k].sort(byDue)); ["none", "think", "idea", "some"].forEach(k => by[k].sort(byAt)); by.done.sort((a, b) => (b.done || 0) - (a.done || 0));
+  ["over", "today", "up"].forEach(k => by[k].sort(byDue)); ["none", ...ks.map(k => k.id)].forEach(k => by[k].sort(byAt)); by.done.sort((a, b) => (b.done || 0) - (a.done || 0));
   const openAll = all.filter(t => !t.done), overAll = openAll.filter(t => tdGroup(t) === "over").length;
-  const grp = (k, title) => by[k].length ? `<section class="td-grp td-g-${k}" aria-label="${title}"><h3>${title}<span>${by[k].length}</span></h3><ul class="td-list">${by[k].map(t => tdRow(t)).join("")}</ul></section>` : "";
+  const grp = (k, title, kk) => by[k].length ? `<section class="td-grp td-g-${k}${kk ? " td-g-kind" : ""}" aria-label="${esc(title)}"><h3>${esc(title)}${kk ? `<button type="button" class="td-kmore" data-act="kind-menu" data-k="${k}" aria-haspopup="menu" aria-label="Kind actions: ${esc(title)}">${TD_MORE}</button>` : ""}<span>${by[k].length}</span></h3><ul class="td-list">${by[k].map(t => tdRow(t)).join("")}</ul></section>` : "";
   const kind = tdKindOk(ui.tdKind), dueSel = ui.tdDue || "", picked = dueSel && !["today", "tomorrow"].includes(dueSel);
   const chip = (v, l) => `<button type="button" class="td-chip" data-act="td-due" data-d="${v}" aria-pressed="${dueSel === v}">${l}</button>`;
-  const kchip = ([k, l]) => `<button type="button" class="td-chip td-kc td-k-${k}" data-act="td-kind" data-k="${k}" aria-pressed="${kind === k}">${l}</button>`;
+  const kchip = ([k, l]) => `<button type="button" class="td-chip td-kc td-k-${k}" data-act="td-kind" data-k="${k}" aria-pressed="${kind === k}">${esc(l)}</button>`;
   const fchip = (k, l) => { const n = k === "all" ? openAll.length : openAll.filter(t => tdKind(t) === k).length;
-    return `<button type="button" class="td-chip td-fc" data-act="td-f" data-f="${k}" aria-pressed="${f === k}">${l}<span class="td-n">${n}</span></button>`; };
+    return `<button type="button" class="td-chip td-fc" data-act="td-f" data-f="${k}" aria-pressed="${f === k}">${esc(l)}<span class="td-n">${n}</span></button>`; };
   const shown = Object.values(by).some(a => a.length), addBtn = `<button type="button" class="btn pri td-go" data-act="td-add">Add</button>`;
   const empty = !all.length ? `<div class="td-empty">${MI.todo}<b>Nothing planned yet</b><span>Type a task or a thought above and press Enter.</span></div>`
     : !shown ? `<div class="td-empty">${MI.todo}<b>Nothing here yet</b><span>Pick ${esc(tdKindLabel(f))} above to add one.</span></div>` : "";
   return `<div class="td">
-    <div class="td-head"><div class="td-ht"><h2>Plans</h2><div class="td-views" role="group" aria-label="View">${[["list", "List", "list"], ["map", "Mind map", "map"]].map(([v, l]) => `<button type="button" class="td-view" data-act="td-view" data-v="${v}" aria-pressed="${tdView() === v}">${l}</button>`).join("")}</div></div><p>${openAll.length ? `${openAll.length} open${overAll ? ` · <b class="td-ov">${overAll} overdue</b>` : ""}` : all.length ? "All done" : "Tasks, things to consider, ideas"}</p></div>
+    <div class="td-head"><div class="td-ht"><h2>Plans</h2><div class="td-views" role="group" aria-label="View">${[["list", "List"], ["board", "Board"], ["map", "Mind map"]].map(([v, l]) => `<button type="button" class="td-view" data-act="td-view" data-v="${v}" aria-pressed="${tdView() === v}">${l}</button>`).join("")}</div><button type="button" class="btn ghost td-kbtn" data-act="td-kinds" title="Add, rename, recolor, reorder or delete kinds">${MENU_SVG("kind")}Kinds</button></div><p>${openAll.length ? `${openAll.length} open${overAll ? ` · <b class="td-ov">${overAll} overdue</b>` : ""}` : all.length ? "All done" : "Tasks, things to consider, ideas"}</p></div>
     <div class="td-add">
-      <label class="td-in"><span class="sr-only">New ${esc(tdKindLabel(kind).toLowerCase())}</span><input id="td_in" type="text" placeholder="${TD_PH[kind]}" autocomplete="off" enterkeyhint="done" maxlength="300"></label>
-      <div class="td-opts td-kinds" role="group" aria-label="Kind">${TD_KINDS.map(kchip).join("")}<span class="td-tip" title="Start with ? for Consider, * for Idea, ~ for Someday">Tip: <kbd>?</kbd> <kbd>*</kbd> <kbd>~</kbd> set the kind</span>${kind === "todo" ? "" : addBtn}</div>
+      <label class="td-in"><span class="sr-only">New ${esc(tdKindLabel(kind).toLowerCase())}</span><input id="td_in" type="text" placeholder="${esc(tdPh(kind))}" autocomplete="off" enterkeyhint="done" maxlength="300"></label>
+      <div class="td-opts td-kinds" role="group" aria-label="Kind">${tdKinds().map(kchip).join("")}${kindTip()}${kind === "todo" ? "" : addBtn}</div>
       ${kind === "todo" ? `<div class="td-opts"><span class="td-opts-l">Due</span>${chip("", "No date")}${chip("today", "Today")}${chip("tomorrow", "Tomorrow")}<label class="td-chip td-pick${picked ? " on" : ""}"><span>${picked ? esc(tdDueLabel(dueSel)) : "Pick date"}</span><input type="date" id="td_date" aria-label="Pick a due date" value="${picked ? esc(dueSel) : ""}"></label>${addBtn}</div>` : ""}
     </div>
-    ${tdView() === "map" ? mapHtml() : `${all.length ? `<div class="td-filter" role="group" aria-label="Show">${fchip("all", "All")}${TD_KINDS.map(([k, l]) => fchip(k, k === "todo" ? l : TD_SEC[k])).join("")}</div>` : ""}
-    ${empty || grp("over", "Overdue") + grp("today", "Today") + grp("up", "Upcoming") + grp("none", "No date") + grp("think", TD_SEC.think) + grp("idea", TD_SEC.idea) + grp("some", TD_SEC.some)}
+    ${tdView() === "map" ? mapHtml() : tdView() === "board" ? boardHtml() : `${all.length ? `<div class="td-filter" role="group" aria-label="Show">${fchip("all", "All")}${kindList().map(k => fchip(k.id, k.sec)).join("")}</div>` : ""}
+    ${empty || grp("over", "Overdue") + grp("today", "Today") + grp("up", "Upcoming") + grp("none", "No date") + ks.map(k => grp(k.id, k.sec, 1)).join("")}
     ${by.done.length ? `<section class="td-grp td-g-done"><h3><button type="button" class="td-fold" data-act="td-fold" aria-expanded="${!!ui.tdShowDone}">${SV_ICON.chev}Done<span>${by.done.length}</span></button><button type="button" class="link td-clear" data-act="td-cleardone">Clear done</button></h3>${ui.tdShowDone ? `<ul class="td-list">${by.done.map(t => tdRow(t, f === "all" && tdKind(t) !== "todo")).join("")}</ul>` : ""}</section>` : ""}`}
   </div>`;
 }
@@ -5560,17 +5667,18 @@ function tdSubmit() {
   // Show what was added: if the filter hides that kind, switch to it.
   if (tdFilter() !== "all" && tdFilter() !== p.k) ui.tdF = p.k;
   saveUi(); render(); const n = $("#td_in"); if (n) n.focus();
-  if (p.k !== tdKindOk(ui.tdKind)) toast("Added to " + (p.k === "todo" ? "To do" : TD_SEC[p.k]));
+  if (p.k !== tdKindOk(ui.tdKind)) toast("Added to " + tdSec(p.k));
 }
 /* Alt+N from anywhere: add a task or thought to Plans without leaving the current screen. */
 async function planCapture() {
   if (dlg.open) return;
   let kind = tdKindOk(ui.tdKind), due = "";
-  const kchip = ([k, l]) => `<button type="button" class="td-chip td-kc td-k-${k}" data-r="k:${k}" aria-pressed="${kind === k}">${l}</button>`;
+  applyKindCss();
+  const kchip = ([k, l]) => `<button type="button" class="td-chip td-kc td-k-${k}" data-r="k:${k}" aria-pressed="${kind === k}">${esc(l)}</button>`;
   const dchip = (v, l) => `<button type="button" class="td-chip" data-r="d:${v}" aria-pressed="${due === v}">${l}</button>`;
   const p = openDlg(`<h3>Add to Plans</h3>
-    <div class="fld"><label for="f_pt">What's on your mind?</label><input type="text" id="f_pt" maxlength="300" placeholder="Book a mock interview" autocomplete="off" autofocus><div class="hint">Enter saves. Start with ? * ~ for Consider, Idea, Someday.</div></div>
-    <div class="fld"><span class="pc-l" id="pc_kl">Kind</span><div class="td-opts" role="group" aria-labelledby="pc_kl">${TD_KINDS.map(kchip).join("")}</div></div>
+    <div class="fld"><label for="f_pt">What's on your mind?</label><input type="text" id="f_pt" maxlength="300" placeholder="Book a mock interview" autocomplete="off" autofocus><div class="hint">Enter saves.${kindList().some(k => k.p) ? " " + esc(kindList().filter(k => k.p).map(k => `Start with ${k.p} for ${k.n}`).join(", ")) + "." : ""}</div></div>
+    <div class="fld"><span class="pc-l" id="pc_kl">Kind</span><div class="td-opts" role="group" aria-labelledby="pc_kl">${tdKinds().map(kchip).join("")}</div></div>
     <div class="fld pc-due"${kind === "todo" ? "" : " hidden"}><span class="pc-l" id="pc_dl">Due</span><div class="td-opts" role="group" aria-labelledby="pc_dl">${dchip("", "No date")}${dchip("today", "Today")}${dchip("tomorrow", "Tomorrow")}</div></div>
     <div class="foot"><button type="button" class="btn ghost" data-r="no">Cancel</button><button type="button" class="btn pri" data-r="ok">Save to Plans</button></div>`,
     (r, fin) => {
@@ -5585,31 +5693,31 @@ async function planCapture() {
   const v = await p; dlg.classList.remove("dlg-capture"); if (!v) return;
   addTask(v.t, v.k === "todo" ? tdResolveDue(due) : "", v.k);
   if (route().v === "todo") render(); else tdBadges();
-  toast("Saved to Plans · " + (v.k === "todo" ? "To do" : TD_SEC[v.k]));
+  toast("Saved to Plans · " + tdSec(v.k));
 }
 document.addEventListener("keydown", e => { if (e.target && e.target.id === "td_in" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); tdSubmit(); } });
 document.addEventListener("click", e => { const i = e.target && e.target.id === "td_date" ? e.target : null; if (i && i.showPicker) { try { i.showPicker(); } catch (x) {} } });
 document.addEventListener("change", e => { if (e.target && e.target.id === "td_date") { ui.tdDue = e.target.value || ""; saveUi(); render(); } });
 /* ---------- Plans mind map: Plans in the center, one branch per kind, open entries as leaves.
    Tap a leaf for its actions; drag a leaf onto another branch to change its kind (touch: press and hold first). ---------- */
-const MM_SIDE = { todo: "l", idea: "l", think: "r", some: "r" };
 function mmLeaf(t) {
   const g = tdGroup(t), lbl = tdKind(t) === "todo" ? tdDueLabel(t.due) : "";
-  return `<li data-kid="${t.id}" data-k="${tdKind(t)}"><button type="button" class="mm-leaf" data-act="td-menu" aria-haspopup="menu" aria-label="${esc(t.t)}${lbl ? ", due " + esc(lbl) : ""}. Actions; drag to another branch to change its kind">
+  return `<li data-kid="${t.id}" data-k="${tdKind(t)}"><button type="button" class="mm-leaf dd-item" data-act="td-menu" aria-haspopup="menu" aria-label="${esc(t.t)}${lbl ? ", due " + esc(lbl) : ""}. Actions; drag to another branch to change its kind">
     <span class="mm-lt">${esc(t.t)}</span>${lbl ? `<span class="td-due${g === "over" ? " over" : g === "today" ? " today" : ""}">${g === "over" ? "Overdue · " : ""}${esc(lbl)}</span>` : ""}</button></li>`;
 }
 function mapHtml() {
+  applyKindCss();
   const open = tasks().filter(t => !t.done), fold = ui.mmFold || {}, done = tasks().length - open.length;
-  const byDue = (a, b) => (a.due || "~").localeCompare(b.due || "~") || (a.at || 0) - (b.at || 0);
-  const br = ([k, l]) => {
-    const list = open.filter(t => tdKind(t) === k).sort(k === "todo" ? byDue : (a, b) => (a.at || 0) - (b.at || 0)), f = !!fold[k], name = k === "todo" ? l : TD_SEC[k];
-    return `<section class="mm-br mm-${MM_SIDE[k]}" data-k="${k}" aria-label="${name}">
+  const byDue = (a, b) => { const x = a.due || "9999", y = b.due || "9999"; return x < y ? -1 : x > y ? 1 : (a.at || 0) - (b.at || 0); };
+  const br = ([k, l], i) => {
+    const list = open.filter(t => tdKind(t) === k).sort(k === "todo" ? byDue : (a, b) => (a.at || 0) - (b.at || 0)), f = !!fold[k], name = esc(tdSec(k));
+    return `<section class="mm-br dd-zone mm-${i % 2 ? "r" : "l"}" data-k="${k}" aria-label="${name}" style="order:${i}">
       <div class="mm-hd td-k-${k}"><button type="button" class="mm-fold" data-act="mm-fold" data-k="${k}" aria-expanded="${!f}" aria-label="${f ? "Show" : "Hide"} ${name}">${SV_ICON.chev}<span>${name}</span><b>${list.length}</b></button>
-        <button type="button" class="mm-add" data-act="mm-add" data-k="${k}" aria-label="Add to ${name}">${MENU_SVG("addq")}</button></div>
+        <button type="button" class="mm-add" data-act="mm-add" data-k="${k}" aria-label="Add to ${name}">${MENU_SVG("addq")}</button>${k === "todo" ? "" : `<button type="button" class="mm-add kd-more" data-act="kind-menu" data-k="${k}" aria-haspopup="menu" aria-label="Kind actions: ${name}">${TD_MORE}</button>`}</div>
       ${f ? "" : list.length ? `<ul class="mm-leaves">${list.map(mmLeaf).join("")}</ul>` : `<p class="mm-none">Nothing yet</p>`}
     </section>`;
   };
-  const side = s => TD_KINDS.filter(([k]) => MM_SIDE[k] === s).map(br).join("");
+  const all = tdKinds().map((k, i) => ({ k, i, h: br(k, i) })), side = s => all.filter(x => (x.i % 2 ? "r" : "l") === s).map(x => x.h).join("");
   return `<div class="mm" role="group" aria-label="Plans mind map">
     <svg class="mm-lines" aria-hidden="true"></svg>
     <div class="mm-col mm-cl">${side("l")}</div>
@@ -5638,26 +5746,26 @@ async function tdEditDlg(kid) {
   if (!v.t.trim()) { toast("It needs a name"); return; } touchTask(kid, x => { x.t = v.t.trim().slice(0, 300); if (k === "todo") x.due = v.due || ""; }); render();
 }
 async function mmAdd(k) {
-  const name = k === "todo" ? "To do" : TD_SEC[k];
-  const v = await formDlg("Add to " + name, [{ name: "t", label: k === "todo" ? "Task" : tdKindLabel(k), placeholder: TD_PH[k] }].concat(k === "todo" ? [{ name: "due", label: "Due date (optional)", type: "date" }] : []), "Add");
+  if (!kindById(k)) return; const name = tdSec(k);
+  const v = await formDlg("Add to " + name, [{ name: "t", label: k === "todo" ? "Task" : tdKindLabel(k), placeholder: tdPh(k) }].concat(k === "todo" ? [{ name: "due", label: "Due date (optional)", type: "date" }] : []), "Add");
   if (!v) return; if (!v.t.trim()) { toast("Type something first"); return; }
   addTask(v.t, k === "todo" ? v.due || "" : "", k); render(); toast("Added to " + name);
 }
-// Drag a leaf onto another branch. Mouse/pen: starts after a small move. Touch: hold still ~350ms, then drag (a quick swipe still scrolls).
+// Drag an entry (.dd-item: mind-map leaf or board card) onto another kind (.dd-zone: branch or column). Mouse/pen: starts after a small move. Touch: hold still ~350ms, then drag (a quick swipe still scrolls).
 let mmDrag = null;
-function mmEnd(drop) {
+function mmEnd(drop, up) {
   const d = mmDrag; if (!d) return; mmDrag = null; clearTimeout(d.hold); cancelAnimationFrame(d.raf);
   document.removeEventListener("pointermove", mmMove, true); document.removeEventListener("pointerup", mmUp, true); document.removeEventListener("pointercancel", mmCancel, true);
   document.removeEventListener("touchmove", mmTouch, { capture: true });
-  if (d.ghost) d.ghost.remove(); document.querySelectorAll(".mm-br.drop-on,.mm-leaf.dragging").forEach(x => x.classList.remove("drop-on", "dragging")); document.body.classList.remove("mm-dragging");
+  if (d.ghost) d.ghost.remove(); document.querySelectorAll(".dd-zone.drop-on,.dd-item.dragging").forEach(x => x.classList.remove("drop-on", "dragging")); document.body.classList.remove("mm-dragging");
   if (!d.on) return;
-  d.leaf._mmDragged = Date.now(); // the click that follows a drag must not open the menu
+  if (up) d.leaf._mmDragged = Date.now(); // the click that follows a drop must not open the menu
   const k = drop && drop.dataset.k;
-  if (k && k !== d.k) { setKind(d.kid, k); render(); toast("Moved to " + (k === "todo" ? "To do" : TD_SEC[k])); }
+  if (k && k !== d.k) { setKind(d.kid, k); render(); toast("Moved to " + tdSec(k)); }
 }
 function mmStart(d, e) {
   d.on = true; d.leaf.classList.add("dragging"); document.body.classList.add("mm-dragging");
-  const r = d.leaf.getBoundingClientRect(), g = d.leaf.cloneNode(true); g.className = "mm-leaf mm-ghost"; g.removeAttribute("data-act");
+  const r = d.leaf.getBoundingClientRect(), g = d.leaf.cloneNode(true); g.classList.remove("dragging"); g.classList.add("dd-ghost"); g.style.setProperty("--kc", getComputedStyle(d.leaf).getPropertyValue("--kc")); g.removeAttribute("data-act"); g.removeAttribute("id");
   g.style.width = r.width + "px"; d.dx = d.x0 - r.left; d.dy = d.y0 - r.top; document.body.appendChild(g); d.ghost = g; mmPlace(e.clientX, e.clientY);
   if (navigator.vibrate && d.touch) try { navigator.vibrate(10); } catch (x) {}
   d.raf = requestAnimationFrame(mmScroll);
@@ -5667,13 +5775,16 @@ function mmEdge(y) { const tb = $("#mobTabs"), bot = tb ? tb.getBoundingClientRe
 function mmScroll() {
   const d = mmDrag; if (!d || !d.on) return; const v = mmEdge(d.y);
   if (v) { const se = document.scrollingElement, b4 = se.scrollTop; window.scrollBy(0, v); if (se.scrollTop !== b4) mmPlace(d.x, d.y); }
+  const hs = d.leaf.closest(".bd");
+  if (hs && hs.scrollWidth > hs.clientWidth) { const r = hs.getBoundingClientRect(), E = 48, h = d.x < r.left + E ? -Math.ceil((r.left + E - d.x) / 3) : d.x > r.right - E ? Math.ceil((d.x - r.right + E) / 3) : 0;
+    if (h) { const l4 = hs.scrollLeft; hs.scrollLeft += h; if (hs.scrollLeft !== l4) mmPlace(d.x, d.y); } }
   d.raf = requestAnimationFrame(mmScroll);
 }
 function mmPlace(x, y) {
   const d = mmDrag; if (!d || !d.ghost) return; d.x = x; d.y = y;
   d.ghost.style.transform = `translate(${x - d.dx}px, ${y - d.dy}px)`;
-  const el = document.elementFromPoint(x, y), b = el && el.closest(".mm-br");
-  document.querySelectorAll(".mm-br.drop-on").forEach(x => { if (x !== b) x.classList.remove("drop-on"); });
+  const el = document.elementFromPoint(x, y), b = el && el.closest(".dd-zone");
+  document.querySelectorAll(".dd-zone.drop-on").forEach(x => { if (x !== b) x.classList.remove("drop-on"); });
   if (b && b.dataset.k !== d.k) b.classList.add("drop-on");
 }
 function mmMove(e) {
@@ -5682,11 +5793,11 @@ function mmMove(e) {
   if (!d.on) { if (!far) return; if (d.touch) return mmEnd(null); mmStart(d, e); }
   e.preventDefault(); mmPlace(e.clientX, e.clientY);
 }
-function mmUp(e) { const d = mmDrag; if (!d || e.pointerId !== d.id) return; const el = d.on && document.elementFromPoint(e.clientX, e.clientY); mmEnd(el && el.closest(".mm-br")); }
+function mmUp(e) { const d = mmDrag; if (!d || e.pointerId !== d.id) return; const el = d.on && document.elementFromPoint(e.clientX, e.clientY); mmEnd(el && el.closest(".dd-zone"), true); }
 function mmCancel() { mmEnd(null); }
 function mmTouch(e) { if (mmDrag && mmDrag.on) e.preventDefault(); }
 document.addEventListener("pointerdown", e => {
-  const leaf = e.target.closest && e.target.closest(".mm-leaf"); if (!leaf || leaf.classList.contains("mm-ghost") || e.button > 0 || mmDrag) return;
+  const leaf = e.target.closest && e.target.closest(".dd-item"); if (!leaf || leaf.classList.contains("dd-ghost") || e.button > 0 || mmDrag) return;
   const li = leaf.closest("[data-kid]");
   mmDrag = { id: e.pointerId, leaf, kid: li.dataset.kid, k: li.dataset.k, x0: e.clientX, y0: e.clientY, touch: e.pointerType === "touch", on: false };
   document.addEventListener("pointermove", mmMove, true); document.addEventListener("pointerup", mmUp, true); document.addEventListener("pointercancel", mmCancel, true);
@@ -5694,7 +5805,105 @@ document.addEventListener("pointerdown", e => {
   if (mmDrag.touch) { const d = mmDrag; d.hold = setTimeout(() => { if (mmDrag === d && !d.on) mmStart(d, { clientX: d.x0, clientY: d.y0 }); }, 350); }
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && mmDrag && mmDrag.on) { e.preventDefault(); e.stopPropagation(); mmEnd(null); } }, true);
-document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".mm-leaf")) e.preventDefault(); });
+document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest(".dd-item")) e.preventDefault(); });
+/* ---------- Managing kinds: the Kinds dialog, and the ⋯ on a section / column / branch ---------- */
+async function deleteKindDlg(id) {
+  const k = kindById(id); if (!k || k.fixed) return false;
+  const n = tasks().filter(t => t.k === id).length;
+  let to = "todo";
+  if (n) {
+    const others = kindList().filter(x => x.id !== id).map(x => ({ value: x.id, label: x.sec }));
+    to = await pickDlg(`Delete “${k.n}”?`, `Its ${n} entr${n === 1 ? "y" : "ies"} will move to the kind you pick. Nothing is lost.`, "Move entries to", [{ opts: others }], "Delete kind");
+    if (!to) return false;
+  } else if (!(await confirmDlg(`Delete “${k.n}”?`, "It has no entries.", "Delete kind", true))) return false;
+  dropKind(id, to); render();
+  toast(`Deleted ${k.n}` + (n ? ` · ${n} moved to ${tdSec(to)}` : ""));
+  return true;
+}
+function colorDlg(id) {
+  const k = kindById(id); if (!k) return Promise.resolve(null);
+  return openDlg(`<h3>Color for “${esc(k.n)}”</h3><div class="kd-pal" role="group" aria-label="Colors">${KIND_COLORS.map(([c, h]) => `<button type="button" class="kd-dot" data-r="c:${c}" style="--kc:${h}" aria-label="${c}" aria-pressed="${k.c === c}"></button>`).join("")}</div>
+    <div class="foot"><button type="button" class="btn ghost" data-r="no">Cancel</button></div>`, (r, fin) => fin(r.startsWith("c:") ? r.slice(2) : null));
+}
+async function renameKindDlg(id) {
+  const k = kindById(id); if (!k) return;
+  const v = await formDlg("Rename kind", [{ name: "n", label: "Name", value: k.n }], "Save"); if (!v) return;
+  const err = kindNameErr(v.n, id); if (err) { toast(err); return; }
+  renameKind(id, v.n); render(); toast("Renamed to " + v.n.trim());
+}
+async function kindMenu(b, id) {
+  const k = kindById(id); if (!k || k.fixed) return;
+  const l = kindList().filter(x => !x.fixed), i = l.findIndex(x => x.id === id);
+  const c = await menu(b, k.n, [["rename", "Rename", 0, "edit"], ["color", "Change color", 0, "kcolor"], i > 0 && ["kup", "Move earlier", 0, "up"], i < l.length - 1 && ["kdown", "Move later", 0, "down"], ["manage", "Manage kinds", 0, "kind"], ["kdel", "Delete kind", 1, "del"]], "Kind actions");
+  if (c === "rename") renameKindDlg(id);
+  else if (c === "color") { const col = await colorDlg(id); if (col) { colorKind(id, col); render(); } }
+  else if (c === "kup" || c === "kdown") { moveKind(id, c === "kup" ? -1 : 1); render(); }
+  else if (c === "manage") kindsDlg();
+  else if (c === "kdel") deleteKindDlg(id);
+}
+// The Kinds dialog: rename in place, pick a color, reorder, delete, add. Changes apply at once (and sync like any edit).
+async function kindsDlg() {
+  let pal = null, focusNew = false;
+  const row = k => {
+    const n = tasks().filter(t => t.k === k.id && !t.done).length;
+    if (k.fixed) return `<li class="kd-row kd-fixed" data-k="todo"><span class="kd-sw" aria-hidden="true"></span><span class="kd-fn">To do</span><span class="kd-note">Fixed · has due dates</span></li>`;
+    return `<li class="kd-row" data-k="${k.id}"><button type="button" class="kd-sw" data-r="pal:${k.id}" aria-label="Color of ${esc(k.n)}: ${k.c}. Change" aria-expanded="${pal === k.id}"></button>
+      <input type="text" class="kd-name" data-id="${k.id}" value="${esc(k.n)}" maxlength="${KIND_NAME_MAX}" aria-label="Name of kind ${esc(k.n)}" autocomplete="off">
+      ${k.p ? `<kbd class="kd-p" title="Start an entry with ${k.p} to add it here">${k.p}</kbd>` : ""}<span class="kd-n" title="Open entries">${n}</span>
+      <button type="button" class="kd-b" data-r="up:${k.id}" aria-label="Move ${esc(k.n)} earlier">${MENU_SVG("up")}</button><button type="button" class="kd-b" data-r="down:${k.id}" aria-label="Move ${esc(k.n)} later">${MENU_SVG("down")}</button>
+      <button type="button" class="kd-b kd-del" data-r="del:${k.id}" aria-label="Delete ${esc(k.n)}">${MENU_SVG("del")}</button></li>
+      ${pal === k.id ? `<li class="kd-pal" role="group" aria-label="Colors for ${esc(k.n)}">${KIND_COLORS.map(([c, h]) => `<button type="button" class="kd-dot" data-r="c:${k.id}:${c}" style="--kc:${h}" aria-label="${c}" aria-pressed="${k.c === c}"></button>`).join("")}</li>` : ""}`;
+  };
+  const html = () => { const l = kindList(), full = l.length - 1 >= KIND_MAX;
+    return `<h3>Kinds</h3><p class="note">Group your Plans entries. To do is fixed because it has due dates.</p>
+    <ul class="kd-list">${l.map(row).join("")}</ul>
+    ${full ? `<p class="note">That's the most kinds (${KIND_MAX}). Delete one to add another.</p>` : `<div class="kd-add"><input type="text" id="f_knew" maxlength="${KIND_NAME_MAX}" placeholder="New kind, like Reading list" aria-label="New kind name" autocomplete="off"><button type="button" class="btn" data-r="add">Add kind</button></div>`}
+    <div class="foot"><button type="button" class="btn pri" data-r="no">Done</button></div>`; };
+  const paint = () => { const d = $(".dl", dlg); if (!d) return; const a = document.activeElement, keep = a && a.dataset && a.dataset.r; d.innerHTML = html(); applyKindCss();
+    const f = focusNew ? $("#f_knew", dlg) : keep ? dlg.querySelector(`[data-r="${keep}"]`) : null; if (f) f.focus(); focusNew = false; render(); };
+  const commit = inp => { const id = inp.dataset.id, k = kindById(id); if (!k || inp.value.trim() === k.n) return;
+    const err = kindNameErr(inp.value, id); if (err) { toast(err); inp.value = k.n; return; } renameKind(id, inp.value); toast("Renamed to " + inp.value.trim()); render(); applyKindCss(); };
+  for (;;) {
+    const r = await openDlg(html(), (r, fin, b) => {
+      if (r === "no") return fin(null);
+      if (r === "ok" || r === "add") { const a = document.activeElement;
+        if (a && a.classList.contains("kd-name")) { commit(a); a.blur(); return; }
+        const i = $("#f_knew", dlg); if (!i) return; const err = kindNameErr(i.value); if (err) { toast(err); i.focus(); return; }
+        addKind(i.value); toast("Added " + i.value.trim()); focusNew = true; paint(); return; }
+      const [op, id, c] = r.split(":");
+      if (op === "pal") { pal = pal === id ? null : id; paint(); }
+      else if (op === "c") { colorKind(id, c); pal = null; paint(); }
+      else if (op === "up" || op === "down") { if (moveKind(id, op === "up" ? -1 : 1)) paint(); }
+      else if (op === "del") fin({ del: id });
+    });
+    dlg.onchange = null;
+    if (!r) break;
+    if (r.del) await deleteKindDlg(r.del);
+  }
+  render();
+}
+document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("kd-name") && dlg.contains(e.target)) { const id = e.target.dataset.id, k = kindById(id); if (!k || e.target.value.trim() === k.n) return;
+  const err = kindNameErr(e.target.value, id); if (err) { toast(err); e.target.value = k.n; return; } renameKind(id, e.target.value); toast("Renamed to " + e.target.value.trim()); render(); applyKindCss(); } });
+/* ---------- Plans board: one column per kind; drag a card to another column to change its kind (shares the mind map's drag code). ---------- */
+function bdCard(t) {
+  const g = tdGroup(t), lbl = tdKind(t) === "todo" ? tdDueLabel(t.due) : "";
+  return `<li class="bd-card" data-kid="${t.id}" data-k="${tdKind(t)}">
+    <button type="button" class="td-ck" data-act="td-ck" aria-pressed="false" aria-label="Mark as done: ${esc(t.t)}">${TD_CK}</button>
+    <button type="button" class="bd-t dd-item" data-act="td-menu" aria-haspopup="menu" aria-label="${esc(t.t)}${lbl ? ", due " + esc(lbl) : ""}. Actions; drag to another column to change its kind"><span class="bd-tt">${esc(t.t)}</span>${lbl ? `<span class="td-due${g === "over" ? " over" : g === "today" ? " today" : ""}">${g === "over" ? "Overdue · " : ""}${esc(lbl)}</span>` : ""}</button>
+  </li>`;
+}
+function boardHtml() {
+  applyKindCss();
+  const open = tasks().filter(t => !t.done);
+  const byDue = (a, b) => { const x = a.due || "9999", y = b.due || "9999"; return x < y ? -1 : x > y ? 1 : (a.at || 0) - (b.at || 0); }, byAt = (a, b) => (a.at || 0) - (b.at || 0);
+  const col = ([k, l]) => { const list = open.filter(t => tdKind(t) === k).sort(k === "todo" ? byDue : byAt), name = esc(tdSec(k));
+    return `<section class="bd-col dd-zone" data-k="${k}" aria-label="${name}">
+      <div class="bd-hd"><span class="bd-name">${name}</span><b>${list.length}</b><button type="button" class="mm-add" data-act="mm-add" data-k="${k}" aria-label="Add to ${name}">${MENU_SVG("addq")}</button>${k === "todo" ? "" : `<button type="button" class="mm-add kd-more" data-act="kind-menu" data-k="${k}" aria-haspopup="menu" aria-label="Kind actions: ${name}">${TD_MORE}</button>`}</div>
+      ${list.length ? `<ul class="bd-list">${list.map(bdCard).join("")}</ul>` : `<p class="bd-empty">Drop a card here or press +</p>`}
+    </section>`; };
+  return `<div class="bd" role="group" aria-label="Plans board">${tdKinds().map(col).join("")}</div>
+  <p class="mm-hint">Tap a card for actions. Drag it to another column to change its kind${matchMedia("(hover:none)").matches ? " (press and hold first)" : ""}.</p>`;
+}
 /* ---------- app-style mobile view (phones, and tablets held upright) ---------- */
 const MOB_Q = window.matchMedia("(max-width: 767px), (max-width: 1100px) and (orientation: portrait)");
 MOB_Q.addEventListener("change", () => { if (typeof render === "function") render(); });
@@ -6162,9 +6371,11 @@ document.addEventListener("click", async e => {
     case "td-f": ui.tdF = b.dataset.f; if (ui.tdF !== "all") { ui.tdKind = ui.tdF; if (ui.tdF !== "todo") ui.tdDue = ""; } saveUi(); render(); break;
     case "td-ck": { const kid = b.closest("[data-kid]").dataset.kid, was = !!(S.meta.tasks[kid] || {}).done; touchTask(kid, t => { t.done = was ? 0 : Date.now(); }); render(); toast(was ? "Moved back to open" : "Done"); break; }
     case "td-fold": ui.tdShowDone = !ui.tdShowDone; saveUi(); render(); break;
-    case "td-view": ui.tdView = b.dataset.v === "map" ? "map" : "list"; saveUi(); render(); break;
+    case "td-view": ui.tdView = ["map", "board"].includes(b.dataset.v) ? b.dataset.v : "list"; saveUi(); render(); break;
     case "mm-fold": ui.mmFold = ui.mmFold || {}; if (ui.mmFold[b.dataset.k]) delete ui.mmFold[b.dataset.k]; else ui.mmFold[b.dataset.k] = 1; saveUi(); render(); { const f = $(`.mm-fold[data-k="${b.dataset.k}"]`); if (f) f.focus({ preventScroll: true }); } break;
     case "mm-add": mmAdd(b.dataset.k); break;
+    case "kind-menu": if (Date.now() - (b._menuClosedAt || 0) < 300) break; kindMenu(b, b.dataset.k); break;
+    case "td-kinds": kindsDlg(); break;
     case "td-edit": await tdEditDlg(b.closest("[data-kid]").dataset.kid); break;
     case "td-menu": { if (Date.now() - (b._menuClosedAt || 0) < 300 || Date.now() - (b._mmDragged || 0) < 400) break; const kid = b.closest("[data-kid]").dataset.kid, t = S.meta.tasks[kid]; if (!t) break; const k = tdKind(t), leaf = b.classList.contains("mm-leaf");
       const c = await menu(b, t.t, (leaf ? [["td-done", "Mark as done", 0, "check"]] : []).concat(k === "todo"
@@ -6174,8 +6385,8 @@ document.addEventListener("click", async e => {
       else if (c === "td-done") { touchTask(kid, x => { x.done = Date.now(); }); render(); toast("Done"); }
       else if (c === "td-del") { dropTasks([kid]); render(); toast(k === "todo" ? "Task deleted" : "Deleted"); }
       else if (c === "td-kind") {
-        const nk = await menu(b, "Change kind", TD_KINDS.filter(x => x[0] !== k).map(([x, l]) => ["kind:" + x, x === "todo" ? "To do" : "Move to " + TD_SEC[x], 0, "k-" + x]), "Move to"); if (!nk) break;
-        setKind(kid, nk.slice(5)); render(); toast("Moved to " + (nk.slice(5) === "todo" ? "To do" : TD_SEC[nk.slice(5)]));
+        const nk = await menu(b, "Change kind", kindList().filter(x => x.id !== k).map(x => ["kind:" + x.id, x.fixed ? "To do" : "Move to " + x.sec, 0, kindIcon(x.id)]), "Move to"); if (!nk) break;
+        setKind(kid, nk.slice(5)); render(); toast("Moved to " + tdSec(nk.slice(5)));
       }
       else if (c === "td-mktask") {
         const v = await formDlg("Make it a task", [{ name: "t", label: "Task", value: t.t }, { name: "due", label: "Due date (optional)", type: "date", value: "" }], "Make task"); if (!v) break;
