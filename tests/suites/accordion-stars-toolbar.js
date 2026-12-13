@@ -53,7 +53,7 @@ async page => {
       await P.click('.sv-tool[data-act="addsec"]'); await P.waitForTimeout(250);
       check('desktop: New chapter button opens the chapter dialog', /New chapter/.test(await P.textContent('#dlg'))); await P.click('#dlg .btn.ghost'); await P.waitForTimeout(200);
       await P.click('.sv-tool[data-act="sv-newnote"]'); await P.waitForTimeout(250);
-      check('desktop: New note button opens Add notes for the current topic', await P.evaluate(() => dlg.open) && /Add questions|Questions, one per line/.test(await P.textContent('#dlg'))); await P.click('#dlg .btn.ghost'); await P.waitForTimeout(200);
+      check('desktop: New note button opens a blank page in the current topic (no dialog)', await P.evaluate(() => !dlg.open && !editing && document.activeElement.id === 'focus-n' && findItem(ui.focusItem).i.q === 'Untitled')); await P.evaluate(() => document.activeElement.blur()); await P.waitForTimeout(200);
       await P.click('.sv-tool-more'); await P.waitForTimeout(250); await P.locator('.popmenu').getByText('New topic').click(); await P.waitForTimeout(250);
       await P.locator('.inl, #dlg input').first().fill('New T'); await P.keyboard.press('Enter'); await P.waitForTimeout(400);
       check('desktop: New topic button adds a topic to this chapter', await P.evaluate(() => S.secs.sb.topics.some(t => t.name === 'New T')));

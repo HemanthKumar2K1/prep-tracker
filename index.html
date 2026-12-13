@@ -4742,7 +4742,7 @@ function focusPanelHtml(found) {
   const empty = label => `<div class="fm-empty">No ${label} yet. <button type="button" class="fm-link" data-act="edit">Add it</button></div>`;
   if (tab === "learn") return learnHtml(i);
   if (tab === "recall") return recallHtml(i);
-  if (tab === "notes") return `<div class="fm-panel"><p class="fm-hint">Optional. 3 key points, 2 details and 1 example are plenty. Writing none is fine.</p>${(i.n || "").trim() ? "" : `<button type="button" class="fm-321" id="fm-321" data-act="n-321" title="Puts three short headings in the note for you to fill in">Start with 3-2-1</button>`}${fmEditor(i, "n", i.n || "", "Write your understanding in your own words…\n\n### Key idea\n- Point\n- Example")}</div>`;
+  if (tab === "notes") return `<div class="fm-panel"><p class="fm-hint">Optional. 3 key points, 2 details and 1 example are plenty. Writing none is fine.</p>${(i.n || "").trim() ? "" : `<button type="button" class="fm-321" id="fm-321" data-act="n-321" title="Puts three short headings in the note for you to fill in">Start with 3-2-1</button>`}${fmEditor(i, "n", i.n || "", i.at ? "Start writing. The title follows your first line." : "Write your understanding in your own words…\n\n### Key idea\n- Point\n- Example")}</div>`;
   if (tab === "answer") return `<div class="fm-panel fm-read">${i.a && i.a.trim() ? md(i.a) : empty("interview answer")}</div>`;
   if (tab === "resources") return `<div class="fm-panel"><p class="fm-hint">Docs, articles or videos as Markdown links: [Title](https://…)</p>${fmEditor(i, "resources", i.resources || "", "- [Official documentation](https://…)")}</div>`;
   const block = (title, v, label) => `<section class="fm-rev"><h3>${title}</h3>${v && v.trim() ? md(v) : empty(label)}</section>`;
@@ -4910,7 +4910,7 @@ function renTopicInline(sid, tid) {
 }
 function renNoteInline(id) {
   const f = findItem(id), q = $(`#it-${id} .sv-q`); if (!f || !q) return;
-  inlineEdit(q, { value: f.i.q, multiline: true, label: NB() ? "Note title" : "Question", cls: "inl-q inl-row", plain: true, onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === id); if (it) it.q = v.replace(/\s*\n\s*/g, " "); }),
+  inlineEdit(q, { value: f.i.q, multiline: true, label: NB() ? "Note title" : "Question", cls: "inl-q inl-row", plain: true, onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === id); if (it) { it.q = v.replace(/\s*\n\s*/g, " "); delete it.at; } }),
     after: v => { const b = $(`#it-${id} .sv-q`); if (b) b.focus({ preventScroll: true }); if (v) toast(NB() ? "Note renamed" : "Question updated"); } });
 }
 function svRowHtml(s, t, i) {
@@ -7012,7 +7012,7 @@ function saveEdit(silent) {
   const q = d.q.trim();
   if (!q) { if (!silent) { toast("The question can’t be empty"); return false; } editing = null; return true; }
   const [dsId, dtId] = (editing.dest || (f.s.id + "|" + f.t.id)).split("|");
-  const apply = i => { i.q = q; i.a = d.a.replace(/\s+$/, ""); const deep = (d.deep || "").replace(/\s+$/, ""); if (deep) i.deep = deep; else delete i.deep; const interview = (d.interview || "").replace(/\s+$/, ""); if (interview) i.interview = interview; else delete i.interview; const n = d.n.trim(); if (n) i.n = n; else delete i.n; const resources = (d.resources || "").trim(); if (resources) i.resources = resources; else delete i.resources; const fu = (d.f || "").trim(); if (fu) i.f = fu; else delete i.f; i.tags = parseTags(d.tags); };
+  const apply = i => { if (i.q !== q) delete i.at; i.q = q; i.a = d.a.replace(/\s+$/, ""); const deep = (d.deep || "").replace(/\s+$/, ""); if (deep) i.deep = deep; else delete i.deep; const interview = (d.interview || "").replace(/\s+$/, ""); if (interview) i.interview = interview; else delete i.interview; const n = d.n.trim(); if (n) i.n = n; else delete i.n; const resources = (d.resources || "").trim(); if (resources) i.resources = resources; else delete i.resources; const fu = (d.f || "").trim(); if (fu) i.f = fu; else delete i.f; i.tags = parseTags(d.tags); };
   if (dtId === f.t.id) touchSec(f.s.id, s => apply(s.topics.find(t => t.id === f.t.id).items[f.idx]));
   else {
     let moved;
@@ -7034,6 +7034,40 @@ async function addQuestions(sid, tid, sub) {
   if (qs.length === 1) { startEdit(ids[0]); ui.focusItem = ids[0]; ui.svSel = null; saveUi(); } else toast("Added " + qs.length + " questions");
   render();
   if (qs.length === 1) { const el = $("#it-" + ids[0]); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); const a = $("#e_a"); if (a) a.focus({ preventScroll: true }); }
+}
+/* Blank note: "New note" opens one empty page with the cursor in the body, like a fresh sheet of paper.
+   No dialog and no form. The note starts as "Untitled" and its title follows what is typed (autoTitle)
+   until the title is renamed by hand; the item's `at` flag marks a title that is still automatic. */
+const UNTITLED = "Untitled";
+// The title an automatic note gets from its body text. "" keeps it "Untitled".
+// Rule: the first line that has words in it, without its Markdown marks, at most 80 characters (cut at a word).
+function autoTitle(text) {
+  const plain = l => cleanLine(l.replace(/^\s*>+\s*/, ""))
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")                                        // images have no words
+    .replace(/\[\[([^\]]+)\]\]/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")  // [[links]] and [links](url) keep their text
+    .replace(/\*\*|__|~~|`/g, "").trim();
+  const line = String(text || "").split("\n").filter(l => !/^\s*(```|~~~|\|)/.test(l)).map(plain).find(l => /[\p{L}\p{N}]/u.test(l)) || "";
+  if (line.length <= 80) return line;
+  const cut = line.slice(0, 80), sp = cut.lastIndexOf(" ");
+  return (sp > 40 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-]+$/, "") + "…";
+}
+function newBlankNote(sid, tid) {
+  if (editing && !saveEdit(true)) return;
+  const s0 = sec(sid), t0 = s0 && s0.topics.find(t => t.id === tid); if (!t0) return;
+  // A blank page that was never written on is reused, so pressing N twice does not stack empty notes.
+  let id = (t0.items.find(i => i.at && i.q === UNTITLED && !(i.n || "").trim() && !(i.a || "").trim()) || {}).id;
+  if (!id) { id = newId("i"); touchSec(sid, s => s.topics.find(t => t.id === tid).items.push({ id, q: UNTITLED, a: "", tags: [], at: 1 })); }
+  if (ui.filter !== "all" || ui.tag) { ui.filter = "all"; ui.tag = ""; } // a filter would hide the new page from the list
+  if (ui.readT && (ui.readT !== tid || mobOn())) ui.readT = null;
+  ui.openT[tid] = 1; ui.focusItem = id; ui.svSel = null; ui.svNone = false; ui.focusTab = "notes"; openI.clear(); openI.add(id);
+  if (mobOn()) { ui.mScr = "note"; ui.mt = "notes"; } else if (!svWide()) ui.focus = true; // phone: note screen · narrow: Focus mode · wide: right panel
+  saveUi(); render();
+  setTimeout(() => { const ta = fmEditMode("n"); if (ta) ta.focus(); }, 30);
+}
+// Show a note's current title wherever it is on screen, without re-rendering (the cursor stays in the editor).
+function paintTitle(id) {
+  const f = findItem(id); if (!f) return;
+  document.querySelectorAll(`[data-act="iq"][data-id="${id}"], #it-${id} .sv-qt, #it-${id} .qt`).forEach(el => { el.textContent = f.i.q; });
 }
 /* Quick capture: one shortcut from anywhere saves a note to the Inbox chapter, without leaving what you're doing. */
 function inboxTarget() {
@@ -7442,7 +7476,7 @@ document.addEventListener("click", async e => {
       if (inlineAddTopic(sid)) break; { const v = await formDlg("Add a topic", [{ name: "n", label: "Topic name", placeholder: "Indexing, Transactions…" }], "Add topic"); if (!v || !v.n.trim()) return; const nt = newId("t"); touchSec(sid, s => s.topics.push({ id: nt, name: v.n.trim(), items: [] })); ui.openT[nt] = 1; saveUi(); render(); break; }
     case "outline": pasteOutline(sid); break;
     case "addq": if (b.closest(".topic") && inlineAddQ(sid, tid, b)) break; addQuestions(sid, tid || b.dataset.tid); break;
-    case "iq": { const f = findItem(b.dataset.id); if (!f) break; inlineEdit(b, { value: f.i.q, multiline: true, label: "Question", cls: "inl-q", onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === f.i.id); if (it) it.q = v.replace(/\s*\n\s*/g, " "); }), after: v => { const h = $(`[data-act="iq"][data-id="${f.i.id}"]`); if (h) h.focus({ preventScroll: true }); if (v) toast("Question updated"); } }); break; }
+    case "iq": { const f = findItem(b.dataset.id); if (!f) break; inlineEdit(b, { value: f.i.q, multiline: true, label: "Question", cls: "inl-q", onSave: v => touchSec(f.s.id, x => { const t = x.topics.find(y => y.id === f.t.id), it = t && t.items.find(y => y.id === f.i.id); if (it) { it.q = v.replace(/\s*\n\s*/g, " "); delete it.at; } }), after: v => { const h = $(`[data-act="iq"][data-id="${f.i.id}"]`); if (h) h.focus({ preventScroll: true }); if (v) toast("Question updated"); } }); break; }
     case "isname": inlineSec(b.dataset.sid, "name"); break;
     case "ititle": inlineEdit(b, { value: appTitle(), label: "App name", placeholder: APP_TITLE, allowEmpty: true, cls: "inl-title",
       onSave: v => touchMeta(m => { m.title = v === APP_TITLE ? "" : v.slice(0, 60); m.titleU = Date.now(); }),
@@ -7558,7 +7592,7 @@ document.addEventListener("click", async e => {
     case "sv-done": { const did = b.dataset.id; touchMeta(m => { if (m.done[did]) delete m.done[did]; else m.done[did] = 1; }); render(); break; }
     case "sv-general": if (editing && !saveEdit(true)) return; if (ui.svSel === "general") { ui.svSel = null; ui.svNone = true; } else ui.svSel = "general"; saveUi(); render(); break;
     case "sv-filters": ui.svFilters = !ui.svFilters; saveUi(); render(); break;
-    case "sv-newnote": { const cs = sec(sid); if (!cs) break; const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); break; }
+    case "sv-newnote": { const cs = sec(sid); if (!cs) break; const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } newBlankNote(cs.id, topic.id); break; }
     case "sv-newtopic": { if (!sec(sid)) { toast("Open a chapter first"); break; } const a = document.createElement("button"); a.dataset.act = "addtopic"; a.dataset.sid = sid; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); break; }
     case "sv-foldall": { const secs = sections(), cur = route().id, anyOpen = secs.some(x => chOpen(x.id, cur)); ui.chOpen = Object.fromEntries(secs.map(x => [x.id, !anyOpen])); saveUi(); render(); toast(anyOpen ? "All chapters collapsed" : "All chapters expanded"); break; }
     case "sv-toolmenu": { const r = await menu(b, "Notebook actions", [["sv-capture", "Quick capture to Inbox"], ["sv-newtopic", "New topic"], ["outline", "Paste an outline"], ["sv-sort", "Sort chapters…"], ["sv-foldall", "Fold or unfold all chapters"]], "Notebook actions"); if (!r) break;
@@ -7572,7 +7606,7 @@ document.addEventListener("click", async e => {
       if (b.getAttribute("aria-haspopup") === "menu") { // collapsed rail: say what + makes
         if (Date.now() - (b._menuClosedAt || 0) < 300) break;
         const nn = NB() ? "note" : "question", r = await menu(b, "Create", [["note", "New " + nn, 0, "addq"], ["chapter", "New chapter", 0, "addsec"], ["capture", "Quick capture to Inbox", 0, "capture"]]);
-        if (r === "note") { const cs = sec(sid); if (!cs) { toast("Open a chapter first"); break; } const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } addQuestions(cs.id, topic.id); }
+        if (r === "note") { const cs = sec(sid); if (!cs) { toast("Open a chapter first"); break; } const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0]; if (!topic) { toast("Add a topic first"); break; } newBlankNote(cs.id, topic.id); }
         else if (r === "capture") quickCapture();
         else if (r === "chapter") { const a = document.createElement("button"); a.dataset.act = "addsec"; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); }
         break;
@@ -7581,7 +7615,7 @@ document.addEventListener("click", async e => {
       const cs = sec(sid); if (!cs) { $('[data-act="addsec"]') && $('[data-act="addsec"]').click(); break; }
       const ft = findItem(ui.focusItem), topic = (ft && ft.s.id === cs.id ? ft.t : null) || cs.topics[0];
       if (!topic) { toast("Add a topic first"); break; }
-      addQuestions(cs.id, topic.id); break;
+      newBlankNote(cs.id, topic.id); break;
     }
     case "app-full": if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); break;
     case "copycode": { const c = b.closest(".codewrap").querySelector("code"); try { await navigator.clipboard.writeText(c.innerText); toast("Code copied"); } catch (err) { toast("Copy failed — select the code instead"); } break; }
@@ -8093,8 +8127,9 @@ document.addEventListener("input", e => {
     if (found && ["n","resources"].includes(field)) {
       touchSec(found.s.id, section => {
         const item = section.topics.find(topic => topic.id === found.t.id).items.find(question => question.id === fid);
-        if (item) { const value = field === "n" && t.value === NOTE_321 ? "" : t.value; if (value.trim()) item[field] = value; else delete item[field]; item.ut = Date.now(); }
+        if (item) { const value = field === "n" && t.value === NOTE_321 ? "" : t.value; if (value.trim()) item[field] = value; else delete item[field]; item.ut = Date.now(); if (field === "n" && item.at) item.q = autoTitle(value) || UNTITLED; }
       });
+      if (field === "n" && found.i.at) paintTitle(fid);
       if (field === "n") { const chip = $("#fm-321"); if (chip) chip.hidden = !!t.value.trim(); }
       const state = $("#fm-save"); const ed = state && state.querySelector(".fm-edited"); if (ed) ed.textContent = "Last edited just now";
       if (field === "n") { const qi = $(`#it-${fid} .q-ic`); if (qi) { const f3 = findItem(fid); if (f3 && qi.classList.contains("has") !== !!(f3.i.n || "").trim()) qi.outerHTML = noteIcon(f3.i); } }

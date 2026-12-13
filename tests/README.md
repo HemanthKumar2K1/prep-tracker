@@ -30,6 +30,7 @@ The same file opens the Study card on its Notes tab for those suites, because th
 | `list-read-mode-folders` | List click opens editor, read-only Read mode, Close read mode, tag filter, chapter folders fold, Read mode button |
 | `delete-menus-tag-filters` | Delete only in ⋯ menus with confirm, Study-only delete/reorder, tag filters |
 | `notes-power-features` | Drag reorder, full-screen editor, keyboard flow, search highlight, `[[links]]`, pasted images, spaced revision |
+| `blank-note` | New note (N, Note button, Create, phone +) opens one blank page with the cursor in the body: no dialog, no form; "Untitled" until typed; title follows the first line (Markdown marks dropped, code/tables/images skipped, 80-character cap); hand rename stops it; empty page reused; filters cleared; wide panel, narrow Focus mode, phone note screen |
 | `read-mode`, `read-mode-panel`, `sidebar-topics` | Read mode content and editing, right panel typing, sidebar topic rename/drag/delete |
 | `notebook-mode`, `notebook-clean-ui`, `sample-progress-revise-notes` | Track completion off, hidden controls, Revise with notes |
 | `theme-notebook`, `theme-notebook-dark` | Colours, contrast (WCAG AA), card colours |
