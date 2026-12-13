@@ -20,13 +20,18 @@ async page => {
 
   { const { ctx, P } = await mk({ width: 1400, height: 950 }, { theme: 'notebook', hideProg: true });
     const notesBefore = await notes(P);
-    await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => repSet(x, 'd')); addTask('One-off task', dayOff(0)); go('todo'); });
-    const rowO0 = await P.locator('.td-row', { hasText: 'One-off task' }).locator('[data-act=tm-start]').count(); await P.evaluate(() => go('habits'));
+    await P.evaluate(() => { const a = addTask('Daily habit', dayOff(0)); touchTask(a, x => repSet(x, 'd')); addTask('Read 20 pages', dayOff(0)); addTask('One-off task', dayOff(0)); go('habits'); });
     await P.waitForTimeout(300);
+    check('Habits: no ▶ timer on habit rows, no 🔥 badge', await P.locator('.td-row', { hasText: 'Daily habit' }).locator('[data-act=tm-start]').count() === 0 && await P.locator('.td-streak').count() === 0);
+    check('Habits: no invested-time line in the header', !(await P.textContent('.td-head')).includes('invested'));
+    await P.locator('.td-row', { hasText: 'Daily habit' }).locator('.td-more').click(); await P.waitForTimeout(120);
+    check('habit menu has no Start timer', await P.locator('.popmenu-item[data-r=tm-start]').count() === 0); await P.keyboard.press('Escape');
+    await P.evaluate(() => go('todo')); await P.waitForTimeout(250);
     const rowR = P.locator('.td-row', { hasText: 'Read 20 pages' }), rowO = P.locator('.td-row', { hasText: 'One-off task' });
-    check('▶ on habit rows only (not on one-off Plans tasks)', await rowR.locator('[data-act=tm-start]').count() === 1 && rowO0 === 0 && await rowO.count() === 0);
+    check('Plans rows have no ▶ either (timer is in the menu)', await P.locator('.td-row [data-act=tm-start]').count() === 0);
     check('no "invested" line before any time is logged', !(await P.textContent('.td-head p')).includes('invested'));
-    await rowR.locator('[data-act=tm-start]').click(); await P.bringToFront(); await P.waitForTimeout(2600); // background test pages get their timers slowed
+    const menuStart = async name => { await P.locator('.td-row', { hasText: name }).locator('.td-more').click(); await P.waitForTimeout(120); await P.click('.popmenu-item[data-r=tm-start]'); };
+    await menuStart('Read 20 pages'); await P.bringToFront(); await P.waitForTimeout(2600); // background test pages get their timers slowed
     check('start: floating timer bar with the task name and a ticking clock', await P.locator('#tmr').isVisible() && (await P.textContent('#tmr .tm-name')) === 'Read 20 pages' && /^0:0[1-5]$/.test(await P.textContent('#tmr .tm-clock')), await P.textContent('#tmr'));
     check('start: row button turns into the live clock with Stop', await rowR.locator('[data-act=tm-stop] [data-tm-live]').count() === 1);
     check('start: header shows time invested today, live', /Today: \d+s invested/.test(await P.textContent('.td-head p')));
@@ -44,8 +49,8 @@ async page => {
     await P.click('#tmr [data-act=tm-stop]'); await P.waitForTimeout(200);
     check('stop under a minute: nothing logged, bar gone', !(await task(P, 'Read 20 pages')).m && await P.locator('#tmr').count() === 0 && /Under a minute, not logged/.test(await P.textContent('#toast')));
     // a real session
-    await P.evaluate(() => go('habits')); await P.waitForTimeout(200);
-    await P.locator('.td-row', { hasText: 'Read 20 pages' }).locator('[data-act=tm-start]').click(); await P.waitForTimeout(150); await back(P, 25);
+    await P.evaluate(() => go('todo')); await P.waitForTimeout(200);
+    await menuStart('Read 20 pages'); await P.waitForTimeout(150); await back(P, 25);
     await P.locator('#tmr [data-act=tm-stop]').click(); await P.waitForTimeout(200);
     let t = await task(P, 'Read 20 pages'); const td = await P.evaluate(() => dayOff(0));
     check('stop: 25 minutes logged on the task for today', t.m && t.m[td] >= 1500 && t.m[td] < 1510);
@@ -104,7 +109,7 @@ async page => {
     await P.waitForTimeout(300);
     check('phone: view switch fits (no page overflow)', await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     check('phone: header timer + tree count fit next to the title', await P.locator('.mob-bar .tmh:visible').count() === 1 && await P.locator('.mob-bar .stk:visible').count() === 1);
-    await P.locator('.td-row', { hasText: 'Read' }).first().locator('[data-act=tm-start]').tap(); await P.waitForTimeout(400);
+    await P.evaluate(() => { tmStart(tasks().find(x => x.t === 'Read').id); render(); }); await P.waitForTimeout(400);
     const pos = await P.evaluate(() => { const b = $('#tmr').getBoundingClientRect(), tb = $('.mob-tabs') ? $('.mob-tabs').getBoundingClientRect() : { top: innerHeight }, t = $('#toast').getBoundingClientRect(); return { above: b.bottom <= tb.top + 1, toast: t.bottom <= b.top + 1, w: b.width }; });
     check('phone: timer bar sits above the tab bar, full width', pos.above && pos.w > 340, JSON.stringify(pos));
     check('phone: toast shows above the timer bar', pos.toast, JSON.stringify(pos));

@@ -57,7 +57,7 @@ async page => {
     t = await task(P, 'Solve 2 LeetCode');
     check('tick: stays open, moves to tomorrow, today recorded as done', !t.done && t.due === tm && t.h[td] === 1);
     check('tick: toast says next tomorrow, with Undo', /Done · next tomorrow/.test(await P.textContent('#toast')) && await P.locator('#toast .toast-undo').isVisible());
-    check('tick: streak 🔥1 shown, now under Coming up, today dot filled', (await row(P, 'Solve 2 LeetCode').locator('.td-streak').textContent()) === '🔥1' && (await P.$$eval('.hb-g-later .td-tt', x => x.map(y => y.textContent))).includes('Solve 2 LeetCode') && await row(P, 'Solve 2 LeetCode').locator('.hb-days i.on.td').count() === 1);
+    check('tick: no 🔥 badge (tip says 1 in a row), now under Coming up, today dot filled', await row(P, 'Solve 2 LeetCode').locator('.td-streak').count() === 0 && /1 in a row/.test(await row(P, 'Solve 2 LeetCode').locator('.td-rep').getAttribute('aria-label')) && (await P.$$eval('.hb-g-later .td-tt', x => x.map(y => y.textContent))).includes('Solve 2 LeetCode') && await row(P, 'Solve 2 LeetCode').locator('.hb-days i.on.td').count() === 1);
     await P.click('#toast .toast-undo'); await P.waitForTimeout(200);
     t = await task(P, 'Solve 2 LeetCode');
     check('undo: back to today, nothing recorded', t.due === td && !(t.h && t.h[td]));
@@ -66,13 +66,13 @@ async page => {
     t = await task(P, 'Solve 2 LeetCode');
     check('missed: rolls to today on its own', t.due === td);
     check('missed: the 3 missed days are recorded as missed', [-3, -2, -1].every(n => t.h[(() => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()] === 0));
-    check('missed: streak reset (no 🔥), tip says done 3 of last 6', await row(P, 'Solve 2 LeetCode').locator('.td-streak').count() === 0 && /done 3 of last 6/.test(await row(P, 'Solve 2 LeetCode').locator('.td-rep').getAttribute('title')));
+    check('missed: streak reset, tip says done 3 of last 6', !/in a row/.test(await row(P, 'Solve 2 LeetCode').locator('.td-rep').getAttribute('aria-label')) && /done 3 of last 6/.test(await row(P, 'Solve 2 LeetCode').locator('.td-rep').getAttribute('title')));
     const u1 = (await task(P, 'Solve 2 LeetCode')).u; await P.evaluate(() => render()); await P.waitForTimeout(100);
     check('roll forward runs once (no change on the next render)', (await task(P, 'Solve 2 LeetCode')).u === u1);
     await P.evaluate(() => { const id = tasks().find(x => x.t === 'Solve 2 LeetCode').id; const x = S.meta.tasks[id]; x.h = { [dayOff(-3)]: 0, [dayOff(-2)]: 1, [dayOff(-1)]: 1 }; x.u = Date.now(); render(); });
-    check('streak: 2 done in a row shows 🔥2', (await row(P, 'Solve 2 LeetCode').locator('.td-streak').textContent()) === '🔥2');
+    check('streak: 2 done in a row in the tip', /2 in a row/.test(await row(P, 'Solve 2 LeetCode').locator('.td-rep').getAttribute('aria-label')));
     await row(P, 'Solve 2 LeetCode').locator('.td-ck').click(); await P.waitForTimeout(200);
-    check('tick: streak grows to 🔥3, toast says 3 in a row', (await row(P, 'Solve 2 LeetCode').locator('.td-streak').textContent()) === '🔥3' && /3 in a row/.test(await P.textContent('#toast')));
+    check('tick: streak grows to 3, toast says 3 in a row', /3 in a row/.test(await row(P, 'Solve 2 LeetCode').locator('.td-rep').getAttribute('aria-label')) && /3 in a row/.test(await P.textContent('#toast')));
     // a plain overdue task is not touched
     await P.evaluate(() => { addTask('Plain overdue', dayOff(-2)); go('todo'); }); await P.waitForTimeout(200);
     check('a non-repeating overdue task stays overdue in Plans', (await task(P, 'Plain overdue')).due === await P.evaluate(() => dayOff(-2)) && await P.locator('.td-g-over .td-row', { hasText: 'Plain overdue' }).count() === 1);

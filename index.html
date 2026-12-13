@@ -3005,7 +3005,7 @@ body.mob #main:is([data-v="todo"],[data-v="habits"]){padding:0}
 .td-filter{display:flex;flex-wrap:wrap;gap:6px}
 .td-fc .td-n{margin-left:7px;font-size:.74rem;font-weight:650;opacity:.75}
 .td-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.td-rep{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:650;color:var(--muted)}.td-rep svg{width:12px;height:12px;flex:none}.td-streak{font-weight:750;color:var(--ink);margin-left:2px}
+.td-rep{display:inline-flex;align-items:center;gap:4px;font-size:.74rem;font-weight:650;color:var(--muted)}.td-rep svg{width:12px;height:12px;flex:none}
 .mm-leaf .td-rep,.bd-t .td-rep{margin-right:6px}.td-repc svg{width:13px;height:13px;margin-right:5px;vertical-align:-2px}
 .td-kp{display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:650;background:color-mix(in srgb,var(--kc) 14%,transparent);color:color-mix(in srgb,var(--kc) 78%,var(--ink))}
 .td-g-kind h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--kc)}
@@ -5939,7 +5939,7 @@ function repStats(t) {
 const REP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
 function repMeta(t) {
   if (!repOn(t)) return ""; const st = repStats(t), tip = `Repeats ${REP[t.r].toLowerCase()}` + (st.of ? ` · done ${st.done} of last ${st.of}` : "");
-  return `<span class="td-rep" title="${esc(tip)}" aria-label="${esc(tip + (st.streak ? `, ${st.streak} in a row` : ""))}">${REP_SVG}${REP[t.r]}${st.streak ? `<b class="td-streak">🔥${st.streak}</b>` : ""}</span>`;
+  return `<span class="td-rep" title="${esc(tip)}" aria-label="${esc(tip + (st.streak ? `, ${st.streak} in a row` : ""))}">${REP_SVG}${REP[t.r]}</span>`;
 }
 const repMenuItems = cur => [["rep:", "Don't repeat", 0, cur ? "del" : "check"]].concat(Object.entries(REP).map(([k, l]) => ["rep:" + k, l, 0, cur === k ? "check" : "repeat"]));
 function dropTasks(ids) { touchMeta(m => { const now = Date.now(); ids.forEach(id => { delete m.tasks[id]; m.off["k:" + id] = now; }); }); }
@@ -6012,7 +6012,7 @@ function habitsHtml() {
   const grp = (cls, title, list) => list.length ? `<section class="td-grp hb-g-${cls}" aria-label="${title}"><h3>${title}<span>${list.length}</span></h3><ul class="td-list">${list.map(row).join("")}</ul></section>` : "";
   const chip = ([k, l]) => `<button type="button" class="td-chip" data-act="hb-rep" data-r="${k}" aria-pressed="${hbRep() === k}">${l}</button>`;
   return `<div class="td hb">
-    <div class="td-head"><div class="td-ht"><h2>Habits</h2></div><p>${all.length ? `${plu(all.length, "habit")}${now.length ? ` · ${now.length} to tick today` : " · all ticked for today"}` : "Things you repeat"}${tmToday() || tmRun() ? ` · <span class="tm-today">Today: <b data-tm-today>${tmFmt(tmToday())}</b> invested</span>` : ""}</p><p class="hb-sub">Tick a habit on a weekday to grow your plant: 5 active weekdays grow a tree. Weekends are optional.</p></div>
+    <div class="td-head"><div class="td-ht"><h2>Habits</h2></div><p>${all.length ? `${plu(all.length, "habit")}${now.length ? ` · ${now.length} to tick today` : " · all ticked for today"}` : "Things you repeat"}</p><p class="hb-sub">Tick a habit on a weekday to grow your plant: 5 active weekdays grow a tree. Weekends are optional.</p></div>
     <div class="td-add">
       <label class="td-in"><span class="sr-only">New habit</span><input id="hb_in" type="text" placeholder="New habit, e.g. Solve 2 LeetCode problems" autocomplete="off" enterkeyhint="done" maxlength="300"></label>
       <div class="td-opts" role="group" aria-label="Repeats"><span class="td-opts-l">Repeats</span>${Object.entries(REP).map(chip).join("")}<button type="button" class="btn pri td-go" data-act="hb-add">Add</button></div>
@@ -6216,7 +6216,7 @@ const STOP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2"/></svg>';
 function tmBtn(t) {
   const r = tmRun(); if (r && r.kid === t.id) return `<button type="button" class="tm-btn on" data-act="tm-stop" aria-label="Stop timer: ${esc(t.t)}" title="Stop and log the time"><span data-tm-live>${tmClock(tmElapsed(r))}</span>${STOP_SVG}</button>`;
-  return repOn(t) ? `<button type="button" class="tm-btn" data-act="tm-start" aria-label="Start timer: ${esc(t.t)}" title="Start a focus timer">${PLAY_SVG}</button>` : "";
+  return ""; // no ▶ on rows (habits have no per-row timer); a running timer still shows its Stop
 }
 function tmStart(kid) {
   const t = kid ? S.meta.tasks[kid] : null; if (kid && !t) return;
@@ -7026,7 +7026,7 @@ document.addEventListener("click", async e => {
     case "td-edit": await tdEditDlg(b.closest("[data-kid]").dataset.kid); break;
     case "td-menu": { if (Date.now() - (b._menuClosedAt || 0) < 300 || Date.now() - (b._mmDragged || 0) < 400) break; const kid = b.closest("[data-kid]").dataset.kid, t = S.meta.tasks[kid]; if (!t) break; const k = tdKind(t), leaf = b.classList.contains("mm-leaf");
       const c = await menu(b, t.t, (leaf ? [["td-done", "Mark as done", 0, "check"]] : []).concat(k === "todo"
-        ? [["td-edit", "Edit task", 0, "edit"], !t.done && ((tmRun() || {}).kid === kid ? ["tm-stop", "Stop timer and log", 0, "stopt"] : ["tm-start", "Start timer", 0, "timer"]), !t.done && ["td-rep", t.r ? "Repeat: " + REP[t.r] : "Repeat…", 0, "repeat"], repOn(t) && ["td-skip", "Skip this one", 0, "skip"], !t.done && !repOn(t) && t.due !== dayOff(0) && ["today", "Due today"], !t.done && !repOn(t) && t.due !== dayOff(1) && ["tomorrow", "Due tomorrow"], !t.done && !repOn(t) && t.due && ["nodate", "Remove due date"], ["td-kind", "Change kind", 0, "kind"], ["td-del", "Delete task", 1, "del"]]
+        ? [["td-edit", "Edit task", 0, "edit"], !t.done && ((tmRun() || {}).kid === kid ? ["tm-stop", "Stop timer and log", 0, "stopt"] : !repOn(t) && ["tm-start", "Start timer", 0, "timer"]), !t.done && ["td-rep", t.r ? "Repeat: " + REP[t.r] : "Repeat…", 0, "repeat"], repOn(t) && ["td-skip", "Skip this one", 0, "skip"], !t.done && !repOn(t) && t.due !== dayOff(0) && ["today", "Due today"], !t.done && !repOn(t) && t.due !== dayOff(1) && ["tomorrow", "Due tomorrow"], !t.done && !repOn(t) && t.due && ["nodate", "Remove due date"], ["td-kind", "Change kind", 0, "kind"], ["td-del", "Delete task", 1, "del"]]
         : [["td-edit", "Edit", 0, "edit"], ["td-mktask", "Make it a task", 0, "mktask"], ["td-kind", "Change kind", 0, "kind"], ["td-del", "Delete", 1, "del"]]), "Actions"); if (!c) break;
       if (c === "td-edit") await tdEditDlg(kid);
       else if (c === "tm-start") tmStart(kid);
