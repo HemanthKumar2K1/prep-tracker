@@ -47,7 +47,7 @@ async page => {
   // ---- middle ----
   check('breadcrumb Study › Spring Boot', sp(await txt('.sv-crumb')) === 'Study Spring Boot');
   check('progress row text', sp(await txt('.sv-prog-row')) === '1 of 5 done • 4 remaining 20%');
-  check('filter chip counts', sp((await page.locator('.sv-chip').allInnerTexts()).join('|')) === 'All (5)|To Do (4)|Done (1)|Starred (0)');
+  check('filter chip counts', (await page.locator('.sv-chips > .sv-chip').evaluateAll(b => b.map(x => x.getAttribute('aria-label')).join('|'))) === 'All (5)|To Do (4)|Done (1)|Starred (0)');
   check('auto-selects first unfinished (q2)', (await uiS()).focusItem === 'q2' && await page.locator('#it-q2').getAttribute('aria-current') === 'true');
   check('topic with selection auto-opened', await page.locator('.sv-topic[data-tid="t1"] .sv-tt').getAttribute('aria-expanded') === 'true');
   check('other topics collapsed', await page.locator('.sv-topic[data-tid="t2"] .sv-row').count() === 0);
@@ -81,7 +81,7 @@ async page => {
   check('row check toggles back', !(await store()).meta.done.q3);
   await page.locator('#it-q2 .sv-star').click();
   check('row star sets revise flag', !!(await store()).meta.rev.q2 && await page.locator('#it-q2 .sv-star').getAttribute('aria-pressed') === 'true');
-  check('Starred chip count updates', (await page.locator('.sv-chip[data-f="flag"]').innerText()) === 'Starred (1)');
+  check('Starred chip count updates', (await page.locator('.sv-chip[data-f="flag"]').getAttribute('aria-label')) === 'Starred (1)');
   await page.locator('.sv-detail .fm-star').click();
   check('panel star syncs to row', await page.locator('#it-q1 .sv-star').getAttribute('aria-pressed') === 'true');
   await page.locator('.sv-detail .fm-mark').click();

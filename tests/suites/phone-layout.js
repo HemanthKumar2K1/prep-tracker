@@ -83,7 +83,7 @@ async page => {
   await page.setViewportSize({ width: 1000, height: 800 }); await page.reload(); await page.waitForTimeout(500);
   check('1000px: Filter button hidden, chips shown inline', !(await vis('.fbtn')) && (await vis('.status-filters')));
   check('1000px: overall progress shown', await vis('.top>.overall'));
-  check('1000px: sync shows its text', (await page.locator('#syncTxt').boundingBox()).width > 40);
+  check('1000px: sync is icon-only and overlaps nothing in the header', !(await vis('#syncTxt')) && await page.evaluate(() => { const s = $('#sync').getBoundingClientRect(); return [...document.querySelectorAll('header.top button')].filter(b => b.id !== 'sync' && b.offsetWidth).every(b => { const r = b.getBoundingClientRect(); return r.right <= s.left + 1 || r.left >= s.right - 1 || r.bottom <= s.top + 1 || r.top >= s.bottom - 1; }); }));
   await page.setViewportSize({ width: 1440, height: 900 }); await page.reload(); await page.waitForTimeout(500);
   check('1440px: three-panel unaffected (no Filter button)', (await page.locator('.sv').count()) === 1 && !(await vis('.fbtn')));
   check('no JS errors', errors.length === 0, errors.slice(0, 2).join(' | '));

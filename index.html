@@ -205,6 +205,7 @@ button{cursor:pointer}
 .md .tblwrap{overflow-x:auto;margin:10px 0}
 .md table{border-collapse:collapse;font-size:.92rem}
 .md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.md :is(th,td)[align=center]{text-align:center}.md :is(th,td)[align=right]{text-align:right}
 .md a{color:var(--accent)}
 .md hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .md input[type=checkbox]{margin-right:6px}
@@ -3232,8 +3233,8 @@ html[data-theme="neetcode"] body .sv-side{background:var(--bg-sidebar)}
 
 /* Chapters: the chapter colour is a 3px accent and a faint tint, never a solid fill */
 html body :is(.sv-secwrap:nth-child(9n+1), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+1 of .sec:not(.addsec))){--ch:#E0884F}
-html body :is(.sv-secwrap:nth-child(9n+2), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+2 of .sec:not(.addsec))){--ch:#C8587A}
-html body :is(.sv-secwrap:nth-child(9n+3), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+3 of .sec:not(.addsec))){--ch:#C9625A}
+html body :is(.sv-secwrap:nth-child(9n+2), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+2 of .sec:not(.addsec))){--ch:#6B7C93}
+html body :is(.sv-secwrap:nth-child(9n+3), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+3 of .sec:not(.addsec))){--ch:#8A9A5B}
 html body :is(.sv-secwrap:nth-child(9n+4), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+4 of .sec:not(.addsec))){--ch:#D4A63A}
 html body :is(.sv-secwrap:nth-child(9n+5), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+5 of .sec:not(.addsec))){--ch:#7EA543}
 html body :is(.sv-secwrap:nth-child(9n+6), .sec:not(.addsec):not(.sv-secwrap > .sec):nth-child(9n+6 of .sec:not(.addsec))){--ch:#3A9AA6}
@@ -3458,6 +3459,63 @@ html body .dl:has(>.stk-dlg){padding:20px 24px 16px}
 
 /* Storage opens from the sync icon: show it as the current page there */
 .top .sync[aria-current="page"]{background:var(--accent-soft);color:var(--accent-text,var(--accent));border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+
+/* ---------- UI fixes v3 (verified at 1500×910 and 1000×650) ---------- */
+/* 1. middle-pane actions wrap instead of being cut off */
+html body .sv-mid .sv-title-row{flex-wrap:wrap}
+html body .sv-mid .sv-title-row .sv-acts{flex:1 1 100%;flex-wrap:wrap;min-width:0}
+/* 2. topic names use the free space; the count never shrinks */
+html body .sv-mid .sv-tt>h3{flex:0 1 auto;min-width:0;max-width:none!important}
+html body .sv-mid .sv-tt>:not(h3):not(svg){flex:none}
+/* 4. status chips fit on one row (26px chips) */
+html body .sv-mid .sv-chips{gap:6px;flex-wrap:nowrap}
+html body .sv-mid .sv-chip{min-height:26px!important;height:26px;padding:0 8px!important;font-size:.78rem!important;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+html body .sv-chip .sv-cn{font-size:.7rem;font-weight:700;opacity:.7;font-variant-numeric:tabular-nums}
+html body .sv-mid .sv-tt{gap:8px}
+/* rename is hover-only: it takes no room until the row is hovered or focused */
+@media (hover:hover){html body .sv-mid .sv-th:not(:hover):not(:focus-within) .sv-ren{display:none}}
+html body .sv-mid .sv-th :is(.sv-tread,.sv-tmenu){width:28px!important;min-width:28px!important;flex:none}
+html body .sv-mid .sv-tt{padding-left:12px!important;padding-right:4px!important}
+html body .sv-mid .sv-tt>.sv-tc:empty{display:none}
+/* 5. sync is icon-only: its text overlapped the header icons at ~1000px (title / aria-label keep the words) */
+html body .wrap>.top #sync #syncTxt{display:none!important}
+/* 6. active chapter: teal outline (red / pink only mean errors) */
+html body .sv .sv-sec[aria-current="true"]{border-top-color:var(--accent)!important;border-right-color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+/* 7. no bordered row inside a bordered topic card: the open note is a tint */
+html body .sv-mid .sv-tbody>.sv-row,html body .sv-mid .sub-g>.sv-row{border-color:transparent!important}
+html body .sv-mid .sv-tbody>.sv-row.cur,html body .sv-mid .sub-g>.sv-row.cur{background:var(--accent-soft)}
+/* 10. the AI tool is a plain toolbar icon (teal = selected only) */
+html body .fm-tool.fm-ai:not([aria-pressed="true"]){color:inherit}
+/* 12. week row readable: stages ahead and optional days less faint */
+.wkr li.open .stk-ic{opacity:.45}.wkr li.rest .stk-ic{opacity:.35}.wkr-dot{opacity:.8}
+@media (pointer:fine) and (min-width:761px){
+  /* 9. one height for top-bar controls: 32px */
+  html body .wrap>.top>.views button,html body .wrap>.top #ghRefresh,html body .wrap>.top #dispBtn,html body .wrap>.top #sync{height:32px!important;min-height:32px!important}
+  html body .wrap>.top #ghRefresh,html body .wrap>.top #dispBtn,html body .wrap>.top #sync{width:32px!important;min-width:32px!important}
+  /* 8. one icon size and stroke: 16px / 1.75 (18px in the collapsed rail) */
+  html body :is(.wrap>.top>.views button,#ghRefresh,#dispBtn,#sync,.tmh,.sv-create-main,.sv-general,.sv-btn:not(.sv-icon-btn),.sv-filter-btn,.sv-tt,.sv-ren,.sv-tread,.sv-star,.sv-addq,.sv-addtopic,.fm-star,.fm-sq)>svg:not(.gd-svg){width:16px!important;height:16px!important}
+  html body :is(.wrap>.top>.views button,#ghRefresh,#dispBtn,#sync,.tmh,.sv-create-main,.sv-general,.sv-btn:not(.sv-icon-btn),.sv-filter-btn,.sv-tt,.sv-ren,.sv-tread,.sv-star,.sv-addq,.sv-addtopic,.fm-star,.fm-sq)>svg:not(.gd-svg):not([fill="currentColor"]),
+  html body :is(.wrap>.top>.views button,#ghRefresh,#dispBtn,#sync,.tmh,.sv-create-main,.sv-general,.sv-btn:not(.sv-icon-btn),.sv-filter-btn,.sv-tt,.sv-ren,.sv-tread,.sv-star,.sv-addq,.sv-addtopic,.fm-star,.fm-sq)>svg:not(.gd-svg):not([fill="currentColor"]) *{stroke-width:1.75px!important}
+  html body .sv-rail-btn>svg{width:18px!important;height:18px!important;stroke-width:1.75px!important}
+}
+
+/* Notes editor: table picker (rows × columns) + table tool active state */
+html body .fm-tool[data-format="table"].on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.tb-pop{position:fixed;z-index:1000;width:max-content;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--ds-r-lg,12px);box-shadow:0 14px 34px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.12);animation:popin .12s ease-out;color:var(--ink)}
+.tb-pop.tb-in-dlg{position:static;box-shadow:none;border:0;padding:0;width:auto;animation:none}
+.tb-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px;font-size:.8125rem}
+.tb-size{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.tb-grid{display:grid;gap:3px;justify-content:start}.tb-grid>div{display:flex;gap:3px}
+.tb-cell{width:20px;height:20px;padding:0;border:1px solid var(--line);border-radius:3px;background:var(--bg,transparent);cursor:pointer}
+.tb-cell.on{background:color-mix(in srgb,var(--accent) 28%,var(--surface));border-color:var(--accent)}
+.tb-cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tb-num{display:flex;align-items:flex-end;gap:8px;margin-top:12px;font-size:.75rem;color:var(--muted)}
+.tb-num label{display:grid;gap:4px}
+.tb-num input{width:64px;height:32px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--ds-r-sm,6px);background:var(--surface);color:var(--ink);font:inherit;font-size:.875rem}
+.tb-num>span{padding-bottom:8px}
+.tb-num .btn{height:32px;padding:4px 16px;margin-left:auto}
+.tb-hint{margin:10px 0 0;max-width:260px;font-size:.75rem;line-height:1.45;color:var(--muted)}
+.tb-in-dlg .tb-cell{width:30px;height:30px}.tb-in-dlg .tb-hint{max-width:none}
 </style>
 </head>
 <body>
@@ -4063,6 +4121,16 @@ function openDlg(html, wire) {
   });
 }
 const MENU_ICON = {
+  tbrup:'<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M3 16h18M12 2v6M9 5h6"/>',
+  tbrdn:'<rect x="3" y="3" width="18" height="10" rx="2"/><path d="M3 8h18M12 16v6M9 19h6"/>',
+  tbcl:'<rect x="11" y="3" width="10" height="18" rx="2"/><path d="M16 3v18M2 12h6M5 9v6"/>',
+  tbcr:'<rect x="3" y="3" width="10" height="18" rx="2"/><path d="M8 3v18M16 12h6M19 9v6"/>',
+  tbal:'<path d="M4 6h16M4 12h10M4 18h13"/>', tbac:'<path d="M4 6h16M7 12h10M5.5 18h13"/>', tbar:'<path d="M4 6h16M10 12h10M7 18h13"/>',
+  tbtidy:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  tbnew:'<rect x="3" y="3" width="13" height="13" rx="2"/><path d="M3 9.5h13M9.5 3v13M19 15v6M16 18h6"/>',
+  tbrdel:'<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M9 12h6"/>',
+  tbcdel:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 9v6"/>',
+  tbdel:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 9 6 6M15 9l-6 6"/>',
   timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9.5 2.5h5"/>',
   stopt:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
   repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
@@ -4481,7 +4549,7 @@ function fmToolbar(field) {
   const cmd = (act, label, inner) => `<button type="button" class="fm-tool" data-act="${act}" data-field="${field}" title="${label}" aria-label="${label}">${inner}</button>`;
   return `<div class="fm-toolbar" role="toolbar" aria-label="Formatting">
     ${tool("bold", "Bold (⌘B)", FM_ICON.bold)}${tool("italic", "Italic (⌘I)", FM_ICON.italic)}${tool("code", "Code (inline for a one-line selection, otherwise a block)", FM_ICON.code)}${tool("link", "Link", FM_ICON.resources)}
-    <span class="fm-sep"></span>${tool("bullet", "Bullet list", FM_ICON.ul)}${tool("number", "Numbered list", FM_ICON.ol)}${tool("quote", "Quote", FM_ICON.quote)}${tool("table", "Table", FM_ICON.table)}${SR_CTOR || DW_OK ? `<span class="fm-sep fm-mic-sep"></span><button type="button" class="fm-tool fm-mic" data-act="fm-mic" data-field="${field}" aria-pressed="${dict && dict.field === field ? "true" : "false"}" title="Dictate: speak to type" aria-label="Dictate: speak to type">${FM_ICON.mic}</button>` : ""}<span class="fm-sep fm-ai-sep"></span><button type="button" class="fm-tool fm-ai" data-act="fm-ai" data-field="${field}" title="Proofread with AI (selection, or the whole note)" aria-label="Proofread with AI">${FM_ICON.ai}</button>
+    <span class="fm-sep"></span>${tool("bullet", "Bullet list", FM_ICON.ul)}${tool("number", "Numbered list", FM_ICON.ol)}${tool("quote", "Quote", FM_ICON.quote)}${tool("table", "Insert table (pick rows × columns)", FM_ICON.table)}${SR_CTOR || DW_OK ? `<span class="fm-sep fm-mic-sep"></span><button type="button" class="fm-tool fm-mic" data-act="fm-mic" data-field="${field}" aria-pressed="${dict && dict.field === field ? "true" : "false"}" title="Dictate: speak to type" aria-label="Dictate: speak to type">${FM_ICON.mic}</button>` : ""}<span class="fm-sep fm-ai-sep"></span><button type="button" class="fm-tool fm-ai" data-act="fm-ai" data-field="${field}" title="Proofread with AI (selection, or the whole note)" aria-label="Proofread with AI">${FM_ICON.ai}</button>
     <span class="fm-grow"></span>${cmd("fm-undo", "Undo", FM_ICON.undo)}${cmd("fm-redo", "Redo", FM_ICON.redo)}${cmd("fm-full", "Full screen", FM_ICON.expand)}
   </div>`;
 }
@@ -4721,7 +4789,7 @@ function renderStudy3(s) {
   if (selChanged) { const ft = findItem(selected.id); if (ft && ui.openT[ft.t.id] === 0) { delete ui.openT[ft.t.id]; saveUi(); }
     if (ft && ft.i.sub && ui.subOpen && ui.subOpen[ft.i.sub] === 0) { delete ui.subOpen[ft.i.sub]; saveUi(); } }
   svLastSel = selected ? selected.id : null;
-  const chip = (k, label, n) => `<button type="button" class="sv-chip" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k}">${label} (${n})</button>`;
+  const chip = (k, label, n) => `<button type="button" class="sv-chip" data-act="filter" data-f="${k}" aria-pressed="${ui.filter === k}" aria-label="${label} (${n})">${label}<span class="sv-cn">${n}</span></button>`;
   const searchFocused = document.activeElement && document.activeElement.id === "q";
   if (!searchFocused || !head.querySelector("#q")) {
     head.innerHTML = `
@@ -4731,7 +4799,7 @@ function renderStudy3(s) {
       <div class="sv-prog-row"><span>${dn} of ${all.length} done • ${all.length - dn} remaining</span><span>${pct}%</span></div>
       <span class="sv-prog"><i style="width:${pct}%"></i></span>
       <div class="sv-search-row">
-        <label class="sv-search">${SV_ICON.search}<input type="search" id="q" placeholder="${NB() ? "Search notes and tags…" : "Search questions, tags or notes…"}" aria-label="${NB() ? "Search notes and tags" : "Search questions, tags or notes"}" value="${esc(searchQ)}"></label>
+        <label class="sv-search">${SV_ICON.search}<input type="search" id="q" placeholder="${NB() ? "Search notes and tags…" : "Search this chapter…"}" aria-label="${NB() ? "Search notes and tags" : "Search questions, tags or notes"}" value="${esc(searchQ)}"></label>
         <button type="button" class="sv-filter-btn" data-act="sv-filters" aria-pressed="${!!ui.svFilters || !!ui.tag}" aria-label="More filters" title="Tags and view options">${SV_ICON.sliders}</button>
       </div>`;
   }
@@ -5302,7 +5370,7 @@ function renderHeader() {
   const at = $("#appTitle"); if (at && at.textContent !== appTitle()) at.textContent = appTitle();
   if (document.title !== appTitle()) document.title = appTitle();
   const all = sections().flatMap(itemsOf), d = all.filter(i => isDone(i.id)).length, f = all.filter(i => isRev(i.id)).length;
-  $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovPct").textContent = (all.length ? (d * 100 / all.length).toFixed(1) : "0.0") + "%"; $("#ovFlag").textContent = f ? f + " starred" : "";
+  $("#ovDone").textContent = d; $("#ovTotal").textContent = all.length; $("#ovPct").textContent = (all.length ? Math.round(d * 100 / all.length) : 0) + "%"; $("#ovFlag").textContent = f ? f + " starred" : "";
   $("#ovBar").style.width = (all.length ? d * 100 / all.length : 0) + "%";
   const r = route();
   document.querySelectorAll(".views button").forEach(b => { if (b.dataset.v === r.v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -7217,6 +7285,7 @@ document.addEventListener("click", async e => {
     }
     case "focus-format": {
       const field = b.dataset.field, ta = $("#focus-" + field); if (!ta) break;
+      if (b.dataset.format === "table") { if (Date.now() - (b._menuClosedAt || 0) < 300) break; tbTool(b, field); break; }
       let format = b.dataset.format; const a = ta.selectionStart, z = ta.selectionEnd, selected = ta.value.slice(a,z);
       fmEditMode(field);
       if (format === "code" && selected && !selected.includes("\n")) format = "inline";
@@ -7227,10 +7296,8 @@ document.addEventListener("click", async e => {
       else if (format === "number") { insert = (selected || "Item").split("\n").map((x,i) => (i+1) + ". " + x).join("\n"); }
       else if (format === "link") { before = "["; after = "](https://example.com)"; }
       else if (format === "quote") { insert = (selected || "Quote").split("\n").map(x => "> " + x).join("\n"); }
-      else if (format === "table") { insert = "\n| Column | Column |\n| --- | --- |\n| " + (selected || "Value") + " | Value |\n"; }
       // Block formats must start on their own line, or the Markdown breaks.
-      if (["code","table","quote","bullet","number"].includes(format) && a > 0 && ta.value[a - 1] !== "\n") before = "\n" + before;
-      if (format === "table") insert = insert.replace(/^\n/, "");
+      if (["code","quote","bullet","number"].includes(format) && a > 0 && ta.value[a - 1] !== "\n") before = "\n" + before;
       // execCommand keeps the edit on the browser undo stack (setRangeText does not); select only the inner text afterwards.
       ta.focus(); ta.setSelectionRange(a, z);
       if (!document.execCommand("insertText", false, before + insert + after)) { ta.setRangeText(before + insert + after, a, z, "end"); ta.dispatchEvent(new Event("input", {bubbles:true})); }
@@ -7607,6 +7674,150 @@ document.addEventListener("drop", e => {
   render(); toast(mv.note ? "Note moved" : "Topic moved");
 });
 document.addEventListener("dragend", () => { dragRd = null; document.querySelectorAll(".is-dragging,.drop-before,.drop-after,.sv-secwrap.drop-target").forEach(x => x.classList.remove("is-dragging", "drop-before", "drop-after", "drop-target")); });
+/* ---------- Markdown tables in the notes editor: rows × columns picker, row/column tools, Tab between cells ---------- */
+const TB_SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+let tbKeep = false; // a table menu or picker is open: keep the textarea in edit mode while focus is away
+// One table line → trimmed cells ("\|" stays inside a cell).
+function tbCells(line) {
+  let s = line.trim(); if (s.startsWith("|")) s = s.slice(1); if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+  const out = []; let cur = "";
+  for (let k = 0; k < s.length; k++) { if (s[k] === "\\" && s[k + 1] === "|") { cur += "\\|"; k++; } else if (s[k] === "|") { out.push(cur.trim()); cur = ""; } else cur += s[k]; }
+  out.push(cur.trim()); return out;
+}
+// The Markdown table around `pos`, or null: { start, end, rows (header first, no separator), aligns, r, c } (r/c = the cell the caret is in).
+function tbFind(v, pos) {
+  const lines = v.split("\n"), st = []; let off = 0; lines.forEach(l => { st.push(off); off += l.length + 1; });
+  let li = st.findIndex((s, k) => pos >= s && pos <= s + lines[k].length); if (li < 0) return null;
+  const isRow = l => l.includes("|") && !!l.trim();
+  if (!isRow(lines[li])) return null;
+  let fence = false; for (let k = 0; k < li; k++) if (/^\s*(```|~~~)/.test(lines[k])) fence = !fence; if (fence) return null;
+  let a = li, z = li; while (a > 0 && isRow(lines[a - 1])) a--; while (z < lines.length - 1 && isRow(lines[z + 1])) z++;
+  let h = -1; for (let k = a; k < z; k++) if (!TB_SEP.test(lines[k]) && TB_SEP.test(lines[k + 1])) { h = k; break; }
+  if (h < 0 || li < h) return null;
+  const body = lines.slice(h + 2, z + 1), rows = [tbCells(lines[h])].concat(body.map(tbCells));
+  const n = Math.max(...rows.map(x => x.length)); rows.forEach(x => { while (x.length < n) x.push(""); });
+  const aligns = tbCells(lines[h + 1]).map(x => /^:-+:$/.test(x) ? "c" : /-:$/.test(x) ? "r" : /^:/.test(x) ? "l" : ""); while (aligns.length < n) aligns.push(""); aligns.length = n;
+  const r = li <= h + 1 ? 0 : li - h - 1, line = lines[li], before = line.slice(0, pos - st[li]);
+  const pipes = (before.match(/(^|[^\\])\|/g) || []).length - (/^\s*\|/.test(line) ? 1 : 0);
+  return { start: st[h], end: st[z] + lines[z].length, rows, aligns, r, c: Math.max(0, Math.min(n - 1, pipes)) };
+}
+// Tidy Markdown for a table (cells padded so the columns line up) + where each cell's text starts.
+function tbText(t) {
+  const n = t.aligns.length, len = s => [...s].length, w = Array.from({ length: n }, (_, c) => Math.max(3, ...t.rows.map(x => len(x[c] || ""))));
+  const cell = (s, c) => s + " ".repeat(w[c] - len(s));
+  const sep = t.aligns.map((a, c) => (a === "l" || a === "c" ? ":" : "-") + "-".repeat(w[c] - 2) + (a === "r" || a === "c" ? ":" : "-"));
+  const lines = [t.rows[0].map(cell), sep].concat(t.rows.slice(1).map(x => x.map(cell)));
+  const at = [], txt = lines.map((cs, L) => { let o = 2; const line = "| " + cs.join(" | ") + " |"; if (L !== 1) at.push(cs.map(s => { const p = o; o += s.length + 3; return p; })); else cs.forEach(s => o += s.length + 3); return line; });
+  const ls = []; let off = 0; lines.forEach((_, L) => { ls.push(off); off += txt[L].length + 1; });
+  return { txt: txt.join("\n"), pos: (r, c) => { const L = r === 0 ? 0 : r + 1, a = t.start + ls[L] + at[r][c]; return [a, a + (t.rows[r][c] || "").length]; } };
+}
+// Replace the table text (one undo step; nothing written when it is already tidy) and put the caret in cell r,c.
+function tbApply(ta, t, r, c, sel) {
+  const f = tbText(t); ta.focus();
+  if (ta.value.slice(t.start, t.end) !== f.txt) { ta.setSelectionRange(t.start, t.end); if (!document.execCommand("insertText", false, f.txt)) { ta.setRangeText(f.txt, t.start, t.end, "end"); ta.dispatchEvent(new Event("input", { bubbles: true })); } }
+  const p = f.pos(r, c); ta.setSelectionRange(p[0], sel ? p[1] : p[0]); tbMark(ta);
+}
+// Insert text at the caret (replacing the selection), keeping the browser undo stack.
+function tbInsert(ta, a, z, s) { ta.focus(); ta.setSelectionRange(a, z); if (!document.execCommand("insertText", false, s)) { ta.setRangeText(s, a, z, "end"); ta.dispatchEvent(new Event("input", { bubbles: true })); } }
+// A new rows × cols table (rows count the header). Blank lines around it so the Markdown stays a table.
+function tbNew(ta, rows, cols, at) {
+  rows = Math.max(2, Math.min(50, rows | 0)); cols = Math.max(1, Math.min(20, cols | 0));
+  const v = ta.value; let a = at != null ? at : ta.selectionStart, z = at != null ? at : ta.selectionEnd; const sel = v.slice(a, z).trim();
+  const t = { start: 0, rows: [Array.from({ length: cols }, (_, c) => "Column " + (c + 1))].concat(Array.from({ length: rows - 1 }, () => Array(cols).fill(""))), aligns: Array(cols).fill("") };
+  if (sel && !sel.includes("\n")) t.rows[1][0] = sel.replace(/\|/g, "\\|");
+  const pre = a === 0 || /\n\n$/.test(v.slice(0, a)) ? "" : v[a - 1] === "\n" ? "\n" : "\n\n", rest = v.slice(z), post = !rest ? "\n" : /^\n\n/.test(rest) ? "" : rest[0] === "\n" ? "\n" : "\n\n";
+  const f = tbText(t); tbInsert(ta, a, z, pre + f.txt + post);
+  t.start = a + pre.length; const p = f.pos(0, 0); ta.setSelectionRange(p[0], p[1]); tbMark(ta);
+  toast(`Inserted a ${rows} × ${cols} table`);
+}
+const TB_OPS = [["tb-rup", "Insert row above", 0, "tbrup"], ["tb-rdn", "Insert row below", 0, "tbrdn"], ["tb-cl", "Insert column left", 0, "tbcl"], ["tb-cr", "Insert column right", 0, "tbcr"],
+  ["tb-al", "Align column left", 0, "tbal"], ["tb-ac", "Align column center", 0, "tbac"], ["tb-ar", "Align column right", 0, "tbar"], ["tb-tidy", "Line up the columns", 0, "tbtidy"], ["tb-new", "New table below…", 0, "tbnew"],
+  ["tb-rdel", "Delete row", 1, "tbrdel"], ["tb-cdel", "Delete column", 1, "tbcdel"], ["tb-del", "Delete table", 1, "tbdel"]];
+function tbOp(ta, op) {
+  const t = tbFind(ta.value, ta.selectionStart); if (!t) { toast("Put the cursor inside a table first"); return; }
+  let { r, c } = t; const n = t.aligns.length, blank = () => Array(n).fill("");
+  if (op === "tb-rup") { if (r === 0) { t.rows.splice(1, 0, blank()); r = 1; toast("The header stays on top: row added under it"); } else t.rows.splice(r, 0, blank()); }
+  else if (op === "tb-rdn") { t.rows.splice(r + 1, 0, blank()); r++; }
+  else if (op === "tb-rdel") { if (r === 0) { toast("The header row can't be deleted. Use Delete table to remove it all"); return; } t.rows.splice(r, 1); r = Math.min(r, t.rows.length - 1); }
+  else if (op === "tb-cl" || op === "tb-cr") { const k = c + (op === "tb-cr" ? 1 : 0); t.rows.forEach(x => x.splice(k, 0, "")); t.aligns.splice(k, 0, ""); c = k; }
+  else if (op === "tb-cdel") { if (n === 1) { toast("A table needs one column. Use Delete table to remove it"); return; } t.rows.forEach(x => x.splice(c, 1)); t.aligns.splice(c, 1); c = Math.min(c, n - 2); }
+  else if (/^tb-a[lcr]$/.test(op)) { const v = op.slice(-1); t.aligns[c] = t.aligns[c] === v ? "" : v; }
+  else if (op === "tb-del") { const v = ta.value, z = v[t.end] === "\n" ? t.end + 1 : t.end; tbInsert(ta, t.start, z, ""); ta.setSelectionRange(t.start, t.start); tbMark(ta); toast("Table deleted · ⌘Z to undo"); return; }
+  else if (op === "tb-new") { tbPicker(ta, ta.closest(".fm-editor-box").querySelector('.fm-tool[data-format="table"]'), t.end); return; }
+  tbApply(ta, t, r, c, false);
+}
+// Table tool: the row/column menu when the caret is in a table, otherwise the size picker.
+async function tbTool(anchor, field) {
+  const ta = fmEditMode(field); if (!ta) return;
+  const s0 = ta.selectionStart, s1 = ta.selectionEnd;
+  if (!tbFind(ta.value, s0)) return tbPicker(ta, anchor);
+  tbKeep = true; let r;
+  try { r = await menu(anchor, "Table", TB_OPS, "Edit the table the cursor is in"); } finally { tbKeep = false; }
+  ta.focus({ preventScroll: true }); ta.setSelectionRange(s0, s1);
+  if (r) tbOp(ta, r);
+}
+// Rows × columns picker: hover/arrow keys over the grid, or type exact numbers (up to 50 × 20).
+function tbPicker(ta, anchor, at) {
+  const G = 8, s0 = ta.selectionStart, s1 = ta.selectionEnd; let R = 3, C = 3, done = false;
+  const html = `<div class="tb-head"><b>Insert table</b><span class="tb-size" aria-live="polite">3 × 3</span></div>
+    <div class="tb-grid" role="grid" aria-label="Rows and columns">${Array.from({ length: G }, (_, r) => `<div role="row">${Array.from({ length: G }, (_, c) => `<button type="button" role="gridcell" class="tb-cell" data-tr="${r + 1}" data-tc="${c + 1}" tabindex="-1" aria-label="${r + 1} rows × ${c + 1} columns"></button>`).join("")}</div>`).join("")}</div>
+    <div class="tb-num"><label>Rows <input type="number" class="tb-rows" min="2" max="50" value="3"></label><span aria-hidden="true">×</span><label>Columns <input type="number" class="tb-cols" min="1" max="20" value="3"></label><button type="button" class="btn pri tb-ins">Insert</button></div>
+    <p class="tb-hint">The first row is the header. Inside a table, this button edits rows and columns; Tab moves to the next cell.</p>`;
+  const wide = POP_WIDE.matches && anchor && anchor.offsetParent;
+  tbKeep = true;
+  const finish = (go) => {
+    if (done) return; done = true; tbKeep = false;
+    if (wide) { box.remove(); document.removeEventListener("pointerdown", outside, true); window.removeEventListener("resize", cancel); anchor.removeAttribute("aria-expanded"); }
+    else if (dlg.open) dlg.close();
+    ta.focus({ preventScroll: true }); ta.setSelectionRange(s0, s1);
+    if (go) tbNew(ta, R, C, at);
+  };
+  const cancel = () => finish(false);
+  let box;
+  if (wide) {
+    document.querySelectorAll(".tb-pop").forEach(x => x.remove());
+    box = document.createElement("div"); box.className = "tb-pop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Insert table"); box.innerHTML = html; document.body.appendChild(box);
+    const rr = anchor.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+    box.style.left = Math.max(8, Math.min(rr.left, innerWidth - w - 8)) + "px"; box.style.top = (rr.bottom + 6 + h <= innerHeight - 8 ? rr.bottom + 6 : Math.max(8, rr.top - 6 - h)) + "px";
+    anchor.setAttribute("aria-expanded", "true");
+  } else { openDlg(`<h3>Insert table</h3><div class="tb-pop tb-in-dlg">${html.replace(/<div class="tb-head">.*?<\/div>/, '<div class="tb-head"><span class="tb-size" aria-live="polite">3 × 3</span></div>')}</div><div class="foot"><button type="button" class="btn ghost" data-r="">Cancel</button></div>`, (r, fin) => { fin(null); }).then(() => finish(false)); box = dlg.querySelector(".tb-pop"); }
+  const outside = e => { if (!box.contains(e.target)) { if (anchor.contains(e.target)) anchor._menuClosedAt = Date.now(); cancel(); } };
+  const cells = [...box.querySelectorAll(".tb-cell")], rin = box.querySelector(".tb-rows"), cin = box.querySelector(".tb-cols");
+  const paint = (r, c, fromInput) => { R = Math.max(2, Math.min(50, r)); C = Math.max(1, Math.min(20, c)); box.querySelector(".tb-size").textContent = `${R} × ${C}`;
+    cells.forEach(x => x.classList.toggle("on", +x.dataset.tr <= R && +x.dataset.tc <= C)); if (!fromInput) { rin.value = R; cin.value = C; } };
+  paint(3, 3);
+  box.addEventListener("pointerover", e => { const x = e.target.closest(".tb-cell"); if (x) paint(Math.max(2, +x.dataset.tr), +x.dataset.tc); });
+  box.addEventListener("click", e => { const x = e.target.closest(".tb-cell"); if (x) { e.stopPropagation(); paint(Math.max(2, +x.dataset.tr), +x.dataset.tc); finish(true); } else if (e.target.closest(".tb-ins")) { e.stopPropagation(); paint(+rin.value || 2, +cin.value || 1); finish(true); } });
+  box.addEventListener("input", e => { if (e.target === rin || e.target === cin) paint(+rin.value || 2, +cin.value || 1, true); });
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Tab") e.stopPropagation(); // keys here belong to the picker, not the app's list shortcuts
+    const x = e.target.closest(".tb-cell");
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cancel(); return; }
+    if (e.key === "Enter" && !x) { e.preventDefault(); e.stopPropagation(); paint(+rin.value || 2, +cin.value || 1); finish(true); return; }
+    if (!x) return;
+    const mv = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key];
+    if (mv) { e.preventDefault(); const r = Math.max(2, Math.min(G, R + mv[0])), c = Math.max(1, Math.min(G, C + mv[1])); paint(r, c); cells[(r - 1) * G + c - 1].focus(); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); finish(true); }
+  });
+  if (wide) { document.addEventListener("pointerdown", outside, true); window.addEventListener("resize", cancel); }
+  cells[2 * G + 2].focus({ preventScroll: true });
+}
+// Table tool shows "on" while the caret is inside a table, so the row/column menu is discoverable.
+function tbMark(ta) {
+  const b = ta.closest(".fm-editor-box") && ta.closest(".fm-editor-box").querySelector('.fm-tool[data-format="table"]'); if (!b) return;
+  const on = !!tbFind(ta.value, ta.selectionStart); if (b.classList.contains("on") === on) return;
+  b.classList.toggle("on", on); b.title = on ? "Table: insert or delete rows and columns, align, tidy" : "Insert table (pick rows × columns)"; b.setAttribute("aria-label", b.title);
+}
+["keyup", "mouseup", "input", "focusin"].forEach(ev => document.addEventListener(ev, e => { if (isFm(e.target)) tbMark(e.target); }));
+// Tab / Shift+Tab move between table cells; Tab in the last cell adds a row. Outside a table Tab behaves as before.
+document.addEventListener("keydown", e => {
+  const ta = e.target; if (e.key !== "Tab" || !isFm(ta) || e.altKey || e.ctrlKey || e.metaKey || e.isComposing || (wlBox && wlBox._ta === ta)) return;
+  const t = tbFind(ta.value, ta.selectionStart); if (!t) return;
+  e.preventDefault(); const n = t.aligns.length; let { r, c } = t;
+  if (e.shiftKey) { if (c > 0) c--; else if (r > 0) { r--; c = n - 1; } }
+  else if (c < n - 1) c++; else if (r < t.rows.length - 1) { r++; c = 0; } else { t.rows.push(Array(n).fill("")); r++; c = 0; }
+  tbApply(ta, t, r, c, true);
+});
 /* Focus Mode editor: switch a field from rendered preview to its textarea */
 function fmEditMode(field) {
   const ta = $("#focus-" + field), view = $("#focus-preview-" + field);
@@ -7617,7 +7828,7 @@ function fmEditMode(field) {
 document.addEventListener("mousedown", e => { if (e.target.closest(".fm-tool, .fm-dict, .fm-aist")) e.preventDefault(); });
 document.addEventListener("focusout", e => {
   const t = e.target;
-  if (!t.classList || !t.classList.contains("fm-text") || !t.value.trim()) return;
+  if (!t.classList || !t.classList.contains("fm-text") || !t.value.trim() || tbKeep) return;
   if (t.closest(".ed-full")) return;
   if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest(".fm-editor-box") === t.closest(".fm-editor-box")) return;
   const view = $("#focus-preview-" + (t.dataset.key || t.dataset.focusField)); if (!view) return;
