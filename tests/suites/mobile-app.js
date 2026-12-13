@@ -19,7 +19,7 @@ async page => {
   const tgt = (P, s) => P.evaluate(x => [...document.querySelectorAll(x)].filter(e => e.offsetParent).every(e => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }), s);
   { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true });
     check('phone: own view, desktop header hidden', await P.evaluate(() => document.body.classList.contains('mob') && getComputedStyle(document.querySelector('.wrap>header.top')).display === 'none'));
-    check('phone: bottom tabs Notes, Plans, Search, Revise, More', (await P.locator('#mobTabs .mob-tab span').allInnerTexts()).map(t => t.trim()).join() === 'Notes,Plans,Search,Revise,More');
+    check('phone: bottom tabs Notes, Plans, Habits, Revise, More', (await P.locator('#mobTabs .mob-tab span').allInnerTexts()).map(t => t.trim()).join() === 'Notes,Plans,Habits,Revise,More');
     check('phone: home lists chapters as big cards with counts', (await P.locator('.mob-ch').count()) === 2 && /2 topics · 3 notes/.test(await P.textContent('.mob-ch[data-id="sb"]')));
     check('phone: tabs, cards and FAB are touch-sized', await tgt(P, '.mob-tab, .mob-ch, .mob-fab, .mob-card'));
     await P.click('.mob-ch[data-id="sb"]'); await P.waitForTimeout(350);
@@ -65,8 +65,9 @@ async page => {
     await P.click('.mob-back'); await P.waitForTimeout(300);
     check('…back closes read', await P.evaluate(() => !ui.readT) && (await P.locator('.mob-topic').count()) === 2);
     // search
-    await P.click('.mob-tab[data-t="search"]'); await P.waitForTimeout(300);
-    check('Search tab focuses the field', await P.evaluate(() => document.activeElement && document.activeElement.id === 'q'));
+    await P.click('.mob-tab[data-t="notes"]'); await P.waitForTimeout(300);
+    await P.click('.mob-bar [data-t="search"]'); await P.waitForTimeout(300);
+    check('Search icon in the Notes header focuses the field', await P.evaluate(() => document.activeElement && document.activeElement.id === 'q'));
     await P.keyboard.type('hashmap'); await P.waitForTimeout(500);
     check('search finds notes across chapters, keeps typing focus', /HashMap resize/.test(await P.textContent('#mobRes')) && /Java/.test(await P.textContent('#mobRes .mob-crumb')) && await P.evaluate(() => document.activeElement.id === 'q'));
     await P.click('#mobRes .mob-q'); await P.waitForTimeout(400);

@@ -82,24 +82,28 @@ async page => {
     const li = i => chip().locator('.wkr li').nth(i);
     const rowMatches = () => P.evaluate(() => { const s = streakInfo(), li = [...[...document.querySelectorAll('.stk')].find(e => e.offsetWidth).querySelectorAll('.wkr li')];
       return li.length === 7 && s.week.every((w, i) => li[i].classList.contains(w.wk ? (w.on ? 'on' : 'rest') : w.on ? 'on' : w.miss ? 'miss' : 'open') && (w.miss ? !!li[i].querySelector('.wkr-dot') : !li[i].querySelector('.wkr-dot'))); });
+    check('no habits yet: no streak in the header', await P.locator('.stk:visible').count() === 0 && await P.evaluate(() => document.body.classList.contains('no-habits')));
+    await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => repSet(x, 'd')); render(); }); await P.waitForTimeout(150);
     check('chip in the header: 0 trees (dimmed), not lit', await chip().isVisible() && await num() === '0' && await P.locator('.stk-tr.zero:visible').count() === 1 && await P.locator('.stk.lit:visible').count() === 0);
     check('chip sits with the right-hand header icons', await P.evaluate(() => { const c = [...document.querySelectorAll('.stk')].find(e => e.offsetWidth).getBoundingClientRect(), g = $('#ghRefresh').getBoundingClientRect(); return c.left > innerWidth / 2 && Math.abs(c.top + c.height / 2 - (g.top + g.height / 2)) < 6; }));
     check('Wednesday, nothing done: Mon + Tue are dots, today the goal, Sat / Sun optional (no dot)', await rowMatches() && await chip().locator('.wkr li.miss').count() === 2 && await chip().locator('.wkr li.td.open').count() === 1 && await chip().locator('.wkr li.rest').count() === 2 && await chip().locator('.wkr .wkr-dot').count() === 2);
-    // history (dates around Wed 9 Dec 2026): Tue 1 – Fri 4 timer, Sat 5 + Sun 6 ticked, Mon 7 missed, Tue 8 ticked, Mon 30 Nov only 30 s
-    await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.h = { '2026-12-05': 1, '2026-12-06': 1, '2026-12-08': 1 }; x.m = { '2026-12-01': 600, '2026-12-02': 600, '2026-12-03': 600, '2026-12-04': 600, '2026-11-30': 30 }; }); render(); });
-    check('5 active weekdays → 1 tree; weekend days and under a minute do not count', await P.evaluate(() => { const s = streakInfo(); return s.n === 5 && s.trees === 1 && !s.ord['2026-12-05'] && !s.ord['2026-12-06'] && !s.ord['2026-11-30']; }) && await num() === '1');
+    // history (dates around Wed 9 Dec 2026): habit ticked Tue 1 – Fri 4, Sat 5 + Sun 6, Tue 8; Mon 7 only timer time (1h), Mon 30 Nov a finished task
+    await P.evaluate(() => { const t = tasks().find(x => x.t === 'Read 20 pages'); touchTask(t.id, x => { x.h = { '2026-12-01': 1, '2026-12-02': 1, '2026-12-03': 1, '2026-12-04': 1, '2026-12-05': 1, '2026-12-06': 1, '2026-12-08': 1 }; x.m = { '2026-12-07': 3600 }; });
+      const p = addTask('Done long ago', '2026-11-30'); touchTask(p, x => { x.done = new Date('2026-11-30T10:00:00').getTime(); }); render(); });
+    check('5 ticked weekdays → 1 tree; weekend ticks, timer time and finished tasks do not count', await P.evaluate(() => { const s = streakInfo(); return s.n === 5 && s.trees === 1 && !s.ord['2026-12-05'] && !s.ord['2026-12-06'] && !s.ord['2026-12-07'] && !s.ord['2026-11-30']; }) && await num() === '1');
     check('a missed weekday does not reset: Fri 4 = Plant (4th), Tue 8 = Tree (5th)', await P.evaluate(() => { const s = streakInfo(); return s.ord['2026-12-04'] === 4 && s.ord['2026-12-08'] === 5 && !s.ord['2026-12-07']; }) && /Tree/.test(await li(1).getAttribute('title')) && await li(1).evaluate(e => e.classList.contains('tree')));
     check('stages per active weekday: seed, sprout, seedling, plant, tree, then seed again', await P.evaluate(() => [1, 2, 3, 4, 5, 6, 10, 11].map(n => stkPlant(n)[0]).join() === 'Seed,Sprout,Seedling,Plant,Tree,Seed,Tree,Seed' && stkPlant(0) === null));
     check('chip week row matches the history (Mon 7 a dot)', await rowMatches() && await li(0).evaluate(e => e.classList.contains('miss')));
     check('today not done yet: the next stage is the goal (Seed of tree 2)', /today: Seed/.test(await li(2).getAttribute('title')) && await P.locator('.stk.lit:visible').count() === 0);
-    // a plain Plans task done today counts
+    // only habit ticks count: a finished Plans task or timer time today does not
     await P.evaluate(() => { const id = addTask('Plain', dayOff(0)); touchTask(id, x => { x.done = Date.now(); }); render(); });
-    check('finishing any Plans task today: lit, today grows a Seed', await P.locator('.stk.lit:visible').count() === 1 && await li(2).evaluate(e => e.classList.contains('on')) && /Seed/.test(await li(2).getAttribute('title')));
+    check('finishing a Plans task today does not grow the plant', await P.locator('.stk.lit:visible').count() === 0 && !(await li(2).evaluate(e => e.classList.contains('on'))));
     await P.evaluate(() => { const t = tasks().find(x => x.t === 'Plain'); dropTasks([t.id]); render(); });
     await P.evaluate(() => { tmStart(tasks().find(x => x.t === 'Read 20 pages').id); ui.tmr.at = Date.now() - 90000; ui.tmr.la = Date.now(); saveUi(); render(); });
-    check('a running timer past 1 minute counts for today', await P.locator('.stk.lit:visible').count() === 1 && await P.evaluate(() => streakInfo().n === 6));
+    check('a running timer does not count either', await P.locator('.stk.lit:visible').count() === 0 && await P.evaluate(() => streakInfo().n === 5));
     await P.evaluate(() => { ui.tmr = null; saveUi(); render(); });
-    await P.evaluate(() => { const id = addTask('Plain2', dayOff(0)); touchTask(id, x => { x.done = Date.now(); }); render(); });
+    await P.evaluate(() => { const t = tasks().find(x => x.t === 'Read 20 pages'); touchTask(t.id, x => { x.h[dayOff(0)] = 1; }); render(); });
+    check('ticking a habit today: lit, today grows a Seed', await P.locator('.stk.lit:visible').count() === 1 && await li(2).evaluate(e => e.classList.contains('on')) && /Seed/.test(await li(2).getAttribute('title')) && await P.evaluate(() => streakInfo().n === 6));
     // details dialog
     await chip().click(); await P.waitForTimeout(250);
     check('details: trees grown + where the plant is', /1 tree grown/.test(await P.textContent('#dlg .stk-big')) && /Seed \(1 of 5\)/.test(await P.textContent('#dlg .stk-big')) && /4 more weekdays to the next tree/.test(await P.textContent('#dlg .stk-big')));

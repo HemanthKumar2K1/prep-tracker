@@ -36,9 +36,9 @@ async page => {
   await p.evaluate(() => touchMeta(m => { m.done.q2 = 1; })); await p.evaluate(async () => { await flush(); }); await p.waitForTimeout(300);
   check('synced tooltip includes last save time', /Saved to GitHub · last save \d/.test(await p.locator('#sync').getAttribute('title')), await p.locator('#sync').getAttribute('title'));
   await p.locator('#sync').click(); await p.waitForTimeout(300);
-  check('synced: click does not navigate', (await p.evaluate(() => location.hash)) === '#sec-sb');
+  check('synced: click opens Storage', (await p.evaluate(() => location.hash)) === '#data');
   check('synced: click shows status message', (await p.locator('.toast, #toast').first().innerText().catch(() => '')).includes('Saved to GitHub'));
-  check('Storage tab still opens Storage', await (async () => { await p.locator('.views [data-v="data"]').click(); await p.waitForTimeout(200); const h = await p.evaluate(() => location.hash); await p.locator('.views [data-v="study"]').click(); await p.waitForTimeout(200); return h === '#data'; })());
+  check('Storage opens from the sync icon (no Storage tab)', await p.locator('.views [data-v="data"]').count() === 0 && await (async () => { await p.locator('#sync').click(); await p.waitForTimeout(200); const h = await p.evaluate(() => location.hash); await p.locator('.views [data-v="study"]').click(); await p.waitForTimeout(200); return h === '#data'; })());
 
   // ---- error → click retries ----
   remote.failPut = 401;

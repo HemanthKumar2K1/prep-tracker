@@ -19,7 +19,7 @@ async page => {
   { const { ctx, P } = await mk({ width: 1400, height: 900 }, { theme: 'notebook', hideProg: true });
     // header tab
     const tab = P.locator('.views [data-v="todo"]');
-    check('header has a Plans tab between Revise and Storage', await P.$$eval('.views button', b => b.map(x => x.dataset.v).join(',')) === 'study,revise,todo,data');
+    check('header tabs: Study, Revise, Plans, Habits (Storage behind the sync icon)', await P.$$eval('.views button', b => b.map(x => x.dataset.v).join(',')) === 'study,revise,todo,habits');
     await tab.click(); await P.waitForTimeout(300);
     check('#todo route opens the To-do view', await P.evaluate(() => location.hash === '#todo' && $('#main').dataset.v === 'todo'));
     check('To-do tab marked current', await tab.getAttribute('aria-current') === 'page');
@@ -89,7 +89,7 @@ async page => {
   // phone: app-style view
   { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mobApp: true }, { hasTouch: true, isMobile: true });
     await P.evaluate(() => { addTask('Phone today', dayOff(0)); render(); });
-    check('phone: 5 bottom tabs incl. To-do', await P.$$eval('.mob-tab', t => t.map(x => x.dataset.t).join()) === 'notes,todo,search,revise,more');
+    check('phone: 5 bottom tabs incl. Plans and Habits', await P.$$eval('.mob-tab', t => t.map(x => x.dataset.t).join()) === 'notes,todo,habits,revise,more');
     check('phone: To-do tab badge shows 1', await P.textContent('.mob-tab[data-t=todo] .td-badge') === '1');
     await P.tap('.mob-tab[data-t=todo]'); await P.waitForTimeout(300);
     check('phone: Plans screen with one title', await P.evaluate(() => location.hash === '#todo') && await P.locator('.mob-title').textContent() === 'Plans' && !(await P.locator('.td-head h2').isVisible()));

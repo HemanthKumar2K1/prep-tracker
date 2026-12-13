@@ -16,14 +16,15 @@ async page => {
   };
   const notes = P => P.evaluate(() => JSON.stringify(S.secs.sb.topics) + JSON.stringify(S.meta.done));
   const task = (P, t) => P.evaluate(t => { const x = tasks().find(y => y.t === t); return x ? JSON.parse(JSON.stringify(x)) : null; }, t);
-  const back = (P, min) => P.evaluate(m => { ui.tmr.at -= m * 60000; ui.tmr.la = Date.now(); saveUi(); }, min); // pretend the timer has run longer (with activity just now)
+  const back = async (P, min) => { await P.waitForFunction(() => !!ui.tmr, null, { timeout: 5000 }).catch(() => { throw new Error('no timer running before back(' + min + ')'); }); return P.evaluate(m => { ui.tmr.at -= m * 60000; ui.tmr.la = Date.now(); saveUi(); }, min); }; // pretend the timer has run longer (with activity just now)
 
   { const { ctx, P } = await mk({ width: 1400, height: 950 }, { theme: 'notebook', hideProg: true });
     const notesBefore = await notes(P);
     await P.evaluate(() => { const a = addTask('Read 20 pages', dayOff(0)); touchTask(a, x => repSet(x, 'd')); addTask('One-off task', dayOff(0)); go('todo'); });
+    const rowO0 = await P.locator('.td-row', { hasText: 'One-off task' }).locator('[data-act=tm-start]').count(); await P.evaluate(() => go('habits'));
     await P.waitForTimeout(300);
     const rowR = P.locator('.td-row', { hasText: 'Read 20 pages' }), rowO = P.locator('.td-row', { hasText: 'One-off task' });
-    check('list: ▶ on repeating rows only', await rowR.locator('[data-act=tm-start]').count() === 1 && await rowO.locator('[data-act=tm-start]').count() === 0);
+    check('▶ on habit rows only (not on one-off Plans tasks)', await rowR.locator('[data-act=tm-start]').count() === 1 && rowO0 === 0 && await rowO.count() === 0);
     check('no "invested" line before any time is logged', !(await P.textContent('.td-head p')).includes('invested'));
     await rowR.locator('[data-act=tm-start]').click(); await P.bringToFront(); await P.waitForTimeout(2600); // background test pages get their timers slowed
     check('start: floating timer bar with the task name and a ticking clock', await P.locator('#tmr').isVisible() && (await P.textContent('#tmr .tm-name')) === 'Read 20 pages' && /^0:0[1-5]$/.test(await P.textContent('#tmr .tm-clock')), await P.textContent('#tmr'));
@@ -38,12 +39,12 @@ async page => {
     await P.click('#tmr [data-act=tm-pause]'); await P.waitForTimeout(150); const e1 = await P.evaluate(() => tmElapsed(tmRun())); await P.waitForTimeout(1300);
     check('pause: clock stops, dot shows paused', (await P.evaluate(() => tmElapsed(tmRun()))) === e1 && await P.locator('#tmr .tm-dot.paused').count() === 1);
     await P.click('#tmr [data-act=tm-pause]'); await P.waitForTimeout(150);
-    check('resume: running again', await P.evaluate(() => !!ui.tmr.at));
+    check('resume: running again', await P.evaluate(() => !!(ui.tmr && ui.tmr.at)));
     // stop under a minute: not logged
     await P.click('#tmr [data-act=tm-stop]'); await P.waitForTimeout(200);
     check('stop under a minute: nothing logged, bar gone', !(await task(P, 'Read 20 pages')).m && await P.locator('#tmr').count() === 0 && /Under a minute, not logged/.test(await P.textContent('#toast')));
     // a real session
-    await P.evaluate(() => go('todo')); await P.waitForTimeout(200);
+    await P.evaluate(() => go('habits')); await P.waitForTimeout(200);
     await P.locator('.td-row', { hasText: 'Read 20 pages' }).locator('[data-act=tm-start]').click(); await P.waitForTimeout(150); await back(P, 25);
     await P.locator('#tmr [data-act=tm-stop]').click(); await P.waitForTimeout(200);
     let t = await task(P, 'Read 20 pages'); const td = await P.evaluate(() => dayOff(0));
@@ -54,7 +55,7 @@ async page => {
     await P.click('#toast .toast-undo'); await P.waitForTimeout(200);
     check('undo removes the logged time', !((await task(P, 'Read 20 pages')).m || {})[td]);
     // one timer at a time: starting another logs the first
-    await P.evaluate(() => { tmStart(tasks().find(x => x.t === 'Read 20 pages').id); ui.tmr.at -= 10 * 60000; ui.tmr.la = Date.now(); saveUi(); });
+    await P.evaluate(() => { tmStart(tasks().find(x => x.t === 'Read 20 pages').id); ui.tmr.at -= 10 * 60000; ui.tmr.la = Date.now(); saveUi(); go('todo'); }); await P.waitForTimeout(200);
     await P.locator('.td-row', { hasText: 'One-off task' }).locator('.td-more').click(); await P.waitForTimeout(120);
     check('menu has Start timer for any open To do', await P.locator('.popmenu-item[data-r=tm-start]').count() === 1);
     await P.click('.popmenu-item[data-r=tm-start]'); await P.waitForTimeout(200);
@@ -99,7 +100,7 @@ async page => {
 
   // phone
   { const { ctx, P } = await mk({ width: 390, height: 844 }, { theme: 'notebook', hideProg: true, mobApp: true }, { hasTouch: true, isMobile: true });
-    await P.evaluate(() => { ['Read', 'LeetCode', 'Design'].forEach((n, i) => { const a = addTask(n, dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.m = { [dayOff(0)]: i * 4000 }; }); }); go('todo'); });
+    await P.evaluate(() => { ['Read', 'LeetCode', 'Design'].forEach((n, i) => { const a = addTask(n, dayOff(0)); touchTask(a, x => { repSet(x, 'd'); x.m = { [dayOff(0)]: i * 4000 }; }); }); go('habits'); });
     await P.waitForTimeout(300);
     check('phone: view switch fits (no page overflow)', await P.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     check('phone: header timer + tree count fit next to the title', await P.locator('.mob-bar .tmh:visible').count() === 1 && await P.locator('.mob-bar .stk:visible').count() === 1);
