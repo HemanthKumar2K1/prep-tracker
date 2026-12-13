@@ -74,6 +74,8 @@ async page => {
   await run('new', { width: 1280, height: 900 }, async P => {
     const before = await P.evaluate(() => { touchMeta(m => { m.done.localTick = 1; }); return JSON.stringify(sections().map(s => s.id)); });
     await create(P, 'tok-ok', 'my-prep');
+    check('empty repo: asks before uploading, says it creates data.json', /Upload all your data to GitHub/.test(await P.textContent('#dlg h3')) && /There is no data\.json in me\/my-prep yet/.test(await P.textContent('#dlg p')) && !G.files['my-prep']);
+    await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(900);
     check('no repo created by the app', G.posts.length === 0, G.posts.join());
     check('data.json written to the repo', !!G.files['my-prep']);
     const f = G.files['my-prep'] ? JSON.parse(G.files['my-prep'].text) : {};
@@ -122,11 +124,19 @@ async page => {
     check('phone: Connect button visible and tappable', bx && bx.height >= 36 && bx.x >= 0 && bx.x + bx.width <= 375, JSON.stringify(bx));
     await P.screenshot({ path: '/tmp/prep-tracker-shots/create-phone.png', fullPage: false });
   });
+  // 5b. empty repo, user says Cancel: nothing written, sync paused, local data kept
+  reset(); G.repos['empty'] = { name: 'empty', private: true, default_branch: 'main' };
+  await run('cancel', { width: 1280, height: 900 }, async P => {
+    await P.evaluate(() => touchMeta(m => { m.done.mine = 1; }));
+    await create(P, 'tok-ok', 'empty'); await P.click('#dlg [data-r=no]'); await P.waitForTimeout(600);
+    check('Cancel on an empty repo: nothing written, sync paused, local tick kept', G.puts === 0 && !G.files['empty'] && (await P.evaluate(() => R.state)) === 'paused' && await P.evaluate(() => isDone('mine')));
+    check('paused state explained on Storage', /Sync is paused/.test(await P.textContent('#storeState')));
+  });
   // 6. token can read but not write → clear 403 message, local data kept
   reset(); G.repos['ro'] = { name: 'ro', private: true, default_branch: 'main' }; G.putStatus = 403;
   await run('readonly', { width: 1280, height: 900 }, async P => {
     await P.evaluate(() => touchMeta(m => { m.done.keepMe = 1; }));
-    await create(P, 'github_pat_ro', 'ro');
+    await create(P, 'github_pat_ro', 'ro'); await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(900);
     const st = await P.evaluate(() => ({ s: R.state, t: document.querySelector('#toast').textContent, kept: isDone('keepMe') }));
     check('read-only token → error state, says Contents: Read and write', st.s === 'error' && /Contents: Read and write/.test(st.t), JSON.stringify(st));
     check('local progress kept after failed save', st.kept);
@@ -148,7 +158,7 @@ async page => {
   // 8. empty repo where GitHub refuses the first file → hint to add a README
   reset(); G.repos['empty'] = { name: 'empty', private: true, default_branch: 'main' }; G.putStatus = 409;
   await run('empty', { width: 1280, height: 900 }, async P => {
-    await create(P, 'github_pat_e', 'empty'); await P.waitForTimeout(600);
+    await create(P, 'github_pat_e', 'empty'); await P.click('#dlg [data-r=ok]'); await P.waitForTimeout(900);
     const st = await P.evaluate(() => ({ s: R.state, t: document.querySelector('#toast').textContent }));
     check('first save refused → error state + add-a-README hint', st.s === 'error' && /add a README/.test(st.t), JSON.stringify(st));
   });

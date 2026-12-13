@@ -102,13 +102,23 @@ async page => {
   await save(B); await B.waitForTimeout(400);
   check('section deleted on A stays deleted after B syncs', !rem().meta.order.includes('sNEW') && !!rem().meta.done.q9, rem().meta.order.join(','));
 
-  // 6. import with a stale sha is not reverted by the conflict
+  // 6. import: a full upload asks first; Cancel pauses sync and writes nothing; Save now uploads (and survives a 409 from a stale sha)
   await pullP(A); await pullP(B);
   await A.evaluate(() => touchMeta(m => { m.done.q2 = 1; }));
   await save(A);
   await B.evaluate(() => { const imp = { meta: { u: 5, order: ['sI'], known: ['sI'], done: {}, rev: {} }, secs: { sI: { id: 'sI', name: 'Imported', u: 5, topics: [{ id: 'tI', name: 'TI', items: [{ id: 'qI', q: 'Imported q', a: '', tags: [] }] }] } } }; S = { meta: normMeta(imp.meta), secs: imp.secs, dirty: {} }; markAllDirty(); persistLocal(); });
-  await save(B); await B.waitForTimeout(600);
-  check('import survives a 409 and replaces the file', JSON.stringify(rem().meta.order) === '["sI"]' && !!rem().secs.sI && !rem().secs.s0, Object.keys(rem().secs).join(','));
+  const puts6 = remote.puts, text6 = remote.text;
+  await B.evaluate(() => { flush(); }); await B.waitForTimeout(300);
+  check('full upload asks first: "Upload all your data to GitHub?" and says it replaces the file', /Upload all your data to GitHub/.test(await B.textContent('#dlg h3')) && /replaces data\.json in test\/data/.test(await B.textContent('#dlg p')) && remote.puts === puts6);
+  await B.click('#dlg [data-r=no]'); await B.waitForTimeout(300);
+  check('Cancel: nothing uploaded, sync paused, change kept locally', remote.puts === puts6 && remote.text === text6 && (await B.evaluate(() => R.state)) === 'paused' && await B.evaluate(() => !!S.dirty.all));
+  await B.evaluate(() => { pull(); flush(); }); await B.waitForTimeout(400);
+  check('paused: later pulls and saves stay quiet (no dialog, no upload)', remote.puts === puts6 && !(await B.evaluate(() => dlg.open)));
+  await B.evaluate(() => go('data')); await B.waitForTimeout(300);
+  await B.click('[data-act=ghflush]'); await B.waitForTimeout(900);
+  check('Save now uploads without asking again; import survives a 409 and replaces the file', JSON.stringify(rem().meta.order) === '["sI"]' && !!rem().secs.sI && !rem().secs.s0 && (await B.evaluate(() => R.state)) === 'synced', Object.keys(rem().secs).join(','));
+  await B.click('[data-act=ghflush]'); await B.waitForTimeout(300);
+  check('Save now with nothing changed: "Nothing to save", no upload', /Nothing to save/.test(await B.textContent('#toast')) && JSON.stringify(rem().meta.order) === '["sI"]');
 
   // 7. auth failure: error state, no silent retry loop
   await pullP(A);

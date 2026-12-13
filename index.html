@@ -69,7 +69,7 @@ button{cursor:pointer}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .sync[data-s="synced"] i{background:var(--accent)}
 .sync[data-s="saving"] i{background:var(--flag)}
-.sync[data-s="error"] i{background:var(--danger)}
+.sync[data-s="error"] i{background:var(--danger)}.sync[data-s="paused"] i,.mob-sync[data-s="paused"]>i{background:var(--flag)}
 .github-refresh{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:8px 12px;margin-top:8px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);font-size:.9rem;font-weight:700}
 .github-refresh:active{background:var(--accent-soft)}.github-refresh:disabled{opacity:.6;cursor:wait}
 .github-refresh svg{width:18px;height:18px;flex:none}.github-refresh .spin{animation:ghspin .9s linear infinite}
@@ -3664,11 +3664,11 @@ let GH = Object.assign({ owner: "", repo: "", branch: "main", path: "data.json",
 const ghOn = () => !!(GH.owner && GH.repo && GH.path && GH.token);
 const R = { col: null, state: "local", lastPull: 0, sha: null, missing: false, url: "", at: 0, tries: 0 };
 let flushT = null, flushing = false, flushAgain = false, refreshing = false;
-const SYNC_TXT = { local: "Not connected to GitHub", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub", error: "Not saved to GitHub. Click to retry" };
+const SYNC_TXT = { local: "Not connected to GitHub", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub", error: "Not saved to GitHub. Click to retry", paused: "Sync paused: nothing uploaded" };
 // Hover/tooltip text for the header sync indicator, with the last save time when there is one.
 function syncDetail() {
   const at = R.at ? " · last save " + new Date(R.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
-  return ({ local: "Not connected to GitHub. Click to connect", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub" + at, error: "Last save to GitHub failed. Your changes are safe here. Click to retry" })[R.state] || "";
+  return ({ local: "Not connected to GitHub. Click to connect", connecting: "Loading from GitHub…", saving: "Saving to GitHub…", synced: "Saved to GitHub" + at, error: "Last save to GitHub failed. Your changes are safe here. Click to retry", paused: "Sync paused: nothing was uploaded to GitHub. Open Storage and press Save now when you want to upload" })[R.state] || "";
 }
 function setSync(s) {
   const was = R.state; R.state = s; const b = $("#sync"); b.dataset.s = s;
@@ -3688,7 +3688,8 @@ const storeLine = () => {
     saving: `Saving your latest changes to ${where}…`,
     connecting: `Loading from ${where}…`,
     error: `Your changes are safe in this browser, but the last save to GitHub failed. Check the settings below, then press Save now.`,
-    local: `Not connected. Changes stay in this browser only. Fill in the GitHub settings below to load and save your data.`
+    local: `Not connected. Changes stay in this browser only. Fill in the GitHub settings below to load and save your data.`,
+    paused: `Sync is paused: you chose not to upload this browser's data to ${where}, so nothing there was changed. Press Save now to upload it.`
   })[R.state];
 };
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), ms))]);
@@ -3830,6 +3831,17 @@ function scheduleFlush() {
   if (!R.col) return;
   setSync("saving"); clearTimeout(flushT); flushT = setTimeout(flush, 4000);
 }
+let fullAsking = false;
+// What a full upload would write, in words: "There is no data.json in owner/repo yet. Upload creates it with … 3 chapters, 38 questions"
+function fullUploadText() {
+  const ids = [...new Set([...DEFAULTS.map(x => x.id), ...Object.keys(S.secs)])].filter(id => id !== SAMPLE_ID && sec(id));
+  const q = ids.reduce((n, id) => n + (sec(id).topics || []).reduce((m, t) => m + (t.items || []).length, 0), 0);
+  const what = `this browser's data (${plu(ids.length, "chapter")}, ${plu(q, "question")}, your progress and plans)`;
+  const at = `${GH.path} in ${GH.owner}/${GH.repo}`;
+  return (R.sha ? `This replaces ${at} with ${what}. What is in the repo now is overwritten (the repo history keeps the old version).` : `There is no ${at} yet. Upload creates it with ${what}.`) + " Cancel pauses syncing; nothing is uploaded until you press Save now.";
+}
+// The user said no to a full upload: stop syncing this session so nothing is written; Save now resumes it.
+function pauseSync() { R.col = false; clearTimeout(flushT); setSync("paused"); toast("Nothing uploaded. Sync paused: press Save now in Storage to upload"); }
 async function flush() {
   if (!R.col) return;
   clearTimeout(flushT);
@@ -3837,10 +3849,19 @@ async function flush() {
   if (pulling) { scheduleFlush(); return; }
   const keys = Object.keys(S.dirty);
   if (!keys.length && R.sha) { setSync("synced"); return; }
+  // A full upload replaces (or creates) the whole data file on GitHub: never without the user's OK.
+  if ((S.dirty.all || !R.sha) && !R.fullOk) {
+    if (fullAsking) return;
+    if (dlg.open) { scheduleFlush(); return; } // another dialog is open: ask once it is closed
+    fullAsking = true; let ok;
+    try { ok = await confirmDlg("Upload all your data to GitHub?", fullUploadText(), "Upload", false); } finally { fullAsking = false; }
+    if (!ok) { pauseSync(); return; }
+    R.fullOk = true; return flush();
+  }
   flushing = true; setSync("saving");
   const stamps = Object.assign({}, S.dirty);
   try {
-    await ghPut(keys.length ? keys : ["all"]);
+    await ghPut(keys.length ? keys : ["all"]); R.fullOk = false;
     Object.keys(stamps).forEach(k => { if (S.dirty[k] === stamps[k]) delete S.dirty[k]; });
     persistLocal(); R.tries = 0;
     setSync(Object.keys(S.dirty).length ? "saving" : "synced");
@@ -3853,7 +3874,7 @@ async function flush() {
       return;
     }
     // Stay in the error state (changes are safe locally) until the next edit or a manual retry; no silent 4 s loop.
-    R.tries = 0; flushAgain = false; R.err = e;
+    R.fullOk = false; R.tries = 0; flushAgain = false; R.err = e;
     setSync("error"); toast(ghErrText(e));
     return;
   }
@@ -5135,7 +5156,7 @@ function renderData() {
     <div class="acts"><button type="button" class="btn pri" data-act="ghsave">Save settings and load</button><button type="button" class="btn" data-act="ghtest">Test connection</button><button type="button" class="btn" data-act="ghflush">Save now</button><button type="button" class="btn danger" data-act="ghforget">Forget token here</button></div>
     <p class="note" id="ghOut"></p>
   </div>
-  <div class="card"><h3>Backup the data file</h3><p>Download the whole tracker as <code>data.json</code>, or load a <code>data.json</code> into this page. After an import, it is saved to GitHub too.</p>
+  <div class="card"><h3>Backup the data file</h3><p>Download the whole tracker as <code>data.json</code>, or load a <code>data.json</code> into this page. After an import, you are asked before it replaces the copy on GitHub.</p>
     <div class="acts"><button type="button" class="btn" data-act="ghdl">Download data.json</button><button type="button" class="btn" data-act="ghimp">Import data.json</button></div></div>
   <div class="card"><h3>Copy to Obsidian</h3><p>Each section becomes one Markdown note: topics are headings, questions sit under them with your answers, notes, tags and ticks. Unzip the folder into your vault.</p>
     <div class="acts"><button type="button" class="btn pri" data-act="expzip">Download vault folder (.zip)</button><button type="button" class="btn" data-act="expall">Download as one note (.md)</button></div></div>
@@ -7334,7 +7355,10 @@ document.addEventListener("click", async e => {
       catch (err) { out.textContent = ghErrText(err); }
       GH = prev; break;
     }
-    case "ghflush": if (!ghOn()) { toast("Fill in the GitHub settings first"); break; } R.col = true; if (!Object.keys(S.dirty).length) markAllDirty(); await flush(); render(); break;
+    case "ghflush": if (!ghOn()) { toast("Fill in the GitHub settings first"); break; } R.col = true;
+      if (!Object.keys(S.dirty).length && R.sha && !R.missing) { setSync("synced"); toast("Nothing to save. GitHub is up to date"); break; }
+      if (!Object.keys(S.dirty).length) markAllDirty();
+      R.fullOk = true; await flush(); render(); break; // pressing Save now is the OK for a full upload
     case "ghforget": GH.token = ""; lsSet(GHK, GH); R.col = null; setSync("local"); render(); toast("Token removed from this browser"); break;
     case "cfdl": { const c = lsGet(LSC, [])[+b.dataset.n]; if (c) { const t = JSON.stringify(c.sec, null, 1); saveFile(safeName(c.name || c.id) + "-backup.json", t, t); } break; }
     case "cfclear": if (await confirmDlg("Discard conflict backups?", "These are copies of edits that another device replaced. They can't be recovered after this.", "Discard", true)) { lsSet(LSC, []); render(); } break;

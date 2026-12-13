@@ -27,6 +27,7 @@ async page => {
     const nid = 'cA'; S.secs[nid] = { id: nid, name: 'Spring', desc: '', u: Date.now(), topics: [{ id: 'tA', name: 'Core', n: 'overview', subs: [{ id: 'uA', name: 'Beans' }], items: [{ id: 'qA', q: 'What is a bean?', a: 'ans', n: 'see [[Other]]', tags: ['must'], sub: 'uA', sr: { step: 1, due: Date.now() + 3 * 864e5 } }, { id: 'qB', q: 'Other', a: '', tags: [] }] }], imgs: { img1: 'data:image/png;base64,iVBORw0KGgo=' } };
     S.dirty['sec.' + nid] = S.secs[nid].u; touchMeta(m => { m.order = ['cA']; m.rev.qA = 1; m.done.smp_n1 = 1; m.rev.smp_o1 = 1; m.title = 'My Notebook'; m.titleU = Date.now(); m.notes = 'general'; m.notesU = Date.now(); });
   });
+  await A.P.evaluate(() => { R.fullOk = true; }); // the first save creates data.json: the user's OK (as pressing Upload / Save now)
   await save(A.P);
   const r = JSON.parse(remote.text || '{}'), t = r.secs && r.secs.cA && r.secs.cA.topics[0];
   check('sync: subtopics reach GitHub', !!t && t.subs && t.subs[0].name === 'Beans' && t.items[0].sub === 'uA');
