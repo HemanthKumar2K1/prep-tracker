@@ -38,6 +38,8 @@ async page => {
     // note screen
     await P.click('#it-a .mob-q'); await P.waitForTimeout(400);
     check('note screen: full-screen note with back to its topic', (await P.locator('.mob-note .fm-main').count()) === 1 && /Core/.test(await P.textContent('.mob-back')) && (await P.locator('.mob-chs, .mob-topic').count()) === 0);
+    check('note screen: opens on Learn with the mastery bar; the editor waits in Notes', (await P.getAttribute('.mob-note .fm-tab[aria-selected="true"]', 'data-tab')) === 'learn' && (await P.locator('.mob-note .fm-mastery .fm-ms').count()) === 5 && (await P.locator('.mob-note textarea').count()) === 0);
+    await P.click('.mob-note .fm-tab[data-tab="notes"]'); await P.waitForTimeout(250);
     await P.click('.mob-note .fm-view, .mob-note [data-act="fm-edit"]').catch(() => {}); await P.waitForTimeout(250);
     const ta = P.locator('.mob-note textarea.fm-text');
     if (await ta.count() && await ta.isVisible()) { await ta.fill('Edited on the phone'); await P.waitForTimeout(400); }

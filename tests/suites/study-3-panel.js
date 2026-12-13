@@ -67,8 +67,8 @@ async page => {
   await page.keyboard.type('\nmore');
   check('panel notes auto-save', (await store()).secs.sb.topics[0].items[0].n.endsWith('more'));
   await page.locator('.sv-detail h1').click();
-  await page.locator('.sv-detail .fm-tab[data-tab="answer"]').click();
-  check('Answer tab in panel', (await txt('#focus-panel')).includes('Answer one'));
+  await page.locator('.sv-detail .fm-tab[data-tab="learn"]').click();
+  check('Learn tab in panel shows the answer', (await txt('#focus-panel')).includes('Answer one'));
   await page.locator('.sv-detail .fm-tab[data-tab="notes"]').click();
 
   // ---- row actions ----

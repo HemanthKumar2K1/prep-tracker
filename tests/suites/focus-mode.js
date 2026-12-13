@@ -122,10 +122,11 @@ async page => {
     await page.evaluate(() => { const t = document.querySelector('#focus-n'); t.setSelectionRange(t.value.length, t.value.length); });
     const before = await page.locator('#focus-n').inputValue();
     await page.locator(`.fm-tool[data-format="${f}"]`).click();
+    if (f === 'table') await page.locator('.tb-pop .tb-cell[data-tr="2"][data-tc="2"]').click(); // rows × columns picker
     check(`toolbar ${f} changes text`, (await page.locator('#focus-n').inputValue()) !== before);
   }
   { const v = await page.locator('#focus-n').inputValue();
-    check('block tools start on new line', !/[^\n](```java|> Quote|- Item|1\. Item)/.test(v) && /\n\| Column \| Column/.test(v) && !v.includes('- - Item'), JSON.stringify(v.slice(-120))); }
+    check('block tools start on new line', !/[^\n](```java|> Quote|- Item|1\. Item)/.test(v) && /\n\| Column 1 \| Column 2 \|/.test(v) && !v.includes('- - Item'), JSON.stringify(v.slice(-120))); }
   await page.keyboard.press('Escape');
   check('Esc in editor returns to preview (not exit)', await page.locator('#focus-preview-n').isVisible() && await page.locator('.fm').count() === 1);
   check('preview updated with new content', (await page.locator('#focus-preview-n').innerText()).includes('playwright'));
@@ -142,17 +143,17 @@ async page => {
 
   // ---------- 7. tabs ----------
   await page.locator('.fm-q[data-id="q1"]').click();
-  await page.locator('.fm-tab[data-tab="answer"]').click();
-  check('Answer tab shows answer', (await page.locator('#focus-panel').innerText()).includes('IoC answer text'));
+  await page.locator('.fm-tab[data-tab="learn"]').click();
+  check('Learn tab shows answer', (await page.locator('#focus-panel').innerText()).includes('IoC answer text'));
   await page.locator('.fm-tab[data-tab="resources"]').click();
   check('Resources tab shows editor', await page.locator('#focus-resources').isVisible());
   await page.locator('#focus-resources').fill('- [Docs](https://spring.io)');
   check('resources auto-save', (await store()).secs.sb.topics[0].items[0].resources === '- [Docs](https://spring.io)');
-  await page.locator('.fm-tab[data-tab="revision"]').click();
+  await page.locator('.fm-tab[data-tab="learn"]').click();
   const rev = await page.locator('#focus-panel').innerText();
-  check('Revision tab shows deep + follow-ups + empty state', rev.includes('Deep text') && rev.includes('Follow-up text') && rev.includes('No interviewer expectations'));
+  check('Learn tab shows deep + follow-ups + saved resources', rev.includes('Deep text') && rev.includes('Follow-up text') && rev.includes('Docs'));
   await page.locator('.fm-q[data-id="q2"]').click();
-  check('tab persists across questions', await page.locator('.fm-tab[data-tab="revision"]').getAttribute('aria-selected') === 'true');
+  check('tab persists across questions', await page.locator('.fm-tab[data-tab="learn"]').getAttribute('aria-selected') === 'true');
   await page.locator('.fm-tab[data-tab="notes"]').click();
 
   // ---------- 8. Mark as Done / Undo / navigation ----------

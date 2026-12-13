@@ -28,9 +28,12 @@ async page => {
     const left = await shown(P, HIDE);
     check(`${name}: Review, stars, Starred, Resources/Revision tabs, expand buttons hidden`, left.length === 0, left.join(','));
     if (name === 'desktop') {
-      check('desktop: My Notes + Answer tabs remain', (await P.evaluate(() => [...document.querySelectorAll('.fm-tab')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.tab).join(','))) === 'notes,answer');
+      check('desktop: Learn, Recall and Notes tabs remain', (await P.evaluate(() => [...document.querySelectorAll('.fm-tab')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.dataset.tab).join(','))) === 'learn,recall,notes');
       check('desktop: Focus button kept for note-taking', (await shown(P, '#main [data-act="focus"]')).length >= 1);
-      check('desktop: saved Revision tab falls back to My Notes', (await P.getAttribute('.fm-tab[data-tab="notes"]', 'aria-selected')) === 'true' && (await P.locator('.fm-panel .fm-editor, .fm-panel .fm-view, .fm-panel textarea').count()) > 0);
+      check('desktop: saved Revision tab opens Learn, with the deep dive in it', (await P.getAttribute('.fm-tab[data-tab="learn"]', 'aria-selected')) === 'true' && (await P.textContent('.fm-learn')).includes('Deep dive text'));
+      check('desktop: mastery bar is there in notebook mode', (await shown(P, '.fm-mastery .fm-ms')).length === 5);
+      await P.click('.fm-tab[data-tab="notes"]'); await P.waitForTimeout(200);
+      check('desktop: Notes tab keeps the editor', (await P.locator('.fm-panel .fm-editor, .fm-panel .fm-view, .fm-panel textarea').count()) > 0);
       const w = await P.evaluate(() => { const v = document.querySelector('#svDetail .fm-view'); const p = v && v.closest('.fm-editor, .fm-panel'); return v && p ? { v: Math.round(v.getBoundingClientRect().width), md: Math.round((v.querySelector('table') || v).getBoundingClientRect().width), p: Math.round(p.getBoundingClientRect().width) } : null; });
       check('desktop: notes fill the panel width (no empty right side)', w && w.p - w.v <= 4 && w.p - w.md <= 70, JSON.stringify(w));
       const revBefore = await P.evaluate(() => Object.keys(S.meta.rev).length);
