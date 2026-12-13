@@ -32,7 +32,7 @@ async page => {
     check('sidebar: General Notes border is warm gray', lum(await cs(P, '.sv-general', 'borderColor')) > 0.7);
     // topic counts
     const counts = await P.locator('#content .sv-tc').allInnerTexts();
-    check('topic rows show note counts that add up to All', counts.join() === '4,4' && /All \(8\)/.test(await P.textContent('#content, .sv-mid')), counts.join());
+    check('topic rows show note counts that add up to All', counts.join() === '4,4' && (await P.getAttribute('.sv-chip[data-f="all"]', 'aria-label')) === 'All (8)', counts.join());
     check('per-topic Read is an icon; header keeps "Read mode"', (await P.locator('.sv-tread').first().innerText()).trim() === '' && (await P.locator('.sv-tread').first().getAttribute('aria-label')) === 'Read Overview' && /Read mode/.test(await P.textContent('.sv-mid-head')));
     check('Notebook: no duplicate "+ Add topic" at the bottom of the middle pane', (await P.locator('#content .sv-addtopic').count()) === 0 && (await P.locator('.sv-subadd').count()) >= 1);
     // ⋯ pressed
