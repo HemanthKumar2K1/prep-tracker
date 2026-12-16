@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs every UI test suite in tests/suites against the app, several at once.
 #   ./tests/run.sh               all suites, local copy (starts a server on :8765 if none is running)
-#   ./tests/run.sh subtopics     only suites whose name contains "subtopics"
+#   ./tests/run.sh habits        only suites whose name contains "habits"
 #   ./tests/run.sh --live        all suites against https://hemanthkumar2k1.github.io/prep-tracker/
 #   ./tests/run.sh -j 1          one suite at a time (default: 6 in parallel; each gets its own browser)
 # Needs playwright-cli (npm i -g @playwright/cli) and python3. GitHub calls are faked inside the suites.
@@ -25,8 +25,7 @@ START=$(date +%s)
 run_one() {
   f="$1"; n=$(basename "$f" .js); src="$f"; s="prep-tests-$n"
   if [ "$LIVE" = 1 ]; then sed "s#$BASE#$LIVE_URL#g" "$f" > "$TMP/$n.js"; src="$TMP/$n.js"; fi
-  if [ "$n" != "mobile-app" ]; then { head -1 "$src"; cat tests/classic-layout.js; tail -n +2 "$src"; } > "$TMP/$n.c.js"; src="$TMP/$n.c.js"; fi
-  if [ "$n" = "iphone" ]; then playwright-cli -s="$s" open --device="iPhone 15" >/dev/null 2>&1; else playwright-cli -s="$s" open >/dev/null 2>&1; fi
+  playwright-cli -s="$s" open >/dev/null 2>&1
   playwright-cli -s="$s" --raw run-code --filename="$src" 2>&1 | tr -d '"\\' | sed 's/nPASS/\nPASS/g; s/nFAIL/\nFAIL/g' > "$TMP/$n.out"
   playwright-cli -s="$s" close >/dev/null 2>&1
   head=$(grep -Eo '^(\[[0-9]+\] )?[0-9]+/[0-9]+' "$TMP/$n.out" | head -1 | sed 's/^\[[0-9]*\] //')
