@@ -110,6 +110,22 @@ async page => {
   remote.fail = 0; await syncNow(A);
   check('the next try goes through', (await status(A)) === 'Synced' && file().notes[pid].body.includes('more'));
 
+  // ---------- a device that has never seen the habits must not ask for them again ----------
+  const fresh = async () => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), P = await ctx.newPage(); await P.route('https://api.github.com/**', handler); P.on('pageerror', e => errors.push(String(e)));
+    await P.goto(BASE + 'manifest.webmanifest'); await P.evaluate(() => { localStorage.clear(); localStorage.setItem('prep-tracker-github-v1', JSON.stringify({ owner: 'me', repo: 'data', branch: 'main', path: 'data.json', token: 'github_pat_test' })); });
+    await P.goto(BASE); await P.waitForTimeout(900); return { ctx, P }; };
+  const habitsU = () => file().habits.u;
+  const u0 = habitsU();
+  const d = await fresh(), Dv = d.P;
+  check('a phone opened for the first time waits for the sync and opens on Today, not on "Start day 1"', (await Dv.evaluate(() => document.body.dataset.screen)) === 'today' && (await Dv.evaluate(() => D.habits.list.map(h => h.name).join())) === 'Solve,Write' && (await Dv.evaluate(() => !document.querySelector('#setupP .su') && !document.body.classList.contains('waiting'))), await Dv.evaluate(() => document.body.dataset.screen));
+  check('the habits on GitHub are left as they were', habitsU() === u0);
+  await d.ctx.close();
+  remote.fail = 500; const e2 = await fresh(), Ev = e2.P;
+  check('if that first sync fails, setup is shown, as nothing is known yet', (await Ev.evaluate(() => document.body.dataset.screen)) === 'setup');
+  remote.fail = 0; await syncNow(Ev); await Ev.waitForTimeout(300);
+  check('when the habits then arrive, setup is left for Today and the phone says why', (await Ev.evaluate(() => document.body.dataset.screen)) === 'today' && (await Ev.textContent('#toast')) === 'Habits loaded from your other device' && (await Ev.evaluate(() => D.habits.list.length)) === 2 && habitsU() === u0, await Ev.evaluate(() => document.body.dataset.screen + ' ' + document.querySelector('#toast').textContent));
+  await e2.ctx.close();
+
   // ---------- connecting a new device ----------
   const c = await mk(false), C = c.P;
   check('a device that is not connected says Sync off', (await status(C)) === 'Sync off');

@@ -437,7 +437,7 @@ async function sync() {
   if (syncing) { syncAgain = true; return; }
   syncing = true; setSync("syncing");
   try {
-    let changed = false, at = rev, sent = {};
+    let changed = false, at = rev, sent = {}; const hadHabits = !!D.habits;
     for (let i = 0; ; i++) {
       const res = await ghGet(NOTES); at = rev;
       if (res.missing && !D.mig && !live().some(n => !blank(n))) { /* a new device: bring the notes over from the old app's file */ try { const od = await ghGet(GH.path || "data.json"); if (!od.missing && od.data && od.data.secs) { if (migrateFrom({ defaults: od.data.defaults, meta: od.data.meta, secs: od.data.secs })) changed = true; } } catch (e) {} D.mig = 1; }
@@ -450,14 +450,19 @@ async function sync() {
       catch (e) { if ((e.status === 409 || e.status === 422) && i < 3) continue; throw e; }
     }
     SY = Object.fromEntries(Object.values(sent).map(n => [n.id, n.u || 0])); lsSet(LSSY, SY);   // only what is on GitHub now
-    if (changed) { lsSet(LS, D); afterMerge(); }
+    if (changed) { lsSet(LS, D); afterMerge(hadHabits); }
     await pushImgs();
     setSync("synced"); if (rev !== at) syncAgain = true;
   } catch (e) { setSync(navigator.onLine === false ? "offline" : "error", ghErrText(e)); }
   finally { syncing = false; if (syncAgain) { syncAgain = false; scheduleSync(800); } }
 }
-let reopen = false;
-function afterMerge() {
+let reopen = false, booting = true;
+function afterMerge(hadHabits) {
+  // Habits set up on another device have just arrived: this device must not ask for them again.
+  if (!hadHabits && D.habits && !booting) {
+    ui.noHabits = 0; saveUi(); setupMode = null;
+    if (screen === "setup" || gateDue()) { toast("Habits loaded from your other device"); go("#/today"); if (screen === "today") renderAll(); return; }
+  }
   if (screen === "note" && cur) { const n = D.notes[cur]; if (!n || n.del) { cur = null; go(""); route(); return; } if (reopen) { reopen = false; openNote(cur, true); } }
   reopen = false; renderAll();
 }
@@ -817,7 +822,12 @@ setInterval(() => { if (!document.hidden) sync(); }, 120000);
   if (saved && saved.notes) D = Object.assign(D, saved); else { await firstRun(); lsSet(LS, D); }
   purgeOld();
   if (ghOn()) R.state = navigator.onLine === false ? "offline" : "syncing";
+  // A device with no habits of its own waits for the first sync before asking for them:
+  // they may already be set up on another device.
+  let synced = false;
+  if (ghOn() && navigator.onLine !== false && !D.habits) { document.body.classList.add("waiting"); synced = true; await Promise.race([sync(), new Promise(r => setTimeout(r, 8000))]); document.body.classList.remove("waiting"); }
+  booting = false; if (D.habits) ui.noHabits = 0;
   const want = !D.habits && !ui.noHabits ? "#/setup" : gateDue() ? "#/today" : null;
   if (want && location.hash !== want) location.hash = want; else route();
-  sync();
+  if (!synced) sync();
 })();

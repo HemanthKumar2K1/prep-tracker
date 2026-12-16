@@ -15,7 +15,7 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-build" content="2026-12-17-v6-reference">
+<meta name="app-build" content="2026-12-17-v6-reference-2">
 <style>
 /* ---------- tokens: the exact values of the V6 design reference (light and dark) ---------- */
 :root{
@@ -263,6 +263,8 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 .err{color:var(--text-danger);font-size:13px;margin-top:8px}
 .err:empty{display:none}
 
+#wait{display:none;position:fixed;inset:0;z-index:50;place-items:center;background:var(--surface-2);color:var(--text-muted);font-size:13px}
+body.waiting #wait{display:grid}
 /* ---------- Aa panel, dialog, menu, toast ---------- */
 #aaDock{position:absolute;top:0;right:0;bottom:0;width:230px;border-left:.5px solid var(--border);background:var(--surface-1);padding:14px;overflow:auto}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
@@ -496,11 +498,12 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
   <button type="button" data-fmt="img" aria-label="Add image"></button>
   <button type="button" data-fmt="done" class="done">Done</button>
 </div>
+<div id="wait" role="status">Getting your notes and habits…</div>
 <dialog id="dlg"></dialog>
 <div id="pop" role="dialog" aria-label="Actions" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script src="vendor/editor.js?v=3.35.2"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
