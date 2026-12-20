@@ -337,7 +337,7 @@ function mountEditor(n) {
     onUpdate() { clearTimeout(saveT); saveT = setTimeout(flushEdit, 400); keepInView(); },
     onTransaction() { slashCheck(); $("#tblBar").hidden = !ed || !ed.isActive("table"); },
     onFocus() { if (isMob()) { $("#fmt").classList.add("on"); placeFmt(); } },
-    onBlur() { setTimeout(() => { if (!ed || !ed.isFocused) { $("#fmt").classList.remove("on"); slashHide(); } }, 150); }
+    onBlur() { flushEdit(); takeState(); setTimeout(() => { if (!ed || !ed.isFocused) { $("#fmt").classList.remove("on"); slashHide(); } }, 150); }
   });
 }
 let stateTxt = "";
@@ -607,8 +607,10 @@ function openNote(id, force) {
   if (cur === id && edNote === id && ed && !force) return;
   cur = id; ui.last = id; saveUi();
   $("#nTitle").value = n.title || ""; $("#nTake").value = n.take || ""; setState("");
-  renderTags(); mountEditor(n); $("#noteP").scrollTop = 0; blankState();
+  renderTags(); mountEditor(n); $("#noteP").scrollTop = 0; blankState(); takeState();
 }
+// Decided when a note opens and when the body loses the cursor, never on a key press, so nothing appears while typing.
+function takeState() { const n = D.notes[cur]; document.body.classList.toggle("take-off", !!n && !(n.take || "").trim() && !(n.body || "").trim()); }
 // The title and the takeaway are one logical line each, shown on as many screen lines as they need.
 function grow() { ["#nTitle", "#nTake"].forEach(q => { const e = $(q); if (!e.offsetParent) return; e.style.height = "auto"; e.style.height = e.scrollHeight + "px"; }); }
 function renderTags() {
@@ -644,7 +646,9 @@ function renderSide() {
     if (mob) return `<a class="row" href="#/f/${f.id}">${I("folder")}<span class="t">${esc(f.name)}</span><span class="n">${ns.length}${I("chevR")}</span></a>`;
     return `<div class="row fold ${open ? "open" : ""}" data-drop="${f.id}" data-id="${f.id}"><button class="fold-b" type="button" data-act="fold" data-id="${f.id}" aria-expanded="${open}">${I(open ? "chevD" : "chevR")}<span class="t">${esc(f.name)}</span></button><button class="more" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button><span class="n">${ns.length}</span></div>` + (open ? ns.map(n => noteRow(n, "in")).join("") : "");
   }).join("") + (mob ? "" : `<button class="row mut" type="button" data-act="newfolder">${I("plus")}<span class="t">New folder</span></button>`);
-  if (tags.length) h += `<div class="cap">Tags</div>` + tags.map(([t, n]) => `<a class="row ${screen === "list" && listSel && listSel.t === "tag" && listSel.v === t ? "sel" : ""}" href="#/tag/${enc(t)}">${I("tag")}<span class="t">${esc(t)}</span><span class="n">${n}</span></a>`).join("");
+  // a long tag list starts folded on a wide screen; the choice is kept once made
+  const tOpen = mob || (ui.tags == null ? tags.length <= 3 : !!ui.tags) || (screen === "list" && listSel && listSel.t === "tag");
+  if (tags.length) h += (mob ? `<div class="cap">Tags</div>` : `<button class="cap" type="button" data-act="tags" aria-expanded="${tOpen}">${I(tOpen ? "chevD" : "chevR")}Tags${tOpen ? "" : `<span class="n">${tags.length}</span>`}</button>`) + (!tOpen ? "" : tags.map(([t, n]) => `<a class="row ${screen === "list" && listSel && listSel.t === "tag" && listSel.v === t ? "sel" : ""}" href="#/tag/${enc(t)}">${I("tag")}<span class="t">${esc(t)}</span><span class="n">${n}</span></a>`).join(""));
   h += `<a class="row mut ${screen === "list" && listSel && listSel.t === "trash" ? "sel" : ""}" href="#/trash" data-drop="trash">${I("trash")}<span class="t">Trash</span>${tr ? `<span class="n">${tr}</span>` : ""}</a>`;
   $("#side").innerHTML = h;
 }
@@ -683,9 +687,9 @@ function renderToday() {
       mt = ok ? hhmm(d.t[h.id]) : late ? "late · counts until 03:00" : "";
     } else {
       sub = next ? ["Next", by && "by " + by, h.where, h.min && "minimum " + h.min].filter(Boolean).join(" · ") : "";
-      mt = ok ? "done " + hhmm(d.t[h.id]) + " · click to untick today" : auto || (late ? "late · counts until 03:00" : !next && by ? "by " + by : "");
+      mt = ok ? hhmm(d.t[h.id]) : auto || (late ? "late · counts until 03:00" : !next && by ? "by " + by : "");
     }
-    return `<button class="hb ${ok ? "ok" : ""} ${late ? "late" : ""} ${next ? "next" : ""} ${last ? "last" : ""}" data-act="tick" data-id="${h.id}" type="button" aria-pressed="${ok}"><span class="bx">${I("check")}</span><span class="nm"><b>${esc(h.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><span class="mt">${esc(mt)}</span></button>`;
+    return `<button class="hb ${ok ? "ok" : ""} ${late ? "late" : ""} ${next ? "next" : ""} ${last ? "last" : ""}" data-act="tick" data-id="${h.id}" type="button" aria-pressed="${ok}"${ok ? ' title="Click to untick"' : ""}><span class="bx">${I("check")}</span><span class="nm"><b>${esc(h.name)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</span><span class="mt">${esc(mt)}</span></button>`;
   };
   let h = `<div class="t-head">${hit ? `<h1>${c.day} of ${c.target}</h1><span class="go">Next target: day ${target(c.day + 1)}</span>` : `<h1>Day ${c.day} of ${c.target}</h1>${c.restarted && ui.ack !== td ? "" : `<span class="sub">${dayLabel(td)} · ends 03:00</span>`}<span class="meta">Restarts ${c.restarts}${mob ? "" : " · Best chain " + c.best}</span>`}</div><div class="chain" role="img" aria-label="Day ${c.day} of ${c.target}: ${c.marks.filter(m => m === "done").length + (all ? 1 : 0)} done, ${c.marks.filter(m => m === "miss").length} missed">${sq}</div>`;
   if (c.restarted && ui.ack !== td) h += `<p class="t-say">Two days missed, so the chain starts again. ${mob ? `Best chain ${c.best}.` : `Same ${many}, or make ${l.length === 1 ? "it" : "them"} smaller?`} Editing is free today.</p><div class="t-foot two"><button class="btn pri" type="button" data-act="keep">Keep the same ${l.length === 1 ? "habit" : "habits"}</button><button class="btn" type="button" data-act="edit-habits">Make ${l.length === 1 ? "it" : "them"} smaller</button></div>`;
@@ -738,6 +742,7 @@ document.addEventListener("click", async e => {
     case "fs": ui.fs = b.dataset.v; saveUi(); applyUi(); $("#aaBox").innerHTML = aaHtml(); break;
     case "theme": ui.theme = b.dataset.v; saveUi(); applyUi(); $("#aaBox").innerHTML = aaHtml(); break;
     case "undo": { const u = toastUndo; toastUndo = null; $("#toast").classList.remove("on"); if (u) u(); break; }
+    case "tags": { const o = $('.cap[data-act="tags"]').getAttribute("aria-expanded") === "true"; ui.tags = o ? 0 : 1; saveUi(); if (o && screen === "list" && listSel && listSel.t === "tag") { go(""); break; } renderSide(); const again = $('.cap[data-act="tags"]'); if (again) again.focus({ preventScroll: true }); break; }
     case "fold": ui.open[id] = ui.open[id] ? 0 : 1; saveUi(); renderSide(); { const again = $(`.fold-b[data-id="${id}"]`); if (again) again.focus({ preventScroll: true }); } break;
     case "newfolder": sideInput(b, "", v => addFolder(v)); break;
     case "folder-menu": { e.stopPropagation(); const r = await menu(b, [{ v: "ren", ic: "pencil", k: "Rename" }, { v: "del", ic: "trash", k: "Delete folder", dng: 1 }]); const f = D.folders[id]; if (!f) break;

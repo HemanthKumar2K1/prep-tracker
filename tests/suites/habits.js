@@ -44,7 +44,7 @@ async page => {
   check('21 squares, today outlined', await ev(() => document.querySelectorAll('.chain i').length === 21 && document.querySelector('.chain i.today').textContent === '1'));
   check('next habit is shown big with its cue', (await ev(() => document.querySelector('.hb.next').innerText.replace(/\s+/g, ' ').trim())) === 'Workout Next · by 20:00 · Terrace · minimum 10 push-ups', await ev(() => document.querySelector('.hb.next').innerText));
   check('a self-ticking habit shows its progress', (await ev(() => [...document.querySelectorAll('.hb')].find(b => b.textContent.includes('Write one note')).querySelector('.mt').textContent)) === '0 of 3 lines · ticks itself');
-  check('a done habit shows when', (await ev(() => document.querySelector('.hb.ok').innerText.replace(/\s+/g, ' ').trim())) === 'Solve 2 problems done 10:00 · click to untick today');
+  check('a done habit shows when', (await ev(() => document.querySelector('.hb.ok').innerText.replace(/\s+/g, ' ').trim())) === 'Solve 2 problems 10:00');
   await P.click('.hb.ok'); await wait(200);
   check('a tick can be undone the same day', (await ev(i => ticked(today(), i), ids[0])) === false && (await ev(i => D.days[today()].t[i] < 0, ids[0])));
   await P.click(`.hb[data-id="${ids[0]}"]`); await wait(200);
