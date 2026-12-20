@@ -78,6 +78,9 @@ async page => {
   await A.evaluate(() => { const f = addFolder('System design'); const t = Date.now(); D.habits = { list: [{ id: 'h1', name: 'Solve', by: '', where: '', min: '', auto: 0, from: today() }, { id: 'h2', name: 'Write', by: '', where: '', min: '', auto: 0, from: today() }], start: today(), base: { r: 0, b: 0 }, m21: '', u: t }; persist(); renderAll(); });
   await syncNow(A); await syncNow(B);
   check('folders and the habit list reach the other device', await B.evaluate(() => folders().map(f => f.name).join() === 'System design' && D.habits.list.length === 2 && document.querySelector('#strip .s-n').textContent === '0 of 2'));
+  await A.evaluate(() => { const f = folders()[0], t = Date.now(); f.c = 14; f.u = t; D.tagc.resume = { c: '#112233', u: t }; persist(); });
+  await syncNow(A); await syncNow(B);
+  check('a folder colour and a tag colour reach the other device', await B.evaluate(() => fcOf(folders()[0]) === '#4F7A84' && tagCol('resume') === '#112233'));
   await A.evaluate(() => tick('h1')); await B.evaluate(() => tick('h2'));
   await syncNow(A); await syncNow(B); await syncNow(A);
   check('a tick on each device: both devices show the day complete', await A.evaluate(() => complete(today())) && await B.evaluate(() => complete(today())) && (await A.evaluate(() => document.querySelector('#strip .s-n').textContent)) === '2 of 2 · day complete');

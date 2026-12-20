@@ -33,6 +33,8 @@
   --note-font:var(--font-sans);
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
+/* Sand: a warm paper ground, asked for by the owner; it is what Auto gives a light system. Parchment and Paper keep the reference's white. */
+html[data-theme="sand"]{--surface-0:#E3D9CF; --surface-1:#E8DFD6; --surface-2:#EFE8E0; --text-secondary:#5C554E; --text-muted:#6B635B}
 html[data-theme="ink"]{
   --surface-0:#0B0B0B; --surface-1:#191919; --surface-2:#1F1F1F;
   --text-primary:#EFEFEF; --text-secondary:#9C9C9C; --text-muted:#878787;
@@ -126,7 +128,7 @@ button.cap:hover{color:var(--text-primary)}
 .row{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:var(--radius);font-size:13px;color:var(--text-secondary);width:100%;text-align:left;position:relative}
 .row:hover{background:var(--fill-ghost-hover)}
 .row.sel{background:var(--fill-ghost-selected);color:var(--text-primary)}
-.row.in{padding-left:28px}
+.row.in{padding-left:calc(28px + var(--d,0)*14px)}
 .row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .n{margin-left:auto;font-size:12px}
 .row.mut{color:var(--text-muted)}
@@ -134,7 +136,33 @@ button.cap:hover{color:var(--text-primary)}
 .row:hover .more,.row .more:focus-visible{opacity:1}
 .row .more:hover{background:var(--fill-ghost-selected)}
 .fold{padding:0}
-.fold-b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:5px 0 5px 8px;border-radius:var(--radius)}
+/* where a filed note lives, above its title: each folder is a link */
+.n-path{font-size:12px;color:var(--text-muted);margin:-6px 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;cursor:default}
+.n-path:empty{display:none}
+.n-path a{border-radius:4px;padding:0 3px;margin:0 -3px;display:inline-flex;align-items:center;min-height:24px}
+@media (max-width:699px){.n-path{display:none}}
+.n-path a:hover{color:var(--text-primary);background:var(--fill-ghost-hover)}
+/* A folder and all it holds sit on one block of the folder's colour (--fc) with text that reads on it (--ft).
+   A folder inside with a colour of its own is a block within the block. */
+.fg{border-radius:var(--radius);margin-top:2px}
+.fg.own{background:var(--fc);color:var(--ft)}
+.fg .fg.own{margin-top:2px;margin-bottom:2px;margin-right:4px}
+.fg .row,.fg .row .n,.fg .row .more{color:inherit}
+.fg .row .n{opacity:.75}
+.fg .row:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.fg .row.sel{background:color-mix(in srgb,currentColor 20%,transparent);color:inherit;font-weight:500}
+.fg-in{position:relative;padding-bottom:2px}
+.fg-in::before{content:"";position:absolute;left:calc(15px + var(--d,0)*14px);top:1px;bottom:4px;border-left:.5px solid color-mix(in srgb,currentColor 40%,transparent);pointer-events:none}
+/* the actions button shows in place of the count, so a folder's name keeps the room */
+.fold .more{position:absolute;right:4px;top:50%;margin:-12px 0 0;z-index:1}
+.fold:hover .n,.fold:focus-within .n{visibility:hidden}
+@media (min-width:700px){
+  #side{display:flex;flex-direction:column}
+  #side>*{flex:none}
+  .side-end{margin-top:auto;padding-top:10px}
+}
+
+.fold-b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:5px 0 5px calc(8px + var(--d,0)*14px);border-radius:var(--radius)}
 .fold .n{margin-right:8px}
 .drop{outline:1px dashed var(--border-success);outline-offset:-1px;background:var(--bg-success)!important;color:var(--text-success)!important}
 .side-in{width:100%;font-size:13px;padding:5px 10px;border:.5px solid var(--text-accent);border-radius:var(--radius);background:var(--surface-2)}
@@ -289,6 +317,7 @@ dialog h2{font-size:16px;font-weight:500;margin:0 0 6px}
 dialog p{margin:0 0 12px;color:var(--text-secondary);line-height:1.6;font-size:13px}
 dialog p a{text-decoration:underline}
 dialog .acts{display:flex;gap:8px}
+
 dialog .acts .btn.pri{flex:1}
 dialog .skip{text-align:center;margin:8px 0 0}
 dialog label{display:block;font-size:12px;color:var(--text-muted);margin:0 0 10px}
@@ -302,6 +331,20 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 #pop,#slash{position:fixed;z-index:30;min-width:150px;background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;font-size:13px}
 #pop .row,#slash .row{border-radius:0}
 #pop .row.dng{color:var(--text-danger)}
+/* colour swatches inside a menu */
+.fc-pick{display:grid;grid-template-columns:repeat(9,18px);gap:6px;padding:10px 10px 6px}
+.fc-sw{width:18px;height:18px;border-radius:50%;background:var(--fc);border:.5px solid var(--border-stronger);cursor:pointer;display:block}
+.fc-sw.on{outline:2px solid var(--text-primary);outline-offset:1px}
+.fc-own{position:relative;cursor:pointer}
+.fc-own .fc-sw{width:12px;height:12px;margin-left:auto}
+.fc-own input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0;border:0}
+.fc-line{border-top:.5px solid var(--border);margin:4px 0}
+.fc-line:last-child{display:none}
+.chip.fc{background:var(--fc);color:var(--ft)}
+.row.fc>.ic:first-child{background:var(--fc);color:var(--ft);border-radius:4px;box-shadow:0 0 0 3px var(--fc)}
+.lp .row.sub{padding:8px 0;font-size:14px;color:var(--text-primary);border-bottom:.5px solid var(--border);border-radius:0;gap:10px}
+.lp .row.sub .n{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text-muted);font-size:12px}
+@media (max-width:699px){.fc-pick{grid-template-columns:repeat(6,44px);gap:8px;justify-content:space-between;padding:12px 0}.fc-pick .fc-sw{width:44px;height:44px}.fc-line{display:none}}
 #slash .row.on{background:var(--fill-ghost-selected);color:var(--text-primary)}
 #slash{max-height:260px;overflow:auto}
 #slash .hint{margin-left:auto;font:12px var(--font-mono);color:var(--text-muted)}
@@ -485,6 +528,7 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
         <button class="icb" data-act="note-menu" type="button" aria-label="Note actions" id="nMenu"></button>
       </div>
       <div class="col">
+        <nav id="nPath" class="n-path" aria-label="Folder"></nav>
         <textarea id="nTitle" rows="1" placeholder="Title" autocomplete="off" aria-label="Title"></textarea>
         <textarea id="nTake" rows="1" placeholder="One-line takeaway, fill in whenever" autocomplete="off" aria-label="Takeaway"></textarea>
         <div id="nTags"></div>
@@ -519,6 +563,6 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script src="vendor/editor.js?v=3.35.2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

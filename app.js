@@ -46,7 +46,7 @@ const I = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentC
 /* ---------- state ---------- */
 const LS = "prep-notes-v2", LSUI = "prep-notes-ui-v1", LSSY = "prep-notes-synced-v1";
 const OLD = "prep-tracker-v1", OLDB = "prep-tracker-built-v1", GHK = "prep-tracker-github-v1";
-let D = { v: 2, notes: {}, folders: {}, habits: null, days: {} };
+let D = { v: 2, notes: {}, folders: {}, habits: null, days: {}, tagc: {} };   // tagc: a colour per tag, { tag: { c, u } }
 let ui = Object.assign({ theme: "auto", fs: "m", open: {}, seen: "", last: "", noHabits: 0, ack: "" }, lsGet(LSUI, {}));
 if (!ui.v6) { ui.v6 = 1; if (ui.theme === "parchment") ui.theme = "auto"; }   // once: the old default becomes "follow the system"
 let SY = lsGet(LSSY, {});     // note id → the "u" it had when last synced; tells a both-sides edit from a plain newer copy
@@ -74,6 +74,26 @@ const nowMins = () => { const n = new Date(); return mins(n.getHours() + ":" + n
 
 /* ---------- notes ---------- */
 const live = () => Object.values(D.notes).filter(n => !n.del);
+// soft colours for folders and tags; stored by number, so new ones go at the end
+const FC = ["#F4D7A1", "#BFE3C6", "#BBD8F2", "#D6CDF2", "#B5E3DD", "#E4DCB4", "#F7C9B0", "#F3E3A0", "#CDE8B5", "#A9DDEA", "#C9D3F5", "#D9D9D9",
+  "#8E566A", "#9C5E5E", "#4F7A84", "#58749A", "#5C7D5E", "#75669A"];   // six deeper, muted ones: white text reads on each at 4.5:1 or better
+// a palette number, or a colour of the owner's own; anything else (it may come from a synced file) falls back to the first
+const colOf = c => typeof c === "string" ? (/^#[0-9a-f]{6}$/i.test(c) ? c : FC[0]) : FC[c % FC.length] || FC[0];
+const AUTO = 6;   // a top folder with no colour of its own cycles through the first six
+const MAXD = 6;   // folders nest this deep (a top folder is 0)
+// Text on a colour: dark on a light one, light on a deep one (--ft goes with --fc everywhere).
+const inkOn = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "#1A1A1A"; const [r, g, b] = [0, 2, 4].map(i => { const v = parseInt(m[1].slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.183 ? "#1A1A1A" : "#FFFFFF"; };   // white only where it reaches 4.5:1
+const fcCss = c => `--fc:${c};--ft:${inkOn(c)}`;
+// A folder may sit inside another (f.p). One without a colour of its own takes its parent's; a top folder takes one by its place.
+const parentOf = f => (f.p && D.folders[f.p] && !D.folders[f.p].del && f.p !== f.id ? f.p : null);
+const kids = id => folders().filter(f => parentOf(f) === id);
+const tree = (id = null, d = 0, out = []) => { if (d < 8) kids(id).forEach(f => { out.push({ f, d }); tree(f.id, d + 1, out); }); return out; };
+const under = id => tree(id).reduce((n, x) => n + inFolder(x.f.id).length, inFolder(id).length);
+const depthOf = f => { let d = 0; for (let p = parentOf(f); p && d < 9; p = parentOf(D.folders[p])) d++; return d; };
+const pathOf = f => { const out = [f.name]; for (let p = parentOf(f), i = 0; p && i < 8; p = parentOf(D.folders[p]), i++) out.unshift(D.folders[p].name); return out.join(" / "); };
+const fcOf = (f, i = 0) => f.c != null ? colOf(f.c) : parentOf(f) && i < 8 ? fcOf(D.folders[parentOf(f)], i + 1) : colOf(Math.max(0, kids(null).indexOf(f)) % AUTO);
+const tagCol = t => { const x = (D.tagc || {})[t]; return x && x.c != null ? colOf(x.c) : ""; };
+const pickCol = r => /^s\d+$/.test(r || "") ? +r.slice(1) : /^#[0-9a-f]{6}$/i.test(r || "") ? r : null;
 const folders = () => Object.values(D.folders).filter(f => !f.del).sort((a, b) => (a.o || 0) - (b.o || 0));
 const folderOf = n => (n.folder && D.folders[n.folder] && !D.folders[n.folder].del ? n.folder : null);
 const inFolder = f => live().filter(n => folderOf(n) === f).sort((a, b) => b.c - a.c);
@@ -404,7 +424,7 @@ function ghErrText(e) {
 }
 // Same data, same text: keys in a fixed order, so two devices never keep re-saving each other's copy.
 const canon = o => (Array.isArray(o) ? o.map(canon) : o && typeof o === "object" ? Object.fromEntries(Object.keys(o).sort().map(k => [k, canon(o[k])])) : o);
-const fileBody = () => canon({ notes: Object.fromEntries(Object.entries(D.notes).filter(([id, n]) => !(SY[id] === undefined && !n.del && blank(n)))), folders: D.folders, habits: D.habits, days: D.days });
+const fileBody = () => canon({ notes: Object.fromEntries(Object.entries(D.notes).filter(([id, n]) => !(SY[id] === undefined && !n.del && blank(n)))), folders: D.folders, habits: D.habits, days: D.days, tagc: D.tagc || {} });
 function conflictCopy(n, where) { const t = Date.now(), c = Object.assign({}, n, { id: newId("n"), title: titleOf(n) + " (copy from " + where + ")", c: t, u: t, del: 0 }); delete c.gone; D.notes[c.id] = c; }
 // Newest copy of each note, folder and tick wins. A note changed on both sides keeps the older text as a copy.
 function mergeIn(r) {
@@ -419,6 +439,8 @@ function mergeIn(r) {
   });
   both.forEach(([n, w]) => { conflictCopy(n, w); ch = true; });
   Object.entries(r.folders || {}).forEach(([id, rf]) => { const lf = D.folders[id]; if (rf && (!lf || (rf.u || 0) > (lf.u || 0))) { D.folders[id] = rf; ch = true; } });
+  if (!D.tagc) D.tagc = {};
+  Object.entries(r.tagc || {}).forEach(([t, rc]) => { const lc = D.tagc[t]; if (rc && (!lc || (rc.u || 0) > (lc.u || 0))) { D.tagc[t] = rc; ch = true; } });
   if (r.habits && (!D.habits || (r.habits.u || 0) > (D.habits.u || 0))) { D.habits = r.habits; ch = true; }
   Object.entries(r.days || {}).forEach(([k, rd]) => {
     if (!rd) return; const ld = D.days[k] || (D.days[k] = { t: {}, w: 0, u: 0 });
@@ -445,7 +467,7 @@ async function sync() {
       if (!res.missing && mergeIn(res.data || {})) changed = true;
       if (cur && D.notes[cur] && D.notes[cur].u !== curU && !saveT) reopen = true;
       const body = fileBody(); sent = body.notes;
-      if (!res.missing && JSON.stringify(body) === JSON.stringify(canon({ notes: res.data.notes || {}, folders: res.data.folders || {}, habits: res.data.habits || null, days: res.data.days || {} }))) break;
+      if (!res.missing && JSON.stringify(body) === JSON.stringify(canon({ notes: res.data.notes || {}, folders: res.data.folders || {}, habits: res.data.habits || null, days: res.data.days || {}, tagc: res.data.tagc || {} }))) break;
       try { await ghPut(NOTES, JSON.stringify(Object.assign({ format: "prep-notes", v: 1, savedAt: new Date().toISOString() }, body), null, 1), res.sha, "Notes and habits: update"); break; }
       catch (e) { if ((e.status === 409 || e.status === 422) && i < 3) continue; throw e; }
     }
@@ -516,10 +538,16 @@ function dlg(html, cls, read, guard) {
 }
 let popRes = null;
 function closePop(v) { const p = $("#pop"); if (p.hidden) return; p.hidden = true; if (popRes) { const r = popRes; popRes = null; r(v || null); } }
+// items: rows, plus { col: current colour, none: label } for a row of colour swatches inside the menu.
+// A swatch answers "s" and its number in FC, the picker answers "#rrggbb", the reset answers "none".
 function menu(anchor, items) {
-  if (isMob()) return dlg(`<form method="dialog"><div class="d-rows">${items.map(i => `<button class="row ${i.dng ? "dng" : ""}" value="${i.v}">${I(i.ic)}<span class="t">${esc(i.k)}</span></button>`).join("")}</div></form>`);
-  closePop(); const p = $("#pop"); p.setAttribute("aria-label", "Actions");
-  p.innerHTML = items.map(i => `<button type="button" class="row ${i.dng ? "dng" : ""}" data-pop="${i.v}">${I(i.ic)}<span class="t">${esc(i.k)}</span></button>`).join("");
+  const mob = isMob(), at = mob ? "value" : "data-pop";
+  const html = items.map(i => i.col !== undefined
+    ? `<div class="fc-pick" role="group" aria-label="Colour">${FC.map((c, n) => `<button type="button" class="fc-sw ${c === i.col ? "on" : ""}" ${at}="s${n}" style="--fc:${c}" aria-label="Colour ${n + 1}"></button>`).join("")}</div><label class="row fc-own">${I("circle")}<span class="t">Customize…</span>${i.col && !FC.includes(i.col) ? `<i class="fc-sw on" style="--fc:${i.col}"></i>` : ""}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(i.col || "") ? i.col : FC[0]}" aria-label="Your own colour"></label>${i.none ? `<button type="button" class="row" ${at}="none">${I("x")}<span class="t">${esc(i.none)}</span></button>` : ""}<div class="fc-line"></div>`
+    : `<button type="button" class="row ${i.dng ? "dng" : ""}" ${at}="${i.v}">${I(i.ic)}<span class="t">${esc(i.k)}</span></button>`).join("");
+  if (mob) { const pr = dlg(`<form method="dialog"><div class="d-rows">${html}</div></form>`); const inp = $('#dlg input[type=color]'); if (inp) inp.onchange = () => $("#dlg").close(inp.value); return pr; }
+  closePop(); const p = $("#pop"); p.setAttribute("aria-label", "Actions"); p.innerHTML = html;
+  const inp = $("input[type=color]", p); if (inp) inp.onchange = () => closePop(inp.value);
   placePop(anchor); return new Promise(res => { popRes = res; });
 }
 function placePop(anchor) { const p = $("#pop"); p.hidden = false; const r = anchor.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.right - p.offsetWidth, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.min(r.bottom + 4, innerHeight - p.offsetHeight - 8) + "px"; }
@@ -531,16 +559,16 @@ function toast(msg, undo) {
 async function moveDlg(id) {
   const n = D.notes[id]; if (!n) return; const at = folderOf(n);
   const row = (v, ic, k) => `<button class="row ${at === (v === "inbox" ? null : v) ? "on" : ""}" value="${v}">${I(ic)}<span class="t">${esc(k)}</span>${at === (v === "inbox" ? null : v) ? I("check") : ""}</button>`;
-  const r = await dlg(`<form method="dialog"><h2>Move “${esc(titleOf(n))}”</h2><div class="d-rows">${row("inbox", "file", "Inbox")}${folders().map(f => row(f.id, "folder", f.name)).join("")}<button class="row mut" value="new">${I("plus")}<span class="t">New folder</span></button></div></form>`);
+  const r = await dlg(`<form method="dialog"><h2>Move “${esc(titleOf(n))}”</h2><div class="d-rows">${row("inbox", "file", "Inbox")}${tree().map(x => row(x.f.id, "folder", pathOf(x.f))).join("")}<button class="row mut" value="new">${I("plus")}<span class="t">New folder</span></button></div></form>`);
   if (!r) return;
   if (r === "new") { const f = await askFolder(); if (f) moveNote(id, f); return; }
   moveNote(id, r === "inbox" ? null : r);
 }
-async function askFolder() {
-  const r = await dlg(`<form method="dialog"><h2>New folder</h2><label>Name<input id="fName" type="text" autocomplete="off" placeholder="System design"></label><div class="acts"><button class="btn big" value="">Cancel</button><button class="btn pri big" value="ok">Create</button></div></form>`, "", d => $("#fName", d).value.trim());
-  return r.value === "ok" && r.data ? addFolder(r.data) : null;
+async function askFolder(parent) {
+  const r = await dlg(`<form method="dialog"><h2>${parent ? "New folder in " + esc(D.folders[parent].name) : "New folder"}</h2><label>Name<input id="fName" type="text" autocomplete="off" placeholder="System design"></label><div class="acts"><button class="btn big" value="">Cancel</button><button class="btn pri big" value="ok">Create</button></div></form>`, "", d => $("#fName", d).value.trim());
+  return r.value === "ok" && r.data ? addFolder(r.data, parent) : null;
 }
-function addFolder(name) { const t = Date.now(), f = { id: newId("f"), name: name.slice(0, 60), o: t, u: t, del: 0 }; D.folders[f.id] = f; ui.open[f.id] = 1; saveUi(); persist(); return f.id; }
+function addFolder(name, parent) { const t = Date.now(), f = { id: newId("f"), name: name.slice(0, 60), o: t, u: t, del: 0 }; if (parent) { f.p = parent; ui.open[parent] = 1; } D.folders[f.id] = f; ui.open[f.id] = 1; saveUi(); persist(); return f.id; }
 function sideInput(host, value, done) {
   host.outerHTML = `<input class="side-in" id="sideIn" type="text" value="${esc(value)}" placeholder="Folder name" autocomplete="off" aria-label="Folder name">`;
   const inp = $("#sideIn"); inp.focus(); inp.select(); let fin = false;
@@ -553,7 +581,7 @@ function aaHtml() {
   // a phone shows the four sizes as the letter A growing; a wide screen uses S M L XL
   const sizes = mob ? [["s", "A", 14, "Small"], ["m", "A", 16, "Medium"], ["l", "A", 18, "Large"], ["xl", "A", 21, "Extra large"]] : [["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]];
   const size = `<div class="seg">${sizes.map(([v, k, px, lab]) => `<button type="button" data-act="fs" data-v="${v}" aria-pressed="${ui.fs === v}"${px ? ` style="font-size:${px}px" aria-label="${lab}"` : ""}>${k}</button>`).join("")}</div>`;
-  const theme = `<div class="seg two">${[["parchment", "Parchment"], ["ink", "Dark ink"], ["paper", "Paper"], ["auto", "Auto"]].map(([v, k]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${k}</button>`).join("")}</div>`;
+  const theme = `<div class="seg two">${[["sand", "Sand"], ["parchment", "Parchment"], ["ink", "Dark ink"], ["paper", "Paper"], ["auto", "Auto"]].map(([v, k]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${k}</button>`).join("")}</div>`;
   return `<div class="aa-l">Text size</div>${size}<div class="aa-l">Theme</div>${theme}<div class="aa-f">Saved on this device only</div>`;
 }
 // A wide screen docks the panel beside the note; a phone shows it as a sheet.
@@ -563,13 +591,13 @@ function openAa() {
 }
 function closeAa() { const d = $("#aaDock"); if (d.hidden) return false; d.hidden = true; d.innerHTML = ""; $("#main").classList.remove("aa"); grow(); return true; }
 function applyUi() {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches, th = ui.theme === "auto" ? (dark ? "ink" : "parchment") : ui.theme;
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches, th = ui.theme === "auto" ? (dark ? "ink" : "sand") : ui.theme;
   document.documentElement.dataset.theme = th;
   const px = (isMob() ? { s: 16, m: 17, l: 19, xl: 21 } : { s: 14, m: 16, l: 18, xl: 20 })[ui.fs] || 16;
   document.documentElement.style.setProperty("--fs", px + "px");
   $("#nTake").placeholder = isMob() ? "One-line takeaway" : "One-line takeaway, fill in whenever";
   grow();
-  const mt = $('meta[name="theme-color"]'); if (mt) mt.content = th === "ink" ? "#1F1F1F" : "#FFFFFF";
+  const mt = $('meta[name="theme-color"]'); if (mt) mt.content = th === "ink" ? "#1F1F1F" : th === "sand" ? "#EFE8E0" : "#FFFFFF";
 }
 
 /* ---------- screens ---------- */
@@ -618,7 +646,7 @@ function takeState() { const n = D.notes[cur]; document.body.classList.toggle("t
 function grow() { ["#nTitle", "#nTake"].forEach(q => { const e = $(q); if (!e.offsetParent) return; e.style.height = "auto"; e.style.height = e.scrollHeight + "px"; }); }
 function renderTags() {
   const n = D.notes[cur]; if (!n) return;
-  $("#nTags").innerHTML = (n.tags || []).map(t => `<span class="chip"><a href="#/tag/${enc(t)}">${esc(t)}</a><button class="x" type="button" data-act="tag-rm" data-v="${esc(t)}" aria-label="Remove tag ${esc(t)}">${I("x")}</button></span>`).join("") + `<button class="chip add" type="button" data-act="tag-add">+ tag</button><span class="n-state" aria-hidden="true">${esc(stateTxt)}</span>`;
+  $("#nTags").innerHTML = (n.tags || []).map(t => `<span class="chip ${tagCol(t) ? "fc" : ""}"${tagCol(t) ? ` style="${fcCss(tagCol(t))}"` : ""}><a href="#/tag/${enc(t)}">${esc(t)}</a><button class="x" type="button" data-act="tag-rm" data-v="${esc(t)}" aria-label="Remove tag ${esc(t)}">${I("x")}</button></span>`).join("") + `<button class="chip add" type="button" data-act="tag-add">+ tag</button><span class="n-state" aria-hidden="true">${esc(stateTxt)}</span>`;
   blankState();
 }
 // On a phone a blank note shows Aa in its header; a written one shows Saved and the menu.
@@ -634,9 +662,9 @@ function renderStrip() {
   } else h += `<button class="s-day" data-act="setup" type="button">Set up habits</button>`;
   $("#strip").innerHTML = h + `<span class="s-gap"></span>${syncBtn()}<button class="s-aa" data-act="aa" type="button" aria-label="Text size and theme">Aa</button>`;
 }
-function noteRow(n, cls, filed) {
+function noteRow(n, cls, filed, depth) {
   const mob = isMob(), sel = screen === "note" && cur === n.id, take = n.take || (filed ? "No takeaway yet" : "");
-  const row = `<a class="row ${cls || ""} ${sel ? "sel" : ""}" href="#/n/${n.id}" data-n="${n.id}" draggable="${!mob}"><span class="t">${esc(titleOf(n))}${mob && take ? `<span class="t2">${esc(take)}</span>` : ""}</span>${mob && !filed ? `<span class="n">${when(n.u)}</span>` : ""}</a>`;
+  const row = `<a class="row ${cls || ""} ${sel ? "sel" : ""}"${depth != null ? ` style="--d:${depth}"` : ""} href="#/n/${n.id}" data-n="${n.id}" draggable="${!mob}"><span class="t">${esc(titleOf(n))}${mob && take ? `<span class="t2">${esc(take)}</span>` : ""}</span>${mob && !filed ? `<span class="n">${when(n.u)}</span>` : ""}</a>`;
   return mob ? `<div class="sw"><div class="sw-acts"><button type="button" class="a-move" data-act="move" data-id="${n.id}">Move</button><button type="button" class="a-trash" data-act="trash" data-id="${n.id}">Trash</button></div>${row}</div>` : row;
 }
 function renderSide() {
@@ -644,18 +672,26 @@ function renderSide() {
   const mob = isMob(), inbox = inFolder(null), tags = tagCounts(), tr = Object.values(D.notes).filter(n => n.del && !n.gone).length;
   let h = mob ? `<div class="m-head"><h1>Notes</h1>${syncBtn()}</div>` : `<button class="newnote" data-act="new" type="button"><span>${I("plus")}New note</span><kbd>⌥N</kbd></button>`;
   h += `<div class="cap" data-drop="inbox">Inbox · not filed yet</div>` + (inbox.length ? inbox.map(n => noteRow(n)).join("") : mob ? `<div class="sub" style="padding:11px 0;font-size:14px">Nothing waiting. Tap + to write.</div>` : "");
-  h += `<div class="cap">Folders</div>` + folders().map(f => {
-    const ns = inFolder(f.id), open = !!ui.open[f.id];
-    if (mob) return `<a class="row" href="#/f/${f.id}">${I("folder")}<span class="t">${esc(f.name)}</span><span class="n">${ns.length}${I("chevR")}</span></a>`;
-    return `<div class="row fold ${open ? "open" : ""}" data-drop="${f.id}" data-id="${f.id}"><button class="fold-b" type="button" data-act="fold" data-id="${f.id}" aria-expanded="${open}">${I(open ? "chevD" : "chevR")}<span class="t">${esc(f.name)}</span></button><button class="more" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button><span class="n">${ns.length}</span></div>` + (open ? ns.map(n => noteRow(n, "in")).join("") : "");
-  }).join("") + (mob ? "" : `<button class="row mut" type="button" data-act="newfolder">${I("plus")}<span class="t">New folder</span></button>`);
+  // folders open and close like an accordion; an open one shows its folders first, then its notes
+  const frow = (f, d, v) => {
+    const open = !!ui.open[f.id], n = under(f.id), own = d === 0 || f.c != null, inner = d > 0 && own, vv = inner ? 0 : v;
+    if (mob) return `<a class="row fc" style="${fcCss(fcOf(f))}" href="#/f/${f.id}">${I("folder")}<span class="t">${esc(f.name)}</span><span class="n">${n}${I("chevR")}</span></a>`;
+    return `<div class="fg ${own ? "own" : ""}" style="${own ? fcCss(fcOf(f)) : ""}${inner ? `;margin-left:${22 + (v - 1) * 14}px` : ""}"><div class="row fold ${open ? "open" : ""}" style="--d:${vv}" data-drop="${f.id}" data-id="${f.id}"><button class="fold-b" type="button" data-act="fold" data-id="${f.id}" aria-expanded="${open}">${I(open ? "chevD" : "chevR")}<span class="t">${esc(f.name)}</span></button><button class="more" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button><span class="n">${n}</span></div>` + (open && d < 8 ? `<div class="fg-in" style="--d:${vv}">` + kids(f.id).map(k => frow(k, d + 1, vv + 1)).join("") + inFolder(f.id).map(x => noteRow(x, "in", false, vv)).join("") + `</div>` : "") + `</div>`;
+  };
+  h += `<div class="cap">Folders</div>` + kids(null).map(f => frow(f, 0, 0)).join("") + (mob ? "" : `<button class="row mut" type="button" data-act="newfolder">${I("plus")}<span class="t">New folder</span></button>`);
+  if (!mob) h += `<div class="side-end">`;   // Tags and Trash sit at the bottom of a wide screen's list
   // a long tag list starts folded on a wide screen; the choice is kept once made
   const tOpen = mob || (ui.tags == null ? tags.length <= 3 : !!ui.tags) || (screen === "list" && listSel && listSel.t === "tag");
-  if (tags.length) h += (mob ? `<div class="cap">Tags</div>` : `<button class="cap" type="button" data-act="tags" aria-expanded="${tOpen}">${I(tOpen ? "chevD" : "chevR")}Tags${tOpen ? "" : `<span class="n">${tags.length}</span>`}</button>`) + (!tOpen ? "" : tags.map(([t, n]) => `<a class="row ${screen === "list" && listSel && listSel.t === "tag" && listSel.v === t ? "sel" : ""}" href="#/tag/${enc(t)}">${I("tag")}<span class="t">${esc(t)}</span><span class="n">${n}</span></a>`).join(""));
+  if (tags.length) h += (mob ? `<div class="cap">Tags</div>` : `<button class="cap" type="button" data-act="tags" aria-expanded="${tOpen}">${I(tOpen ? "chevD" : "chevR")}Tags${tOpen ? "" : `<span class="n">${tags.length}</span>`}</button>`) + (!tOpen ? "" : tags.map(([t, n]) => `<a class="row ${screen === "list" && listSel && listSel.t === "tag" && listSel.v === t ? "sel" : ""} ${tagCol(t) ? "fc" : ""}"${tagCol(t) ? ` style="${fcCss(tagCol(t))}"` : ""} href="#/tag/${enc(t)}">${I("tag")}<span class="t">${esc(t)}</span><span class="n">${n}</span></a>`).join(""));
   h += `<a class="row mut ${screen === "list" && listSel && listSel.t === "trash" ? "sel" : ""}" href="#/trash" data-drop="trash">${I("trash")}<span class="t">Trash</span>${tr ? `<span class="n">${tr}</span>` : ""}</a>`;
-  $("#side").innerHTML = h;
+  $("#side").innerHTML = h + (mob ? "" : `</div>`);
+}
+function renderPath() {
+  const n = D.notes[cur], out = []; if (n) for (let f = folderOf(n), i = 0; f && i < 8; f = parentOf(D.folders[f]), i++) out.unshift(`<a href="#/f/${f}">${esc(D.folders[f].name)}</a>`);
+  $("#nPath").innerHTML = out.join("<span>/</span>");
 }
 function renderMain() {
+  if (screen === "note") renderPath();
   $("#noteP").hidden = screen !== "note"; $("#listP").hidden = screen !== "list"; $("#todayP").hidden = screen !== "today"; $("#setupP").hidden = screen !== "setup";
   if (screen === "list") renderList(); else if (screen === "today") renderToday(); else if (screen === "setup") renderSetup();
 }
@@ -665,10 +701,10 @@ function renderList() {
   let h = back;
   if (s.t === "tag") {
     const ns = live().filter(n => (n.tags || []).includes(s.v)).sort((a, b) => b.u - a.u);
-    h += `<h1>${I("tag")}${mob ? "" : "Tagged "}${esc(s.v)}</h1>` + (ns.length ? ns.map(n => lrow(n, folderOf(n) ? D.folders[n.folder].name : "Inbox")).join("") : `<p class="empty">No notes carry this tag now.</p>`);
+    h += `<h1>${I("tag")}<span style="flex:1">${mob ? "" : "Tagged "}${esc(s.v)}</span><button class="icb" type="button" data-act="tag-menu" data-v="${esc(s.v)}" aria-label="Tag colour">${I("dots")}</button></h1>` + (ns.length ? ns.map(n => lrow(n, folderOf(n) ? D.folders[n.folder].name : "Inbox")).join("") : `<p class="empty">No notes carry this tag now.</p>`);
   } else if (s.t === "folder") {
-    const f = D.folders[s.v], ns = inFolder(s.v);
-    h += `<h1><span style="flex:1">${esc(f.name)}</span><button class="icb" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button></h1>` + (ns.length ? (mob ? ns.map(n => noteRow(n, "", true)).join("") : ns.map(n => lrow(n)).join("")) : `<p class="empty">Nothing filed here yet. Move a note in from the Inbox.</p>`);
+    const f = D.folders[s.v], ns = inFolder(s.v), sub = kids(s.v);
+    h += `<h1><span style="flex:1">${esc(f.name)}</span><button class="icb" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button></h1>` + sub.map(k => `<a class="row fc sub" style="${fcCss(fcOf(k))}" href="#/f/${k.id}">${I("folder")}<span class="t">${esc(k.name)}</span><span class="n">${under(k.id)}${I("chevR")}</span></a>`).join("") + (ns.length ? (mob ? ns.map(n => noteRow(n, "", true)).join("") : ns.map(n => lrow(n)).join("")) : sub.length ? "" : `<p class="empty">Nothing filed here yet. Move a note in from the Inbox.</p>`);
   } else {
     const ns = Object.values(D.notes).filter(n => n.del && !n.gone).sort((a, b) => b.del - a.del);
     h += `<h1>Trash</h1><p class="sub" style="margin:0 0 4px">Notes stay here for 30 days.</p>` + (ns.length ? ns.map(n => `<div class="lrow"><span class="t"><b>${esc(titleOf(n))}</b><span>${esc(n.take || firstLine(n.body) || "")}</span></span><button class="btn" type="button" data-act="restore" data-id="${n.id}">Restore</button><button class="btn danger" type="button" data-act="purge" data-id="${n.id}">Delete</button></div>`).join("") : `<p class="empty">Trash is empty.</p>`);
@@ -748,9 +784,19 @@ document.addEventListener("click", async e => {
     case "tags": { const o = $('.cap[data-act="tags"]').getAttribute("aria-expanded") === "true"; ui.tags = o ? 0 : 1; saveUi(); if (o && screen === "list" && listSel && listSel.t === "tag") { go(""); break; } renderSide(); const again = $('.cap[data-act="tags"]'); if (again) again.focus({ preventScroll: true }); break; }
     case "fold": ui.open[id] = ui.open[id] ? 0 : 1; saveUi(); renderSide(); { const again = $(`.fold-b[data-id="${id}"]`); if (again) again.focus({ preventScroll: true }); } break;
     case "newfolder": sideInput(b, "", v => addFolder(v)); break;
-    case "folder-menu": { e.stopPropagation(); const r = await menu(b, [{ v: "ren", ic: "pencil", k: "Rename" }, { v: "del", ic: "trash", k: "Delete folder", dng: 1 }]); const f = D.folders[id]; if (!f) break;
+    case "tag-menu": { const t = b.dataset.v, r = await menu(b, [{ col: tagCol(t), none: "Default blue" }]); const c = pickCol(r); if (c == null && r !== "none") break;
+      if (!D.tagc) D.tagc = {}; D.tagc[t] = { c: c, u: Date.now() }; persist(); renderAll(); if (cur && D.notes[cur]) renderTags(); break; }
+    case "folder-menu": { e.stopPropagation(); const f0 = D.folders[id]; if (!f0) break;
+      const r = await menu(b, [{ col: fcOf(f0) }, { v: "ren", ic: "pencil", k: "Rename" }, ...(depthOf(f0) < MAXD ? [{ v: "sub", ic: "plus", k: "New folder inside" }] : []), { v: "del", ic: "trash", k: "Delete folder", dng: 1 }]); const f = D.folders[id]; if (!f) break;
+      if (pickCol(r) != null) { f.c = pickCol(r); f.u = Date.now(); persist(); renderAll(); break; }
+      if (r === "sub") { await askFolder(id); renderAll(); break; }
       if (r === "ren") { const host = $(`.fold[data-id="${id}"]`); if (host) sideInput(host, f.name, v => { f.name = v.slice(0, 60); f.u = Date.now(); persist(); }); else { const q = await dlg(`<form method="dialog"><h2>Rename folder</h2><label>Name<input id="fName" type="text" value="${esc(f.name)}" autocomplete="off"></label><div class="acts"><button class="btn big" value="">Cancel</button><button class="btn pri big" value="ok">Save</button></div></form>`, "", d => $("#fName", d).value.trim()); if (q.value === "ok" && q.data) { f.name = q.data.slice(0, 60); f.u = Date.now(); persist(); renderAll(); } } }
-      else if (r === "del") { f.del = Date.now(); f.u = f.del; persist(); if (screen === "list" && listSel && listSel.v === id) go(""); else renderAll(); toast("Folder deleted. Its notes are in the Inbox.", () => { f.del = 0; f.u = Date.now(); persist(); renderAll(); }); }
+      else if (r === "del") {
+        // the folders inside it move up one level; Undo puts them back
+        const ks = kids(id), up = parentOf(f); f.del = Date.now(); f.u = f.del; ks.forEach(k => { if (up) k.p = up; else delete k.p; k.u = f.del; });
+        persist(); if (screen === "list" && listSel && listSel.v === id) go(""); else renderAll();
+        toast("Folder deleted. Its notes are in the Inbox.", () => { f.del = 0; f.u = Date.now(); ks.forEach(k => { k.p = id; k.u = f.u; }); persist(); renderAll(); });
+      }
       break; }
     case "note-menu": { const r = await menu(b, [{ v: "move", ic: "move", k: "Move to…" }, { v: "tag", ic: "tag", k: "Add tag" }, ...(isMob() ? [{ v: "aa", ic: "type", k: "Text size and theme" }] : []), { v: "trash", ic: "trash", k: "Move to Trash", dng: 1 }]); if (r === "move") moveDlg(cur); else if (r === "tag") { const t = $('[data-act="tag-add"]'); if (t) t.click(); } else if (r === "aa") openAa(); else if (r === "trash") trashNote(cur); break; }
     case "move": e.preventDefault(); closeSwipe(); moveDlg(id); break;

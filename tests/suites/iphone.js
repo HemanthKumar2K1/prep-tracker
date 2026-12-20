@@ -92,7 +92,7 @@ async page => {
   check('the list header has the title and the sync state only', (await ev(() => document.querySelector('#side .m-head').innerText.replace(/\s+/g, ' ').trim())) === 'Notes Sync off');
   await P.tap('#side .sw .row, #side a[href^="#/f/"]'); await wait(300); if ((await scr()) === 'list') { await P.tap('#listP .sw .row'); await wait(300); }
   await P.tap('#nMenu'); await wait(200); await P.tap('#dlg button[value="aa"]'); await wait(300);
-  check('Aa opens a sheet with size and theme', await ev(() => document.querySelector('#dlg').open && document.querySelectorAll('#dlg .seg button').length === 8 && [...document.querySelectorAll('#dlg .seg:not(.two) button')].map(b => b.textContent + ':' + b.getAttribute('aria-label')).join() === 'A:Small,A:Medium,A:Large,A:Extra large'));
+  check('Aa opens a sheet with size and theme', await ev(() => document.querySelector('#dlg').open && document.querySelectorAll('#dlg .seg button').length === 9 && [...document.querySelectorAll('#dlg .seg:not(.two) button')].map(b => b.textContent + ':' + b.getAttribute('aria-label')).join() === 'A:Small,A:Medium,A:Large,A:Extra large'));
   await P.tap('#dlg [data-act="fs"][data-v="xl"]'); await P.tap('#dlg [data-act="theme"][data-v="ink"]'); await wait(200);
   check('size and theme apply at once', (await ev(() => getComputedStyle(document.documentElement).getPropertyValue('--fs').trim())) === '21px' && (await ev(() => document.documentElement.dataset.theme)) === 'ink' && (await ev(() => document.querySelector('#dlg [data-v="xl"]').getAttribute('aria-pressed'))) === 'true');
   await P.keyboard.press('Escape'); await wait(200);

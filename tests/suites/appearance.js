@@ -22,15 +22,18 @@ async page => {
   const DARK = 'rgb(11, 11, 11) | rgb(25, 25, 25) | rgb(31, 31, 31) | rgb(239, 239, 239) | rgb(156, 156, 156) | rgb(135, 135, 135) | rgb(239, 239, 239) | rgb(25, 25, 25) | rgb(24, 41, 26) | rgb(83, 197, 86) | rgb(16, 161, 34) | rgb(43, 37, 25) | rgb(228, 156, 6) | rgb(64, 32, 32) | rgb(244, 144, 144) | rgb(99, 38, 39) | rgb(220, 60, 61) | rgb(26, 37, 49) | rgb(106, 171, 241)';
   try {
   await P.keyboard.type('Sizes'); await P.keyboard.press('Enter'); await P.keyboard.type('Some text'); await wait(500);
-  check('follows the system by default: a light system gives the light look, medium text', (await ev(() => document.documentElement.dataset.theme)) === 'parchment' && (await px('.prose')) === '16px' && (await ev(() => ui.theme)) === 'auto');
-  check('light colours are the reference\'s, value for value', (await tok(NAMES)) === LIGHT, await tok(NAMES));
+  check('follows the system by default: a light system gives the light look, medium text', (await ev(() => document.documentElement.dataset.theme)) === 'sand' && (await px('.prose')) === '16px' && (await ev(() => ui.theme)) === 'auto');
+  check('Sand, the light default: a warm ground, the same greens, reds and blues', (await tok(NAMES)) === 'rgb(227, 217, 207) | rgb(232, 223, 214) | rgb(239, 232, 224) | rgb(26, 26, 26) | rgb(92, 85, 78) | rgb(107, 99, 91) | rgb(25, 25, 25) | rgb(255, 255, 255) | rgb(222, 242, 224) | rgb(0, 108, 16) | rgb(16, 161, 34) | rgb(255, 246, 227) | rgb(137, 89, 2) | rgb(251, 232, 232) | rgb(164, 37, 40) | rgb(244, 194, 194) | rgb(200, 56, 57) | rgb(229, 239, 251) | rgb(23, 87, 172)', await tok(NAMES));
+  await ev(() => { ui.theme = 'parchment'; applyUi(); });
+  check('Parchment keeps the reference\'s light colours, value for value', (await tok(NAMES)) === LIGHT, await tok(NAMES));
+  await ev(() => { ui.theme = 'auto'; applyUi(); });
   check('hairlines and washes are the reference\'s see-through blacks', (await tok(['--border', '--border-strong', '--border-stronger', '--bg-neutral', '--fill-ghost-selected'])) === 'rgba(11, 11, 11, 0.1) | rgba(11, 11, 11, 0.2) | rgba(11, 11, 11, 0.4) | rgba(11, 11, 11, 0.05) | rgba(0, 0, 0, 0.1)');
   check('the system font, as the reference renders', /^ui-sans-serif, system-ui/.test(await ev(() => getComputedStyle(document.body).fontFamily)) && /SF Mono/.test(await ev(() => getComputedStyle(document.documentElement).getPropertyValue('--font-mono'))));
   const heavy = await ev(() => [...new Set([...document.querySelectorAll('#strip *, #side *, #noteP *')].filter(e => !['400', '500'].includes(getComputedStyle(e).fontWeight)).map(e => e.tagName + '.' + e.className + ':' + getComputedStyle(e).fontWeight))].join(' '));
   check('two weights only: regular and 500', heavy === '', heavy);
 
   await P.click('#strip .s-aa'); await wait(150);
-  check('Aa docks a panel beside the note: four sizes, four themes', await ev(() => { const d = document.querySelector('#aaDock'), r = d.getBoundingClientRect(); return !d.hidden && r.width === 230 && Math.round(r.right) === innerWidth && [...d.querySelectorAll('.seg button')].map(b => b.textContent).join() === 'S,M,L,XL,Parchment,Dark ink,Paper,Auto' && d.innerText.replace(/\s+/g, ' ').trim() === 'Text size S M L XL Theme Parchment Dark ink Paper Auto Saved on this device only'; }));
+  check('Aa docks a panel beside the note: four sizes, five themes', await ev(() => { const d = document.querySelector('#aaDock'), r = d.getBoundingClientRect(); return !d.hidden && r.width === 230 && Math.round(r.right) === innerWidth && [...d.querySelectorAll('.seg button')].map(b => b.textContent).join() === 'S,M,L,XL,Sand,Parchment,Dark ink,Paper,Auto' && d.innerText.replace(/\s+/g, ' ').trim() === 'Text size S M L XL Theme Sand Parchment Dark ink Paper Auto Saved on this device only'; }));
   check('the note makes room for the panel instead of sitting under it', await ev(() => document.querySelector('#noteP').getBoundingClientRect().right <= document.querySelector('#aaDock').getBoundingClientRect().left + 0.5));
   const strip = await px('#strip');
   for (const [v, want] of [['s', '14px'], ['l', '18px'], ['xl', '20px'], ['m', '16px']]) {
@@ -55,7 +58,7 @@ async page => {
   check('Dark ink uses the reference\'s dark colours, value for value', (await tok(NAMES)) === DARK, await tok(NAMES));
   check('Dark ink: list on #191919, note on #1F1F1F, browser bar follows', await ev(() => getComputedStyle(document.querySelector('#aaDock')).backgroundColor === 'rgb(25, 25, 25)' && getComputedStyle(document.querySelector('#main')).backgroundColor === 'rgb(31, 31, 31)' && document.querySelector('meta[name="theme-color"]').content === '#1F1F1F'));
   await P.click('#aaDock [data-act="theme"][data-v="auto"]'); await wait(80);
-  check('Auto follows a light system', (await ev(() => document.documentElement.dataset.theme)) === 'parchment');
+  check('Auto follows a light system', (await ev(() => document.documentElement.dataset.theme)) === 'sand');
   await P.emulateMedia({ colorScheme: 'dark' }); await wait(150);
   check('Auto follows a dark system, without a reload', (await ev(() => document.documentElement.dataset.theme)) === 'ink');
   await P.keyboard.press('Escape'); await wait(100);
