@@ -51,7 +51,7 @@ let ui = Object.assign({ theme: "auto", fs: "m", open: {}, seen: "", last: "", n
 if (!ui.v6) { ui.v6 = 1; if (ui.theme === "parchment") ui.theme = "auto"; }   // once: the old default becomes "follow the system"
 let SY = lsGet(LSSY, {});     // note id → the "u" it had when last synced; tells a both-sides edit from a plain newer copy
 let rev = 0;                  // counts local changes, so a save that finishes late knows more is waiting
-let screen = "home", cur = null, listSel = null, setupMode = null, focusTitle = false;
+let screen = "home", drawn = false, cur = null, listSel = null, setupMode = null, focusTitle = false;
 const saveUi = () => lsSet(LSUI, ui);
 let persistT = null;
 function persist() { rev++; clearTimeout(persistT); persistT = null; if (!lsSet(LS, D)) toast("This browser's storage is full. Connect sync or free some space."); scheduleSync(2500); }
@@ -592,7 +592,7 @@ function route() {
     if (id) { history.replaceState(null, "", "#/n/" + id); return route(); }
     return newNote();
   }
-  screen = r.s; listSel = r.sel || null; document.body.dataset.screen = screen;
+  const from = screen; screen = r.s; listSel = r.sel || null; document.body.dataset.screen = screen;
   $("#side").setAttribute("role", isMob() && screen === "home" ? "main" : "complementary");   // on a phone the list is its screen's main content
   if (screen !== "note") { document.body.classList.remove("focus", "note-blank"); $("#fmt").classList.remove("on"); closeAa(); }
   if (screen === "today") { ui.seen = today(); saveUi(); }
@@ -600,6 +600,9 @@ function route() {
   if (screen !== "setup") $("#setupP").innerHTML = "";
   if (screen === "note") openNote(r.id);
   renderAll(); grow();
+  // a short fade when the screen changes (not on the first draw, and not between two notes)
+  if (drawn && from !== screen) { const e = $({ note: "#noteP", list: "#listP", today: "#todayP", setup: "#setupP", home: "#side" }[screen]); if (e) { e.classList.remove("enter"); void e.offsetWidth; e.classList.add("enter"); } }
+  drawn = true;
   if (screen === "note" && focusTitle) { focusTitle = false; const t = $("#nTitle"); if (!isMob() || !t.value) t.focus(); }
 }
 function openNote(id, force) {
@@ -676,7 +679,7 @@ function renderToday() {
   const c = chain(), td = today(); if (!c) return;
   const mob = isMob(), l = hlist(td), d = D.days[td] || { t: {}, w: 0 }, open = l.filter(h => !ticked(td, h.id)), nxt = open.slice().sort((a, b) => (a.by ? mins(a.by) : 1e9) - (b.by ? mins(b.by) : 1e9))[0], left = nxt ? [nxt, ...open.filter(h => h !== nxt)] : [], all = !left.length, hit = all && c.day === c.target;
   const many = l.length === 1 ? "habit" : NUM[l.length] || l.length;
-  let sq = ""; for (let i = 1; i <= c.target; i++) { const m = c.marks[i - 1]; sq += i < c.day ? `<i class="${m}">${m === "miss" ? "×" : i}</i>` : i === c.day ? `<i class="${all ? "done" : "today"}">${i}</i>` : `<i>${i}</i>`; }
+  let sq = ""; for (let i = 1; i <= c.target; i++) { const m = c.marks[i - 1]; sq += i < c.day ? `<i class="${m}">${m === "miss" ? "×" : i}</i>` : i === c.day ? `<i data-t class="${all ? "done" : "today"}">${i}</i>` : `<i>${i}</i>`; }
   const hrow = (h, next, last) => {
     const ok = ticked(td, h.id), late = !ok && isLate(h), by = h.by ? short(h.by) : "";
     // a self-ticking habit shows its progress once something is written, its time before that
@@ -736,7 +739,7 @@ document.addEventListener("click", async e => {
     case "today": go("#/today"); break;
     case "notes": go(""); break;
     case "setup": setupMode = { cost: false }; go("#/setup"); break;
-    case "tick": tick(id); break;
+    case "tick": tick(id); if (ticked(today(), id)) document.querySelectorAll(`.hb[data-id="${id}"] .bx, .s-h[data-id="${id}"] .ic, .chain i[data-t].done`).forEach(e => e.classList.add("pop")); break;
     case "sync": syncDlg(); break;
     case "aa": if (isMob() || !closeAa()) openAa(); break;
     case "fs": ui.fs = b.dataset.v; saveUi(); applyUi(); $("#aaBox").innerHTML = aaHtml(); break;
