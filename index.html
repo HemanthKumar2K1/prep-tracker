@@ -140,7 +140,8 @@ button.cap:hover{color:var(--text-primary)}
 .n-path{font-size:12px;color:var(--text-muted);margin:-6px 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;cursor:default}
 .n-path:empty{display:none}
 .n-path a{border-radius:4px;padding:0 3px;margin:0 -3px;display:inline-flex;align-items:center;min-height:24px}
-@media (max-width:699px){.n-path{display:none}}
+/* a phone shows the path as plain words: the header's back button is the way out */
+@media (max-width:699px){.n-path{font-size:calc(12*var(--u));margin:0 0 calc(2*var(--u))}}
 .n-path a:hover{color:var(--text-primary);background:var(--fill-ghost-hover)}
 /* A folder and all it holds sit on one block of the folder's colour (--fc): a soft tint, so the list does not pull the eye
    from the note. Only the block you are in shows the colour in full, with text that reads on it (--ft).
@@ -343,9 +344,13 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 .fc-line{border-top:.5px solid var(--border);margin:4px 0}
 .fc-line:last-child{display:none}
 .chip.fc{background:var(--fc);color:var(--ft)}
-.row.fc>.ic:first-child{background:var(--fc);color:var(--ft);border-radius:4px;box-shadow:0 0 0 3px var(--fc)}
-.lp .row.sub{padding:8px 0;font-size:14px;color:var(--text-primary);border-bottom:.5px solid var(--border);border-radius:0;gap:10px}
-.lp .row.sub .n{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text-muted);font-size:12px}
+/* a coloured folder or tag in a list: its icon sits on the same soft tint as a folder block */
+.row.fc>.ic:first-child{--tint:color-mix(in srgb,var(--fc) 40%,var(--surface-2));background:var(--tint);border-radius:4px;box-shadow:0 0 0 3px var(--tint)}
+@media (min-width:700px){
+  .lp .row.sub{padding:8px 0;font-size:14px;color:var(--text-primary);border-bottom:.5px solid var(--border);border-radius:0;gap:10px}
+  .lp .row.sub .n{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text-muted);font-size:12px}
+}
+@media (max-width:699px){.lp h1+.row.sub{margin-top:calc(6*var(--u))}}
 @media (max-width:699px){.fc-pick{grid-template-columns:repeat(6,44px);gap:8px;justify-content:space-between;padding:12px 0}.fc-pick .fc-sw{width:44px;height:44px}.fc-line{display:none}}
 #slash .row.on{background:var(--fill-ghost-selected);color:var(--text-primary)}
 #slash{max-height:260px;overflow:auto}
@@ -565,6 +570,6 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script src="vendor/editor.js?v=3.35.2"></script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

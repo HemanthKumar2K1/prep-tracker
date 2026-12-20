@@ -691,7 +691,7 @@ function renderSide() {
   $("#side").innerHTML = h + (mob ? "" : `</div>`);
 }
 function renderPath() {
-  const n = D.notes[cur], out = []; if (n) for (let f = folderOf(n), i = 0; f && i < 8; f = parentOf(D.folders[f]), i++) out.unshift(`<a href="#/f/${f}">${esc(D.folders[f].name)}</a>`);
+  const n = D.notes[cur], out = []; if (n) for (let f = folderOf(n), i = 0; f && i < 8; f = parentOf(D.folders[f]), i++) out.unshift(isMob() ? `<span>${esc(D.folders[f].name)}</span>` : `<a href="#/f/${f}">${esc(D.folders[f].name)}</a>`);
   $("#nPath").innerHTML = out.join("<span>/</span>");
 }
 function renderMain() {
@@ -757,7 +757,7 @@ function renderSetup() {
     <div class="su-grid heads"><span class="hd">Habit</span><span class="hd">By</span><span class="hd">Where</span><span class="hd">Bad-day minimum</span></div>
     ${rows.map((r, i) => `<div class="su-grid su-row"><input class="nm" type="text" value="${esc(r.name || "")}" placeholder="${ph[i][0]}" aria-label="Habit ${i + 1}" autocomplete="off"><input class="by" type="text" inputmode="numeric" value="${esc(short(r.by))}" placeholder="${ph[i][1]}" aria-label="Habit ${i + 1}: by what time" autocomplete="off"><input class="wh" type="text" value="${esc(r.where || "")}" placeholder="${ph[i][2]}" aria-label="Habit ${i + 1}: where" autocomplete="off"><input class="mn" type="text" value="${esc(r.min || "")}" placeholder="${ph[i][3]}" aria-label="Habit ${i + 1}: bad-day minimum" title="Written as 3 lines, the habit ticks itself once you have written that many lines in your notes that day" autocomplete="off"></div>`).join("")}
     <div class="err" id="suErr"></div>
-    <div class="su-foot"><button class="btn pri" type="button" data-act="setup-save">${first ? "Start day 1" : "Save and start day 1"}</button><span class="sub">${mob ? "Day ends 03:00" : "Day ends 03:00 · editing later restarts the chain"}</span>${first ? "" : `<button class="r" type="button" data-act="setup-cancel">Cancel</button>`}</div></div>`;
+    <div class="su-foot"><button class="btn pri" type="button" data-act="setup-save">${first ? "Start day 1" : "Save and start day 1"}</button><span class="sub">${mob ? "Day ends 03:00" : "Day ends 03:00 · editing later restarts the chain"}</span><button class="r" type="button" data-act="setup-cancel">${first ? "Not now, open notes" : "Cancel"}</button></div></div>`;
 }
 function renderBar() {
   const td = today(), left = D.habits ? hlist(td).filter(h => !ticked(td, h.id)).length : 0, hab = screen === "today" || screen === "setup";
