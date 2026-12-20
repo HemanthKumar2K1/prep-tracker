@@ -142,10 +142,12 @@ button.cap:hover{color:var(--text-primary)}
 .n-path a{border-radius:4px;padding:0 3px;margin:0 -3px;display:inline-flex;align-items:center;min-height:24px}
 @media (max-width:699px){.n-path{display:none}}
 .n-path a:hover{color:var(--text-primary);background:var(--fill-ghost-hover)}
-/* A folder and all it holds sit on one block of the folder's colour (--fc) with text that reads on it (--ft).
+/* A folder and all it holds sit on one block of the folder's colour (--fc): a soft tint, so the list does not pull the eye
+   from the note. Only the block you are in shows the colour in full, with text that reads on it (--ft).
    A folder inside with a colour of its own is a block within the block. */
 .fg{border-radius:var(--radius);margin-top:2px}
-.fg.own{background:var(--fc);color:var(--ft)}
+.fg.own{background:color-mix(in srgb,var(--fc) 40%,var(--surface-1));color:var(--text-primary)}
+.fg.own.cur{background:var(--fc);color:var(--ft)}
 .fg .fg.own{margin-top:2px;margin-bottom:2px;margin-right:4px}
 .fg .row,.fg .row .n,.fg .row .more{color:inherit}
 .fg .row .n{opacity:.75}
@@ -563,6 +565,6 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script src="vendor/editor.js?v=3.35.2"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
