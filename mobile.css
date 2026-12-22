@@ -1,0 +1,152 @@
+/* ---------- the phone view: an iOS-style look (asked for by the owner) ----------
+   Loaded only under 700px (media on its <link>), so a wide screen never sees any of this.
+   It sits after the inline styles and wins over their phone rules: grouped lists on rounded cards,
+   large titles, a tab bar, tinted navigation buttons and action sheets with a Cancel button.
+   The theme colours still come from the theme tokens; only the grouped ground and card are added here. */
+:root{--g-bg:#F2F2F7;--g-card:#FFFFFF;--g-sep:rgba(60,60,67,.2);--g-fill:rgba(118,118,128,.12);--g-bar:rgba(248,248,248,.94);--tint:var(--text-accent)}
+html[data-theme="sand"]{--g-bg:#E8DFD6;--g-card:#F7F2EC;--g-sep:rgba(60,45,30,.16);--g-fill:rgba(120,100,80,.14);--g-bar:rgba(240,233,225,.94)}
+html[data-theme="night"]{--g-bg:#1D2125;--g-card:#282E34;--g-sep:rgba(255,255,255,.09);--g-fill:rgba(118,118,128,.24);--g-bar:rgba(29,33,37,.94)}
+html[data-theme="ink"]{--g-bg:#000000;--g-card:#1C1C1E;--g-sep:rgba(255,255,255,.1);--g-fill:rgba(118,118,128,.24);--g-bar:rgba(18,18,18,.94)}
+
+body{font-size:17px;-webkit-font-smoothing:antialiased;background:var(--g-bg)}
+.ic{width:22px;height:22px}
+
+/* large titles and the navigation bar */
+.m-head{display:block;padding:0}
+.m-nav{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:44px;padding:0 8px}
+.m-nav .icb{width:44px;height:44px;color:var(--tint);margin:0}
+.m-nav .icb .ic{width:24px;height:24px}
+.m-head .s-sync{border:0;background:none;color:var(--text-muted);font-size:15px;min-height:44px;padding:0 8px;margin:0}
+.m-head .s-sync .ic{width:18px;height:18px}
+.m-head h1,.lp h1,.t-head h1,.su h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em;margin:0;padding:0 16px;color:var(--text-primary)}
+.m-search{display:flex;align-items:center;gap:6px;height:44px;margin:4px 16px 0;padding:0 8px;width:calc(100% - 32px);position:relative;isolation:isolate;color:var(--text-muted);font-size:17px}
+.m-search::before{content:"";position:absolute;inset:4px 0;border-radius:10px;background:var(--g-fill);z-index:-1}   /* a 36px field inside a 44px tap area */
+.m-search .ic{width:18px;height:18px}
+
+/* the notes list: section headers and grouped cards */
+#side{padding:var(--safe-t) 0 24px;background:var(--g-bg)}
+#side .sec-b{overflow:visible;max-height:none}
+.cap{font-size:13px;line-height:18px;text-transform:uppercase;letter-spacing:.02em;color:var(--text-muted);padding:0 32px;margin:22px 0 7px}
+.sec-b,.grp{background:var(--g-card);border-radius:10px;margin:0 16px;overflow:hidden}
+.sec-b>.sub{padding:11px 16px!important}
+.row{min-height:44px;padding:11px 16px;border:0;border-radius:0;font-size:17px;line-height:22px;color:var(--text-primary);gap:12px;position:relative;background:none}
+.row .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t2{font-size:15px;line-height:20px;margin-top:1px}
+.row .n{font-size:15px;color:var(--text-muted);margin-left:auto;gap:2px}
+.row .n .ic{width:18px;height:18px;opacity:.6}
+.row .ic{width:22px;height:22px}
+.row.fc>.ic:first-child{color:var(--text-primary)}
+.row.mut,.row.mut .ic{color:var(--text-danger)}
+/* hairlines between rows start where the text starts, as in iOS */
+.sec-b>.row:not(:last-child)::after,.sec-b>.sw:not(:last-child) .row::after,.grp>.row:not(:last-child)::after,.grp>.sw:not(:last-child) .row::after,
+.grp>.lrow:not(:last-child)::after,.grp>.hb:not(:last-child)::after{content:"";position:absolute;left:16px;right:0;bottom:0;height:.5px;background:var(--g-sep)}
+.sec-b>.row.fc:not(:last-child)::after,.grp>.row.fc:not(:last-child)::after{left:50px}
+.sw .row{background:var(--g-card)}
+.sw-acts button{width:76px;font-size:15px;font-weight:500}
+.a-move{background:var(--tint);color:var(--g-card)}
+.a-trash{background:var(--fill-danger);color:#fff}
+
+/* the tab bar */
+#bar{margin:0;padding:6px 0 calc(4px + var(--safe-b));background:var(--g-bar);border-top:.5px solid var(--g-sep);justify-content:space-around;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+#bar .tb{min-width:80px;min-height:44px;font-size:10px;line-height:12px;font-weight:500;gap:3px;color:var(--text-muted)}
+#bar .tb .ic{width:26px;height:26px}
+#bar .tb.on{color:var(--tint)}
+#bar .bdg{top:0;bottom:auto;left:calc(50% + 8px);min-width:18px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:var(--fill-danger);color:#fff;font-size:12px;text-align:center}
+
+/* folder, tag and Trash screens */
+.lp{padding:var(--safe-t) 0 32px;background:var(--g-bg);min-height:100%}
+.lp .back,.nhead .back{display:inline-flex;align-items:center;gap:0;min-height:44px;padding:0 8px 0 4px;font-size:17px;color:var(--tint);width:max-content}
+.lp .back .ic,.nhead .back .ic{width:28px;height:28px;stroke-width:2.2}
+.lp h1{display:flex;align-items:center;gap:4px;margin:0 0 8px}
+.lp h1 .icb{width:44px;height:44px;margin:0;color:var(--tint)}
+.lp h1 .icb .ic{width:24px;height:24px}
+.lp h1>.ic{display:none}
+.lp h1 .btn{font-size:15px;min-height:36px;border-radius:18px;padding:0 14px}
+.lp>.sub{padding:0 16px;font-size:15px!important;margin:0 0 12px!important}
+.lp h1+.row.sub,.lp h1+.grp{margin-top:8px}
+.lrow{position:relative;padding:11px 16px;min-height:44px;border:0;gap:10px;font-size:17px}
+.lrow .t{min-width:0}
+.lrow .t b{font-weight:400;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .t span{font-size:15px;color:var(--text-muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .btn{font-size:15px;min-height:36px;border-radius:18px;padding:0 12px;flex:none}
+.empty{padding:0 16px;font-size:15px;color:var(--text-muted)}
+
+/* the note: a plain page with a tinted navigation bar */
+.nhead{position:sticky;top:0;z-index:5;min-height:44px;padding:var(--safe-t) 8px 0 4px;gap:4px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.nhead .back{margin-right:auto}
+.nhead .n-state{font-size:13px;color:var(--text-muted)}
+.nhead .s-aa{border:0;color:var(--tint);font-size:17px;min-width:44px;min-height:44px;padding:0}
+.nhead .icb{width:44px;height:44px;margin:0;color:var(--tint)}
+.nhead .icb .ic{width:24px;height:24px}
+.col{padding:4px 20px 55vh}
+.n-path{font-size:13px;color:var(--text-muted);margin:0 0 2px}
+#nTitle{font-size:28px;line-height:34px;font-weight:700;margin:0 0 8px}
+#nTake{font-size:17px;line-height:24px;margin:0 0 10px}
+.chip{font-size:15px;border-radius:999px;padding:0 12px}
+#fmt.on{padding:6px 8px calc(6px + var(--safe-b));gap:2px;background:var(--g-bar);border-top:.5px solid var(--g-sep);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+#fmt button{border:0;min-width:44px;height:44px;border-radius:8px;color:var(--tint);font-size:17px;font-weight:600}
+#fmt button .ic{width:22px;height:22px}
+#fmt .done{font-weight:600}
+
+/* Today: a large title, the chain on a card, habits as a grouped list with round ticks */
+.tp{padding:calc(8px + var(--safe-t)) 0 32px;background:var(--g-bg)}
+.t-head{display:block;padding:36px 0 0;text-align:left}
+.t-head .meta{display:block;font-size:15px;color:var(--text-muted);padding:2px 16px 0}
+.t-head .go{display:block;font-size:15px;padding:2px 16px 0}
+.chain{margin:16px 16px 20px;padding:12px;background:var(--g-card);border-radius:12px;gap:6px}
+.chain i,.chain i.miss{min-height:36px;border-radius:8px;font-size:13px}
+.note-b{margin:0 16px 16px;border-radius:10px;font-size:15px;padding:10px 12px}
+.t-say{padding:0 16px;font-size:17px}
+.hb,.hb.next{position:relative;margin:0;width:100%;padding:11px 16px;gap:12px;min-height:52px;border:0;border-radius:0;font-size:17px;background:none;flex-wrap:wrap}
+.hb .bx,.hb.next .bx{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border-stronger)}
+.hb .bx .ic,.hb.next .bx .ic{width:16px;height:16px;stroke-width:3}
+.hb.late .bx{border-color:var(--text-warning)}
+.hb .nm{flex:1;min-width:0}
+.hb .nm b,.hb.next .nm b{font-size:17px;font-weight:400;display:block}
+.hb.next .nm b{font-weight:600}
+.hb .nm span{font-size:15px;color:var(--text-muted);display:block}
+.hb .mt{font-size:15px;color:var(--text-muted);white-space:nowrap}
+.hb.late .mt{color:var(--text-warning)}
+.hb.next .mt{flex:1 1 100%;margin-left:38px;white-space:normal;text-align:left}
+.grp>.hb:not(:last-child)::after{left:54px}
+.t-cont{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:20px 16px 0;background:var(--g-card);border-radius:10px;overflow:hidden;font-size:17px;color:var(--text-primary)}
+.t-c{position:relative;min-height:44px;padding:11px 16px;border-radius:0;gap:12px;color:var(--tint)}
+.t-c:not(:last-child)::after{content:"";position:absolute;left:50px;right:0;bottom:0;height:.5px;background:var(--g-sep)}
+.t-c .t-cl{color:var(--text-primary)}
+.t-c .t-ct{color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-foot{margin:20px 16px 0;justify-content:center}
+.t-foot .r{font-size:17px;color:var(--tint);min-height:44px;gap:6px}
+.t-foot.two{margin:16px}
+.t-foot .btn,.t-21 .btn{font-size:17px;min-height:50px;border-radius:12px}
+.t-21{margin:0 16px}
+
+/* habit setup */
+.su{padding-left:16px;padding-right:16px}
+.su h1{padding:36px 0 0}
+.su-top .sub{font-size:15px}
+.su-row{background:var(--g-card);border:0;border-radius:12px;padding:12px}
+.su-row .nm{font-size:17px!important}
+.su-foot .btn{font-size:17px;min-height:50px;border-radius:12px}
+.su-foot .r{font-size:17px;color:var(--tint)}
+
+/* sheets: a grouped card of choices and a Cancel button under it, as an iOS action sheet */
+dialog.sheet{background:var(--g-bg);border-radius:14px 14px 0 0;padding:8px 16px calc(12px + var(--safe-b))}
+dialog.sheet::before{width:36px;height:5px;border-radius:3px;margin:0 auto 12px;background:var(--border-stronger);opacity:.6}
+dialog.sheet h2{font-size:13px;font-weight:600;color:var(--text-muted);text-align:center;margin:0 0 10px}
+dialog.sheet p{font-size:15px}
+dialog.sheet .d-rows{background:var(--g-card);border-radius:12px;overflow:hidden;margin:0}
+dialog.sheet .d-rows .row{min-height:52px;font-size:17px;justify-content:flex-start;border:0}
+dialog.sheet .d-rows .row:not(:last-child)::after{content:"";position:absolute;left:50px;right:0;bottom:0;height:.5px;background:var(--g-sep)}
+dialog.sheet .d-rows .row .ic{color:var(--tint)}
+dialog.sheet .d-rows .row.dng,dialog.sheet .d-rows .row.dng .ic{color:var(--text-danger)}
+dialog.sheet .d-rows .row.cur{background:var(--g-fill)}
+dialog.sheet .m-info{padding:12px 16px;font-size:13px;color:var(--text-muted);text-align:center;border-bottom:.5px solid var(--g-sep)}
+.m-cancel{display:block;width:100%;min-height:56px;margin-top:8px;border-radius:12px;background:var(--g-card);color:var(--tint);font-size:17px;font-weight:600}
+dialog.sheet .acts .btn{min-height:50px;border-radius:12px;font-size:17px}
+dialog.sheet label input,.qo input,#qoIn{font-size:17px;min-height:40px;border:0;border-radius:10px;background:var(--g-fill);padding:0 12px}
+#qoIn{width:100%;margin:0 0 10px}
+.seg button{border-radius:10px;font-size:17px}
+#toast{bottom:calc(64px + var(--safe-b));border-radius:12px;font-size:15px}
+#slash{border-radius:12px}
+dialog.sheet::backdrop{background:rgba(0,0,0,.4)}
+.t-foot .r{margin:0 auto}

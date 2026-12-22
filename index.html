@@ -963,6 +963,8 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.7,.2,1)}
 .hb:active,.lrow:active{background:var(--fill-ghost-hover)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<!-- the phone view (under 700px): an iOS-style look, asked for by the owner; a wide screen never loads it -->
+<link rel="stylesheet" href="mobile.css?v=1" media="(max-width:699px)">
 </head>
 <body data-screen="home">
 <div id="app">
@@ -1015,6 +1017,6 @@ dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.7,.2,1)}
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script src="vendor/editor.js?v=3.35.2"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

@@ -35,6 +35,7 @@ const IC = {
   keyb: "M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2zM6 10l0 .01M10 10l0 .01M14 10l0 .01M18 10l0 .01M6 14l0 .01M18 14l0 .01M10 14l4 .01",
   side: "M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12M9 4l0 16",
   move: "M3 21v-4a3 3 0 0 1 3 -3h5M8 17l3 -3l-3 -3M3 11v-5a2 2 0 0 1 2 -2h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8",
+  compose: "M7 7h-1a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-1M20.385 6.585a2.1 2.1 0 0 0 -2.97 -2.97l-8.415 8.385v3h3l8.385 -8.415zM16 5l3 3",
   pencil: "M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4M13.5 6.5l4 4",
   notes: "M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -14M9 7l6 0M9 11l6 0M9 15l4 0",
   habits: "M9 11l3 3l8 -8M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9",
@@ -90,6 +91,9 @@ let SY = lsGet(LSSY, {});     // note id → the "u" it had when last synced; te
 let rev = 0;                  // counts local changes, so a save that finishes late knows more is waiting
 let screen = "home", drawn = false, cur = null, listSel = null, setupMode = null, focusTitle = false;
 const saveUi = () => lsSet(LSUI, ui);
+// a phone keeps its own text size and theme in ui.m (asked for by the owner); a wide screen keeps ui.theme and ui.fs as before
+const pref = k => isMob() ? (ui.m || (ui.m = { theme: ui.theme, fs: ui.fs }))[k] : ui[k];
+const setPref = (k, v) => { if (isMob()) { pref(k); ui.m[k] = v; } else ui[k] = v; saveUi(); };
 let persistT = null, savedAt = 0, saveFail = false;   // savedAt: when this page last wrote the notes to the browser (shown in the sync popover)
 function persist() { rev++; clearTimeout(persistT); persistT = null; if (lsSet(LS, D)) { savedAt = Date.now(); saveFail = false; } else { saveFail = true; toast("This browser's storage is full. Connect sync or free some space."); } scheduleSync(2500); }
 function persistSoon() { rev++; clearTimeout(persistT); persistT = setTimeout(persist, 400); }
@@ -991,7 +995,7 @@ function menu(anchor, items, head) {
     ? `<div class="fc-pick" role="group" aria-label="Colour">${FC.map((c, n) => `<button type="button" class="fc-sw ${c === i.col ? "on" : ""}" ${at}="s${n}" style="--fc:${c}" aria-label="Colour ${n + 1}"></button>`).join("")}</div><label class="row fc-own">${I("circle")}<span class="t">Customize…</span>${i.col && !FC.includes(i.col) ? `<i class="fc-sw on" style="--fc:${i.col}"></i>` : ""}<input type="color" value="${/^#[0-9a-f]{6}$/i.test(i.col || "") ? i.col : FC[0]}" aria-label="Your own colour"></label>${i.none ? `<button type="button" class="row" ${at}="none">${I("x")}<span class="t">${esc(i.none)}</span></button>` : ""}<div class="fc-line"></div>`
     : `<button type="button" class="row ${i.dng ? "dng" : ""} ${i.on ? "on" : ""}" ${at}="${i.v}">${I(i.ic)}<span class="t">${esc(i.k)}</span>${i.on ? I("check") : ""}</button>`;
   if (mob) {
-    const pr = dlg(`<form method="dialog">${head ? `<h2>${esc(head)}</h2>` : ""}<div class="d-rows">${rows(items)}</div></form>`); const inp = $('#dlg input[type=color]'); if (inp) inp.onchange = () => $("#dlg").close(inp.value);
+    const pr = dlg(`<form method="dialog">${head ? `<h2>${esc(head)}</h2>` : ""}<div class="d-rows">${rows(items)}</div><button type="button" class="m-cancel" value="">Cancel</button></form>`); const inp = $('#dlg input[type=color]'); if (inp) inp.onchange = () => $("#dlg").close(inp.value);
     return pr.then(v => { const it = items.find(i => i.sub && i.v === v); return it ? menu(anchor, it.sub) : v; });
   }
   closePop(); const p = $("#pop"); p.setAttribute("aria-label", "Actions");
@@ -1052,11 +1056,11 @@ function aaHtml() {
   const mob = isMob();
   // a phone shows the four sizes as the letter A growing; a wide screen uses S M L XL
   const sizes = mob ? [["s", "A", 14, "Small"], ["m", "A", 16, "Medium"], ["l", "A", 18, "Large"], ["xl", "A", 21, "Extra large"]] : [["s", "S"], ["m", "M"], ["l", "L"], ["xl", "XL"]];
-  const size = `<div class="seg" role="group" aria-labelledby="aaSz">${sizes.map(([v, k, px, lab]) => `<button type="button" data-act="fs" data-v="${v}" aria-pressed="${ui.fs === v}"${px ? ` style="font-size:${px}px" aria-label="${lab}"` : ""}>${k}</button>`).join("")}</div>`;
+  const size = `<div class="seg" role="group" aria-labelledby="aaSz">${sizes.map(([v, k, px, lab]) => `<button type="button" data-act="fs" data-v="${v}" aria-pressed="${pref("fs") === v}"${px ? ` style="font-size:${px}px" aria-label="${lab}"` : ""}>${k}</button>`).join("")}</div>`;
   // each theme shows its own note ground with a dot of its text colour (the values of its token block); Auto is split Sand / Night
   const sw = (g, t) => `<span class="aa-sw" style="--g:${g};--t:${t}" aria-hidden="true"></span>`;
   const themes = [["night", "Night", sw("#242A2F", "#D3D7DC")], ["sand", "Sand", sw("#EFE8E0", "#1A1A1A")], ["parchment", "Parchment", sw("#FFFFFF", "#1A1A1A")], ["ink", "Dark ink", sw("#1F1F1F", "#EFEFEF")], ["paper", "Paper", sw("#FFFFFF", "#1A1A1A")], ["auto", "Auto", `<span class="aa-sw split" style="--g:#EFE8E0;--g2:#242A2F" aria-hidden="true"></span>`]];
-  const theme = `<div class="seg two" role="group" aria-labelledby="aaTh">${themes.map(([v, k, s]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${ui.theme === v}">${s}<span>${k}</span></button>`).join("")}</div>`;
+  const theme = `<div class="seg two" role="group" aria-labelledby="aaTh">${themes.map(([v, k, s]) => `<button type="button" data-act="theme" data-v="${v}" aria-pressed="${pref("theme") === v}">${s}<span>${k}</span></button>`).join("")}</div>`;
   return `<div class="aa-l" id="aaSz">Text size</div>${size}<div class="aa-l" id="aaTh">Theme</div>${theme}`;
 }
 // A wide screen shows a small popover under the Aa button; a phone shows it as a sheet.
@@ -1111,10 +1115,10 @@ function setSideW(w) { w = Math.round(Math.min(SIDE_MAX, Math.max(SIDE_MIN, w ||
 })();
 function applyUi() {
   setSideW(ui.sideW); document.body.classList.toggle("nohead", !!ui.nohead && !isMob());
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches, th = ui.theme === "auto" ? (dark ? "night" : "sand") : ui.theme;
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches, th0 = pref("theme"), th = th0 === "auto" ? (dark ? "night" : "sand") : th0;
   const rt = document.documentElement; if (rt.dataset.theme && rt.dataset.theme !== th && !calm() && !document.hidden && !navigator.webdriver) { rt.classList.add("theming"); clearTimeout(applyUi.t); applyUi.t = setTimeout(() => rt.classList.remove("theming"), 320); }
   rt.dataset.theme = th; document.title = appName();
-  const px = (isMob() ? { s: 16, m: 17, l: 19, xl: 21 } : { s: 14, m: 16, l: 18, xl: 20 })[ui.fs] || 16;
+  const px = (isMob() ? { s: 16, m: 17, l: 19, xl: 21 } : { s: 14, m: 16, l: 18, xl: 20 })[pref("fs")] || 16;
   document.documentElement.style.setProperty("--fs", px + "px");
   $("#nTake").placeholder = isMob() ? "One-line takeaway" : "One-line takeaway, fill in whenever";
   grow();
@@ -1334,12 +1338,12 @@ function renderSide() {
   const div = mob ? "" : `<div class="sdiv" role="separator"></div>`, open = k => mob || !(ui.sec || {})[k];
   const cap = (k, label, n, more) => mob ? `<div class="cap"${k === "inbox" ? ' data-drop="inbox"' : ""}>${label}</div>`
     : `<div class="cap-row"><button class="cap" type="button" data-act="sec" data-v="${k}" aria-expanded="${open(k)}"${k === "inbox" ? ' data-drop="inbox" title="Notes not in a folder yet. Drop a note here to take it out of its folder."' : ""}>${I("chevR")}${label}${n ? `<span class="n">${n}</span>` : ""}</button>${more || ""}</div>`;
-  let h = mob ? `<div class="m-head"><h1>Notes</h1>${syncBtn()}</div>` : `<div class="side-top"><button class="newnote" data-act="new" type="button" title="New note (⌥⇧N)" aria-keyshortcuts="Alt+Shift+N">${I("plus")}<span class="t">New note</span><kbd aria-hidden="true">⌥⇧N</kbd></button><button class="find" data-act="find" type="button" aria-label="Search notes" title="Search notes (⌘K)" aria-keyshortcuts="Meta+K" aria-expanded="${sideQ !== null}">${I("search")}</button>${sideQ !== null ? `<div class="sq" role="search"><span class="sq-ic">${I("search")}</span><input id="sideQ" type="text" value="${esc(sideQ)}" placeholder="Search notes" autocomplete="off" spellcheck="false" aria-label="Search notes" aria-controls="sRes"><button class="sq-x" type="button" data-act="find-close" aria-label="Close search" title="Close (Esc)">${I("x")}</button></div>` : ""}</div>`;   // New note and a search button share a row; search opens as a field over the row, and its results replace the list until it closes
+  let h = mob ? `<div class="m-head"><div class="m-nav">${syncBtn()}<button class="icb m-new" type="button" data-act="new" aria-label="New note">${I("compose")}</button></div><h1>Notes</h1><button class="m-search" type="button" data-act="find">${I("search")}<span>Search</span></button></div>` : `<div class="side-top"><button class="newnote" data-act="new" type="button" title="New note (⌥⇧N)" aria-keyshortcuts="Alt+Shift+N">${I("plus")}<span class="t">New note</span><kbd aria-hidden="true">⌥⇧N</kbd></button><button class="find" data-act="find" type="button" aria-label="Search notes" title="Search notes (⌘K)" aria-keyshortcuts="Meta+K" aria-expanded="${sideQ !== null}">${I("search")}</button>${sideQ !== null ? `<div class="sq" role="search"><span class="sq-ic">${I("search")}</span><input id="sideQ" type="text" value="${esc(sideQ)}" placeholder="Search notes" autocomplete="off" spellcheck="false" aria-label="Search notes" aria-controls="sRes"><button class="sq-x" type="button" data-act="find-close" aria-label="Close search" title="Close (Esc)">${I("x")}</button></div>` : ""}</div>`;   // New note and a search button share a row; search opens as a field over the row, and its results replace the list until it closes
   if (!mob && sideQ !== null) { $("#side").innerHTML = h + `<div class="s-res" id="sRes" role="listbox" aria-label="Search results"></div>`; drawHits(); return; }
   h += div;
   if (pins.length) h += cap("pin", "Pinned", pins.length) + (open("pin") ? `<div class="sec-b" data-sec="pin">${pins.map(n => noteRow(n)).join("")}</div>` : "") + div;
   const sortB = `<button class="icb cap-x" type="button" data-act="sort" aria-label="Sort notes" title="Sort notes">${I("sort")}</button>`;
-  h += cap("inbox", "Drafts", inbox.length, sortB) + (!open("inbox") ? "" : `<div class="sec-b" data-sec="inbox">` + (inbox.length ? inbox.map(n => noteRow(n)).join("") : mob ? `<div class="sub" style="padding:11px 0;font-size:14px">Nothing waiting. Tap + to write.</div>` : `<div class="side-empty">Nothing here. New notes land in Drafts.</div>`) + `</div>`);
+  h += cap("inbox", "Drafts", inbox.length, sortB) + (!open("inbox") ? "" : `<div class="sec-b" data-sec="inbox">` + (inbox.length ? inbox.map(n => noteRow(n)).join("") : mob ? `<div class="sub" style="padding:11px 0;font-size:14px">Nothing waiting. Tap the pencil to write.</div>` : `<div class="side-empty">Nothing here. New notes land in Drafts.</div>`) + `</div>`);
   // folders open and close like an accordion; an open one shows its folders first, then its notes
   // one thing looks selected at a time: the open note's row, or the open folder view's own row; a folder's colour is only a small dot before its count (the icon stays a plain outline)
   const frow = (f, d) => {
@@ -1358,7 +1362,7 @@ function renderSide() {
       : `<div class="row tagrow ${sel} ${c ? "fc" : ""}"${st}><a class="tag-a" href="#/tag/${enc(t)}">${I("tag")}<span class="t">${esc(t)}</span></a><button class="more" type="button" data-act="tag-menu" data-v="${esc(t)}" aria-label="Colour for ${esc(t)}" title="Colour, rename, delete">${I("dots")}</button><span class="n">${n}</span></div>`; }).join("") + `</div>`);
   // Trash is a footer of its own under a 1px line (asked for by the owner), not one more row under Tags
   const trash = `<a class="row ${mob ? "mut " : ""}${screen === "list" && listSel && listSel.t === "trash" ? "sel" : ""}" href="#/trash" data-drop="trash">${I("trash")}<span class="t">Trash</span>${tr ? `<span class="n">${tr}</span>` : ""}</a>`;
-  h += mob ? trash : `</div><div class="side-foot">${div}<div class="side-bar">${trash}</div></div>`;   // Trash sits alone at the very bottom; the list button is at the left end of the tab bar
+  h += mob ? `<div class="sec-b">${trash}</div>` : `</div><div class="side-foot">${div}<div class="side-bar">${trash}</div></div>`;   // Trash sits alone at the very bottom; the list button is at the left end of the tab bar
   // each section scrolls on its own; keep where each one was scrolled across a redraw
   const keep = {}; $$("#side .sec-b").forEach(x => { keep[x.dataset.sec] = x.scrollTop; });
   $("#side").innerHTML = h;
@@ -1375,18 +1379,20 @@ function renderMain() {
   if (screen === "list") renderList(); else if (screen === "today") renderToday(); else if (screen === "setup") renderSetup();
 }
 function renderList() {
-  const s = listSel, mob = isMob(), back = `<a class="back" href="#">${I("chevL")}Notes</a>`;
+  const s = listSel, mob = isMob(), pf = mob && s.t === "folder" && D.folders[s.v] ? parentOf(D.folders[s.v]) : null;
+  const back = pf && D.folders[pf] ? `<a class="back" href="#/f/${pf}">${I("chevL")}${esc(D.folders[pf].name)}</a>` : `<a class="back" href="#">${I("chevL")}Notes</a>`;
+  const G = x => mob && x && !x.startsWith('<p class="empty"') ? `<div class="grp">${x}</div>` : x;   // a phone groups the rows on one rounded card
   const lrow = (n, meta) => `<a class="lrow" href="#/n/${n.id}"><span class="t"><b>${esc(titleOf(n))}</b><span>${esc(n.take || "No takeaway yet")}</span></span>${meta ? `<span class="m">${esc(meta)}</span>` : ""}</a>`;
   let h = back;
   if (s.t === "tag") {
     const ns = live().filter(n => (n.tags || []).includes(s.v)).sort((a, b) => b.u - a.u);
-    h += `<h1>${I("tag")}<span style="flex:1">${mob ? "" : "Tagged "}${esc(s.v)}</span><button class="icb" type="button" data-act="tag-menu" data-v="${esc(s.v)}" aria-label="Tag colour">${I("dots")}</button></h1>` + (ns.length ? ns.map(n => lrow(n, folderOf(n) ? D.folders[n.folder].name : "Drafts")).join("") : `<p class="empty">No notes carry this tag now.</p>`);
+    h += `<h1>${I("tag")}<span style="flex:1">${mob ? "" : "Tagged "}${esc(s.v)}</span><button class="icb" type="button" data-act="tag-menu" data-v="${esc(s.v)}" aria-label="Tag colour">${I("dots")}</button></h1>` + G(ns.length ? ns.map(n => lrow(n, folderOf(n) ? D.folders[n.folder].name : "Drafts")).join("") : `<p class="empty">No notes carry this tag now.</p>`);
   } else if (s.t === "folder") {
     const f = D.folders[s.v], ns = inFolder(s.v), sub = kids(s.v);
-    h += `<h1><span style="flex:1">${esc(f.name)}</span><button class="icb" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button></h1>` + sub.map(k => `<a class="row fc sub" style="${fcCss(fcOf(k))}" href="#/f/${k.id}">${I("folder")}<span class="t">${esc(k.name)}</span><span class="n">${under(k.id)}${I("chevR")}</span></a>`).join("") + (ns.length ? (mob ? ns.map(n => noteRow(n, "", true)).join("") : ns.map(n => lrow(n)).join("")) : sub.length ? "" : `<p class="empty">Nothing filed here yet. Move a note in from Drafts.</p>`);
+    h += `<h1><span style="flex:1">${esc(f.name)}</span>${mob ? `<button class="icb" type="button" data-act="new-in" data-id="${f.id}" aria-label="New note in ${esc(f.name)}">${I("compose")}</button>` : ""}<button class="icb" type="button" data-act="folder-menu" data-id="${f.id}" aria-label="Folder actions">${I("dots")}</button></h1>` + G(sub.map(k => `<a class="row fc sub" style="${fcCss(fcOf(k))}" href="#/f/${k.id}">${I("folder")}<span class="t">${esc(k.name)}</span><span class="n">${under(k.id)}${I("chevR")}</span></a>`).join("") + (ns.length ? (mob ? ns.map(n => noteRow(n, "", true)).join("") : ns.map(n => lrow(n)).join("")) : sub.length ? "" : `<p class="empty">Nothing filed here yet. Move a note in from Drafts.</p>`));
   } else {
     const ns = Object.values(D.notes).filter(n => n.del && !n.gone).sort((a, b) => b.del - a.del);
-    h += `<h1><span style="flex:1">Trash</span>${ns.length ? `<button class="btn danger" type="button" data-act="empty-trash">Empty Trash</button>` : ""}</h1><p class="sub" style="margin:0 0 4px">Notes stay here for 30 days.</p>` + (ns.length ? ns.map(n => `<div class="lrow"><span class="t"><b>${esc(titleOf(n))}</b><span>${esc(n.take || firstLine(n.body) || "")}</span></span><button class="btn" type="button" data-act="restore" data-id="${n.id}">Restore</button><button class="btn danger" type="button" data-act="purge" data-id="${n.id}">Delete</button></div>`).join("") : `<p class="empty">Trash is empty.</p>`);
+    h += `<h1><span style="flex:1">Trash</span>${ns.length ? `<button class="btn danger" type="button" data-act="empty-trash">Empty Trash</button>` : ""}</h1><p class="sub" style="margin:0 0 4px">Notes stay here for 30 days.</p>` + G(ns.length ? ns.map(n => `<div class="lrow"><span class="t"><b>${esc(titleOf(n))}</b><span>${esc(n.take || firstLine(n.body) || "")}</span></span><button class="btn" type="button" data-act="restore" data-id="${n.id}">Restore</button><button class="btn danger" type="button" data-act="purge" data-id="${n.id}">Delete</button></div>`).join("") : `<p class="empty">Trash is empty.</p>`);
   }
   $("#listP").innerHTML = `<div class="lp">${h}</div>`;
 }
@@ -1426,7 +1432,7 @@ function renderToday() {
     if (all) h += `<div class="note-b ok">${I("check")}<span>Day ${c.day} complete — ${l.length === 1 ? "the habit" : "all " + many + " habits"} done.</span></div>`;
     else if (c.missed) h += `<div class="note-b red">Yesterday missed. Do today's ${many}, even at minimum, and the chain holds.</div>`;
     const rows = [...left, ...l.filter(x => ticked(td, x.id))];
-    h += rows.map((x, i) => hrow(x, !all && i === 0, i === rows.length - 1)).join("");
+    h += (mob ? `<div class="grp">` : "") + rows.map((x, i) => hrow(x, !all && i === 0, i === rows.length - 1)).join("") + (mob ? `</div>` : "");
     // a quiet way back to the notes: the note worked on last, or a new one
     h += `<div class="t-cont">${cont ? `<a class="t-c" href="#/n/${cont.id}" title="Continue “${esc(titleOf(cont))}”">${I("file")}<span class="t-cl">Continue</span><span class="t-ct">${esc(titleOf(cont))}</span></a>` : ""}<button class="t-c" type="button" data-act="new" title="New note (⌥⇧N)">${I("plus")}New note</button></div>`;
     h += `<div class="t-foot">${c.day > 21 && D.habits.list.length < 4 ? `<button class="btn" type="button" data-act="add4">Add a 4th habit, chain kept</button>` : ""}<button class="r" type="button" data-act="edit-habits">${I("pencil")}Edit habits</button></div>`;
@@ -1445,7 +1451,7 @@ function renderSetup() {
 }
 function renderBar() {
   const td = today(), left = D.habits ? hlist(td).filter(h => !ticked(td, h.id)).length : 0, hab = screen === "today" || screen === "setup";
-  $("#bar").innerHTML = `<a class="tb ${hab ? "" : "on"}" href="#">${I("notes")}Notes</a><button class="plus" type="button" data-act="new" aria-label="New note">${I("plus")}</button><a class="tb ${hab ? "on" : ""}" href="${D.habits ? "#/today" : "#/setup"}">${I("habits")}Habits${left ? `<span class="bdg">${left}</span>` : ""}</a>`;
+  $("#bar").innerHTML = `<a class="tb ${hab ? "" : "on"}" href="#">${I("notes")}Notes</a><a class="tb ${hab ? "on" : ""}" href="${D.habits ? "#/today" : "#/setup"}">${I("habits")}Today${left ? `<span class="bdg">${left}</span>` : ""}</a><button class="tb" type="button" data-act="settings">${I("settings")}Settings</button>`;
 }
 
 /* ---------- events ---------- */
@@ -1461,8 +1467,9 @@ document.addEventListener("click", async e => {
     case "new": newNote(); break;
     case "new-in": e.stopPropagation(); newNote(id); break;
     case "settings": {   // the gear top right in the header: everything that is set once, in one menu
-      const r = await menu(b, [{ v: "aa", ic: "type", k: "Text size and theme" }, { v: "sync", ic: "cloud", k: "Sync between devices" }, { v: "backup", ic: "down", k: "Export backup (.json)" }, ...(D.habits ? [{ v: "habits", ic: "pencil", k: "Edit habits" }] : []), { v: "name", ic: "pencil", k: "Rename the app" }, { v: "keys", ic: "keyb", k: "Keyboard shortcuts" }]);
+      const r = await menu(b, [{ v: "aa", ic: "type", k: "Text size and theme" }, { v: "sync", ic: "cloud", k: "Sync between devices" }, { v: "backup", ic: "down", k: "Export backup (.json)" }, ...(D.habits ? [{ v: "habits", ic: "pencil", k: "Edit habits" }] : []), { v: "name", ic: "pencil", k: "Rename the app" }, ...(isMob() ? [] : [{ v: "keys", ic: "keyb", k: "Keyboard shortcuts" }])], isMob() ? "Settings" : undefined);
       if (r === "aa") { aaFrom = b; openAa(); } else if (r === "sync") syncDlg(); else if (r === "backup") { exportAll(); toast("Backup downloaded"); } else if (r === "habits") editHabits(); else if (r === "keys") keysDlg();
+      else if (r === "name" && isMob()) { const v = await dlg(`<form method="dialog"><h2>Rename the app</h2><label>Name<input id="nameIn" type="text" value="${esc(appName())}" maxlength="40" autocomplete="off" spellcheck="false"></label><div class="acts"><button class="btn pri" value="ok">Save</button><button class="btn" value="">Cancel</button></div></form>`, "", d => $("#nameIn", d).value); if (v.value === "ok") { ui.name = (v.data || "").trim().slice(0, 40); saveUi(); document.title = appName(); renderStrip(); } }
       else if (r === "name") { document.body.classList.remove("focus"); const nb = $("#strip .s-name"); if (nb) nb.click(); }
       break; }
     case "find": openFind(); break;
@@ -1489,8 +1496,8 @@ document.addEventListener("click", async e => {
     case "sync": if (!syncPopOn) syncPop(b); break;   // open: the click outside the popover (above) has just closed it
     case "aa": aaFrom = null; if (isMob() || !closeAa(true)) openAa(); break;
     // only the pressed marks change, so focus stays on the option
-    case "fs": ui.fs = b.dataset.v; saveUi(); applyUi(); $$('#aaBox [data-act="fs"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === ui.fs)); break;
-    case "theme": ui.theme = b.dataset.v; saveUi(); applyUi(); $$('#aaBox [data-act="theme"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === ui.theme)); break;
+    case "fs": setPref("fs", b.dataset.v); applyUi(); $$('#aaBox [data-act="fs"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === pref("fs"))); break;
+    case "theme": setPref("theme", b.dataset.v); applyUi(); $$('#aaBox [data-act="theme"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === pref("theme"))); break;
     case "undo": { const u = toastUndo; toastUndo = null; $("#toast").classList.remove("on"); if (u) u(); break; }
     case "tags": { const o = b.getAttribute("aria-expanded") === "true", body = $('.sec-b[data-sec="tags"]');
       const fin = () => { ui.tags = o ? 0 : 1; saveUi(); if (o && screen === "list" && listSel && listSel.t === "tag") { go(""); return; } renderSide(); const again = $('.cap[data-act="tags"]'); if (again) again.focus({ preventScroll: true }); if (!o) { slideOpen($('.sec-b[data-sec="tags"]')); spin(again, true); } };

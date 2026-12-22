@@ -1,5 +1,5 @@
 async page => {
-  // iPhone-size screen with touch: list screen, bottom bar (Notes · + · Habits), note screen with a keyboard bar,
+  // iPhone-size screen with touch, in the iOS-style phone view: list screen with a large title, compose top right, tab bar (Notes · Today · Settings), note screen with a keyboard bar,
   // swipe left for Move and Trash, Move sheet instead of drag, folder and tag screens, habits by thumb, Aa sheet.
   const BASE = 'http://localhost:8765/';
   const results = [], errors = [];
@@ -26,13 +26,13 @@ async page => {
 
   // ---------- home: the list is the first screen ----------
   check('after setup the Notes list is shown', (await scr()) === 'home' && (await shown('#side')) && !(await shown('#main')));
-  check('no top strip on a phone; the bar has Notes, +, Habits with what is left', !(await shown('#strip')) && (await ev(() => document.querySelector('#bar').innerText.replace(/\s+/g, ' ').trim())) === 'Notes Habits 1' && (await shown('#bar .plus')));
-  check('bar targets are thumb sized', await ev(() => [...document.querySelectorAll('#bar .tb, #bar .plus')].every(e => e.getBoundingClientRect().height >= 44)));
-  check('an empty Inbox invites writing', (await ev(() => document.querySelector('#side').innerText)).includes('Nothing waiting. Tap + to write.'));
+  check('no top strip on a phone; the tab bar has Notes, Today with what is left, Settings; compose sits top right', !(await shown('#strip')) && (await ev(() => document.querySelector('#bar').innerText.replace(/\s+/g, ' ').trim())) === 'Notes Today 1 Settings' && (await shown('#side .m-new')), await ev(() => document.querySelector('#bar').innerText.replace(/\s+/g, ' ').trim()));
+  check('bar targets are thumb sized', await ev(() => [...document.querySelectorAll('#bar .tb, #side .m-new')].every(e => e.getBoundingClientRect().height >= 44)));
+  check('an empty Inbox invites writing', (await ev(() => document.querySelector('#side').innerText)).includes('Nothing waiting. Tap the pencil to write.'));
 
   // ---------- + opens a blank note ----------
-  await P.tap('#bar .plus'); await wait(400);
-  check('+ opens a blank note with the title ready', (await scr()) === 'note' && (await ev(() => document.activeElement.id)) === 'nTitle' && !(await shown('#bar')));
+  await P.tap('#side .m-new'); await wait(400);
+  check('compose opens a blank note with the title ready', (await scr()) === 'note' && (await ev(() => document.activeElement.id)) === 'nTitle' && !(await shown('#bar')));
   await P.fill('#nTitle', 'Kafka, my version'); await P.fill('#nTake', 'A log many readers replay');
   await P.tap('.prose'); await wait(200);
   check('a formatting bar appears with the keyboard', await ev(() => document.querySelector('#fmt').classList.contains('on') && getComputedStyle(document.querySelector('#fmt')).display === 'flex'));
@@ -79,28 +79,29 @@ async page => {
   await P.tap('#listP a.back'); await wait(300);
 
   // ---------- habits by thumb ----------
-  await P.tap('#bar a.tb:last-child'); await wait(300);
-  check('Habits tab opens Today, which fits', (await scr()) === 'today' && (await fits()) && (await ev(() => document.querySelector('#bar .tb.on').textContent.startsWith('Habits'))));
+  await P.tap('#bar a.tb[href="#/today"]'); await wait(300);
+  check('Today tab opens Today, which fits', (await scr()) === 'today' && (await fits()) && (await ev(() => document.querySelector('#bar .tb.on').textContent.startsWith('Today'))));
   // the 21-day grid spans the column and numbers its days; a phone shows a week a row (asked for by the owner)
-  check('the 21-day grid: numbered days, a week a row, inside the screen, 4px corners, today ringed', await ev(() => { const c = [...document.querySelectorAll('.chain i')], tops = [...new Set(c.map(i => Math.round(i.getBoundingClientRect().top)))];
-    return c.length === 21 && c.map(i => i.textContent).join() === Array.from({ length: 21 }, (_, k) => k + 1).join() && tops.length === 3 && c.every(i => { const r = i.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && getComputedStyle(i).borderTopLeftRadius === '4px'; }) && c[0].hasAttribute('data-t') && document.querySelectorAll('.chain i[data-t]').length === 1; }),
+  check('the 21-day grid: numbered days, a week a row, inside the screen, 8px corners, today ringed', await ev(() => { const c = [...document.querySelectorAll('.chain i')], tops = [...new Set(c.map(i => Math.round(i.getBoundingClientRect().top)))];
+    return c.length === 21 && c.map(i => i.textContent).join() === Array.from({ length: 21 }, (_, k) => k + 1).join() && tops.length === 3 && c.every(i => { const r = i.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && getComputedStyle(i).borderTopLeftRadius === '8px'; }) && c[0].hasAttribute('data-t') && document.querySelectorAll('.chain i[data-t]').length === 1; }),
     await ev(() => [...document.querySelectorAll('.chain i')].map(i => i.textContent + '@' + Math.round(i.getBoundingClientRect().top)).join(' ')));
-  check('tick boxes are thumb sized', await ev(() => { const b = document.querySelector('.hb'); return b.getBoundingClientRect().height >= 44 && document.querySelector('.hb .bx').getBoundingClientRect().width >= 28; }));
+  check('habit rows are thumb sized, with round ticks', await ev(() => { const b = document.querySelector('.hb'); return b.getBoundingClientRect().height >= 44 && document.querySelector('.hb .bx').getBoundingClientRect().width >= 26 && getComputedStyle(document.querySelector('.hb .bx')).borderTopLeftRadius === '50%'; }));
   await P.tap('.hb'); await wait(300);
   check('a tap ticks, and the badge on the bar goes', (await ev(() => complete(today()))) && !(await ev(() => !!document.querySelector('#bar .bdg'))));
   await P.tap('#bar a.tb:first-child'); await wait(300);
   check('Notes tab goes back to the list', (await scr()) === 'home');
 
   // ---------- Aa sheet ----------
-  check('the list header has the title and the sync state only', (await ev(() => document.querySelector('#side .m-head').innerText.replace(/\s+/g, ' ').trim())) === 'Notes Sync off');
+  check('the list header: sync state and compose, the large title, a search field', (await ev(() => document.querySelector('#side .m-head').innerText.replace(/\s+/g, ' ').trim())) === 'Sync off Notes Search' && (await ev(() => { const c = getComputedStyle(document.querySelector('#side .m-head h1')); return c.fontSize + ' | ' + c.fontWeight; })) === '34px | 700');
   await P.tap('#side .sw .row, #side a[href^="#/f/"]'); await wait(300); if ((await scr()) === 'list') { await P.tap('#listP .sw .row'); await wait(300); }
   await P.tap('#nMenu'); await wait(200); await P.tap('#dlg button[value="aa"]'); await wait(300);
   check('Aa opens a sheet with four sizes and six themes', await ev(() => document.querySelector('#dlg').open && document.querySelector('#dlg').classList.contains('sheet') && [...document.querySelectorAll('#dlg .seg:not(.two) button')].map(b => b.textContent + ':' + b.getAttribute('aria-label')).join() === 'A:Small,A:Medium,A:Large,A:Extra large' && [...document.querySelectorAll('#dlg .seg.two button')].map(b => b.textContent).join() === 'Night,Sand,Parchment,Dark ink,Paper,Auto' && [...document.querySelectorAll('#dlg .seg button')].every(b => b.getBoundingClientRect().height >= 44)),
     await ev(() => [...document.querySelectorAll('#dlg .seg button')].map(b => b.textContent + ':' + Math.round(b.getBoundingClientRect().height)).join()));
   await P.tap('#dlg [data-act="fs"][data-v="xl"]'); await P.tap('#dlg [data-act="theme"][data-v="ink"]'); await wait(200);
   check('size and theme apply at once', (await ev(() => getComputedStyle(document.documentElement).getPropertyValue('--fs').trim())) === '21px' && (await ev(() => document.documentElement.dataset.theme)) === 'ink' && (await ev(() => document.querySelector('#dlg [data-v="xl"]').getAttribute('aria-pressed'))) === 'true');
+  check('a phone keeps its own size and theme; the wide screen ones stay as they were', await ev(() => ui.m.fs === 'xl' && ui.m.theme === 'ink' && ui.fs !== 'xl' && ui.theme !== 'ink'), await ev(() => JSON.stringify({ m: ui.m, fs: ui.fs, theme: ui.theme })));
   await P.keyboard.press('Escape'); await wait(200);
-  check('on a phone the smallest size is 16px', await ev(() => { ui.fs = 's'; applyUi(); return getComputedStyle(document.documentElement).getPropertyValue('--fs').trim(); }) === '16px');
+  check('on a phone the smallest size is 16px', await ev(() => { ui.m.fs = 's'; applyUi(); return getComputedStyle(document.documentElement).getPropertyValue('--fs').trim(); }) === '16px');
   } catch (e) { check('suite ran to the end', false, String(e).split('\n')[0].slice(0, 240)); }
   check('no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
