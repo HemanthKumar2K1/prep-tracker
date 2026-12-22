@@ -399,8 +399,12 @@ function slashCheck() {
   slash.open = true; slash.items = items; slash.i = Math.min(slash.i, items.length - 1); slash.from = $from.start();
   const el = $("#slash"), c = ed.view.coordsAtPos($from.pos);
   el.innerHTML = items.map((s, i) => `<button type="button" class="row ${i === slash.i ? "on" : ""}" data-slash="${i}"><span class="t">${s.k}</span><span class="hint">${esc(s.hint)}</span></button>`).join("");
-  el.hidden = false; const h = el.offsetHeight, vh = (window.visualViewport ? window.visualViewport.height : innerHeight);
-  el.style.left = Math.max(8, Math.min(c.left, innerWidth - el.offsetWidth - 8)) + "px"; el.style.top = (c.bottom + 6 + h > vh ? Math.max(8, c.top - h - 6) : c.bottom + 6) + "px";
+  el.hidden = false; el.style.maxHeight = "";
+  const vv = window.visualViewport, top = (vv ? vv.offsetTop : 0) + 8, bot = (vv ? vv.offsetTop + vv.height : innerHeight) - 8;   // the part of the page not under the keyboard
+  const below = bot - c.bottom - 6, above = c.top - 6 - top, h0 = el.offsetHeight, down = h0 <= below || below >= above;
+  const h = Math.min(h0, Math.max(88, down ? below : above)); el.style.maxHeight = h + "px";
+  el.style.left = Math.max(8, Math.min(c.left, innerWidth - el.offsetWidth - 8)) + "px"; el.style.top = (down ? c.bottom + 6 : c.top - 6 - h) + "px";
+  const on = el.querySelector(".row.on"); if (on) on.scrollIntoView({ block: "nearest" });
 }
 function slashHide() { if (slash.open) { slash.open = false; slash.i = 0; } const el = $("#slash"); if (el) el.hidden = true; }
 function slashPick(i) {
@@ -1156,14 +1160,18 @@ function openNote(id, force) {
   if (cur === id && edNote === id && ed && !force) return;
   addTab(id, ui.last);   // on any width, so a window that narrows for a moment does not drop notes from the tabs
   cur = id; ui.last = id; saveUi();
-  $("#nTitle").value = n.title || ""; $("#nTake").value = n.take || ""; setState("");
+  $("#nTitle").value = n.title || ""; $("#nTake").value = n.take || ""; setState(""); growSoon();
   renderTags(); mountEditor(n); $("#noteP").scrollTop = 0; blankState(); takeState();
   if (!calm() && edNote) { const c = $("#noteP .col"); if (c) c.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: EASE }); }
 }
 // Decided when a note opens and when the body loses the cursor, never on a key press, so nothing appears while typing.
 function takeState() { const n = D.notes[cur]; document.body.classList.toggle("take-off", !!n && !(n.take || "").trim() && !(n.body || "").trim()); }
 // The title and the takeaway are one logical line each, shown on as many screen lines as they need.
-function grow() { ["#nTitle", "#nTake"].forEach(q => { const e = $(q); if (!e.offsetParent) return; e.style.height = "auto"; e.style.height = e.scrollHeight + "px"; }); }
+function grow() { ["#nTitle", "#nTake"].forEach(q => { const e = $(q); if (!e.offsetParent) return; e.style.height = "auto"; const h = e.scrollHeight; e.style.height = h > 0 ? h + "px" : ""; }); }   // 0 = not measurable yet: keep the natural height
+// measure again once the screen has settled and the fonts are in (a phone can lay the note out before either)
+const growSoon = () => requestAnimationFrame(() => requestAnimationFrame(grow));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(growSoon);
+window.addEventListener("resize", growSoon); if (window.visualViewport) visualViewport.addEventListener("resize", growSoon);
 function renderTags() {
   const n = D.notes[cur]; if (!n) return;
   $("#nTags").innerHTML = (n.tags || []).map(t => `<span class="chip ${tagCol(t) ? "fc" : ""}"${tagCol(t) ? ` style="${fcCss(tagCol(t))}"` : ""}><a href="#/tag/${enc(t)}">${esc(t)}</a><button class="x" type="button" data-act="tag-rm" data-v="${esc(t)}" aria-label="Remove tag ${esc(t)}">${I("x")}</button></span>`).join("") + `<button class="chip add" type="button" data-act="tag-add">+ tag</button><span class="n-state" aria-hidden="true">${esc(stateTxt)}</span>`;

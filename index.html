@@ -380,7 +380,7 @@ body.focus .nhead{right:max(28px,calc((100% - min(680px,70vw)) / 2 + 28px))}
 .nhead .back,.nhead .n-state{display:none}
 .nhead .icb{width:32px;height:32px;border-radius:var(--radius)}   /* the note menu: a full 32px hover target */
 #nTitle,#nTake{display:block;width:100%;resize:none;overflow:hidden;border:0;background:none;color:var(--text-primary)}
-#nTitle{font:500 calc(var(--fs) + 10px)/1.3 var(--note-font);padding:0 40px 0 0;margin:0 0 10px}
+#nTitle{font:500 calc(var(--fs) + 10px)/1.3 var(--note-font);padding:0 40px 0 0;margin:0 0 10px;min-height:1.3em}   /* never collapses, even if its height is measured too early */
 #nTake{font:calc(var(--fs) - 2px) var(--note-font);color:var(--text-secondary);border-left:2px solid var(--border-strong);padding:2px 12px;margin:0 0 14px}
 #nTake:not(:placeholder-shown){border-left-color:var(--fill-success)}
 /* an empty note keeps the takeaway line's room but not its words, until the body has text or the line is focused */
@@ -480,7 +480,9 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 .sk-hint{position:absolute;right:10px;bottom:8px;font:12px var(--font-sans);color:var(--text-muted);opacity:0;transition:opacity .14s;pointer-events:none}
 .sk:not(.on):hover .sk-hint,.sk.bad .sk-hint{opacity:1}
 .sk-in{position:absolute;z-index:3;min-width:120px;padding:0 3px;border:0;outline:1px dashed var(--text-accent);border-radius:3px;background:var(--surface-2);font-family:var(--font-sans);line-height:1.5}
-@media (max-width:699px){.sk-bar button{width:36px;height:36px}.sk-grip{height:24px;bottom:-12px}}
+@media (max-width:699px){.sk-bar button{width:36px;height:36px}.sk-grip{height:24px;bottom:-12px}
+  .sk.on .sk-bar{position:static;transform:none;flex-wrap:wrap;justify-content:center;margin:6px;row-gap:4px}   /* the whole toolbar fits a phone, above the drawing */
+  .sk-bar .sk-sep{display:none}.sk-bar .sk-sep:first-of-type{display:block;flex-basis:100%;height:0;margin:0}}   /* tools on one row; colours and actions on the next */
 /* code blocks: the language and a Copy button sit on a zero-height bar just before each block (an editor decoration,
    not part of the note); Copy shows on hover. Word colours are the theme's own text colours, so every theme stays readable. */
 .cb-bar{position:relative;height:0;z-index:1;user-select:none;-webkit-user-select:none}
@@ -491,7 +493,7 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 .cb-copy:hover{color:var(--text-primary);border-color:var(--border-stronger)}
 .cb-copy.done{color:var(--text-success)}
 .cb-bar:hover .cb-copy,.cb-bar:has(+pre:hover) .cb-copy,.cb-copy:focus-visible,.cb-copy.done{opacity:1}
-@media (hover:none){.cb-copy{opacity:1}}
+@media (hover:none){.cb-copy{opacity:1}.prose .cb-bar+pre{padding-top:38px}}
 .prose pre .tk-kw,.prose pre .tk-tag{color:var(--text-accent)}
 .prose pre .tk-str{color:var(--text-success)}
 .prose pre .tk-num{color:color-mix(in srgb,var(--text-warning) 85%,var(--text-primary))}
@@ -714,7 +716,8 @@ dialog.sy-d{width:min(400px,calc(100vw - 32px))}
 @media (max-width:699px){.lp h1+.row.sub{margin-top:calc(6*var(--u))}}
 @media (max-width:699px){.fc-pick{grid-template-columns:repeat(6,44px);gap:8px;justify-content:space-between;padding:12px 0}.fc-pick .fc-sw{width:44px;height:44px}.fc-line{display:none}}
 #slash .row.on{background:var(--fill-ghost-selected);color:var(--text-primary)}
-#slash{max-height:260px;overflow:auto}
+#slash{max-height:260px;overflow:auto;overscroll-behavior:contain}
+@media (max-width:699px){#slash{background:var(--surface-1);box-shadow:0 8px 24px rgba(0,0,0,.28)}#slash .row{min-height:44px}}
 #slash .hint{margin-left:auto;font:12px var(--font-mono);color:var(--text-muted)}
 #toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);z-index:40;display:none;align-items:center;gap:12px;padding:6px 12px;border-radius:var(--radius);background:var(--fill-primary);color:var(--on-primary);font-size:13px;max-width:calc(100vw - 32px)}
 #toast.on{display:inline-flex}
@@ -826,7 +829,7 @@ dialog.sy-d{width:min(400px,calc(100vw - 32px))}
   .hb.next .bx .ic{width:calc(18*var(--u));height:calc(18*var(--u))}
   .hb.next .nm{flex:1}
   .hb.next .nm b{font-size:calc(17*var(--u))}
-  .hb.next .mt{flex:1 1 100%;text-align:left;margin-left:calc(40*var(--u));white-space:normal}
+  .hb.next .mt{flex:1 1 100%;max-width:none;text-align:left;margin-left:calc(40*var(--u));white-space:normal}
   .hb.next .mt:empty{display:none}
   .btn{padding:calc(9*var(--u)) 14px;font-size:calc(13*var(--u))}
   .t-foot{margin-top:calc(8*var(--u))}
