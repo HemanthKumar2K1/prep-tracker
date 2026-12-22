@@ -70,7 +70,7 @@ async page => {
   // ---------- note menu and tags as sheets ----------
   await P.tap('#side a[href^="#/f/"]'); await wait(300); await P.tap('#listP .sw .row'); await wait(400);
   await P.tap('#nMenu'); await wait(200);
-  check('the note menu is a sheet too', await ev(() => document.querySelector('#dlg').open && [...document.querySelectorAll('#dlg .row')].map(r => r.textContent.trim()).join('|') === 'Move to…|Add tag|Text size and theme|Move to Trash'));
+  check('the note menu is a sheet too: note info, then Pin, Duplicate, Markdown, Move, tag, Aa, Trash', await ev(() => document.querySelector('#dlg').open && document.querySelector('#dlg').classList.contains('sheet') && !!document.querySelector('#dlg .m-info') && [...document.querySelectorAll('#dlg .row')].map(r => r.textContent.trim()).join('|') === 'Pin to top|Duplicate|Download as Markdown|Move to|Add tag|Text size and theme|Move to Trash'), await ev(() => [...document.querySelectorAll('#dlg .m-info, #dlg .row')].map(r => r.textContent.trim()).join('|')));
   await P.keyboard.press('Escape'); await wait(200);
   await P.tap('[data-act="tag-add"]'); await P.keyboard.type('resume'); await P.keyboard.press('Enter'); await wait(300);
   await P.tap('.nhead .back'); await wait(300); if ((await scr()) !== 'home') { await P.tap('#listP a.back'); await wait(300); }
@@ -81,7 +81,10 @@ async page => {
   // ---------- habits by thumb ----------
   await P.tap('#bar a.tb:last-child'); await wait(300);
   check('Habits tab opens Today, which fits', (await scr()) === 'today' && (await fits()) && (await ev(() => document.querySelector('#bar .tb.on').textContent.startsWith('Habits'))));
-  check('21 plain squares, no numbers, wrapping inside the screen as in the reference', await ev(() => { const c = [...document.querySelectorAll('.chain i')]; return c.length === 21 && c.every(i => { const r = i.getBoundingClientRect(); return r.width === r.height && r.right <= innerWidth && getComputedStyle(i).fontSize === '0px'; }); }));
+  // the 21-day grid spans the column and numbers its days; a phone shows a week a row (asked for by the owner)
+  check('the 21-day grid: numbered days, a week a row, inside the screen, 4px corners, today ringed', await ev(() => { const c = [...document.querySelectorAll('.chain i')], tops = [...new Set(c.map(i => Math.round(i.getBoundingClientRect().top)))];
+    return c.length === 21 && c.map(i => i.textContent).join() === Array.from({ length: 21 }, (_, k) => k + 1).join() && tops.length === 3 && c.every(i => { const r = i.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && getComputedStyle(i).borderTopLeftRadius === '4px'; }) && c[0].hasAttribute('data-t') && document.querySelectorAll('.chain i[data-t]').length === 1; }),
+    await ev(() => [...document.querySelectorAll('.chain i')].map(i => i.textContent + '@' + Math.round(i.getBoundingClientRect().top)).join(' ')));
   check('tick boxes are thumb sized', await ev(() => { const b = document.querySelector('.hb'); return b.getBoundingClientRect().height >= 44 && document.querySelector('.hb .bx').getBoundingClientRect().width >= 28; }));
   await P.tap('.hb'); await wait(300);
   check('a tap ticks, and the badge on the bar goes', (await ev(() => complete(today()))) && !(await ev(() => !!document.querySelector('#bar .bdg'))));
@@ -92,7 +95,8 @@ async page => {
   check('the list header has the title and the sync state only', (await ev(() => document.querySelector('#side .m-head').innerText.replace(/\s+/g, ' ').trim())) === 'Notes Sync off');
   await P.tap('#side .sw .row, #side a[href^="#/f/"]'); await wait(300); if ((await scr()) === 'list') { await P.tap('#listP .sw .row'); await wait(300); }
   await P.tap('#nMenu'); await wait(200); await P.tap('#dlg button[value="aa"]'); await wait(300);
-  check('Aa opens a sheet with size and theme', await ev(() => document.querySelector('#dlg').open && document.querySelectorAll('#dlg .seg button').length === 9 && [...document.querySelectorAll('#dlg .seg:not(.two) button')].map(b => b.textContent + ':' + b.getAttribute('aria-label')).join() === 'A:Small,A:Medium,A:Large,A:Extra large'));
+  check('Aa opens a sheet with four sizes and six themes', await ev(() => document.querySelector('#dlg').open && document.querySelector('#dlg').classList.contains('sheet') && [...document.querySelectorAll('#dlg .seg:not(.two) button')].map(b => b.textContent + ':' + b.getAttribute('aria-label')).join() === 'A:Small,A:Medium,A:Large,A:Extra large' && [...document.querySelectorAll('#dlg .seg.two button')].map(b => b.textContent).join() === 'Night,Sand,Parchment,Dark ink,Paper,Auto' && [...document.querySelectorAll('#dlg .seg button')].every(b => b.getBoundingClientRect().height >= 44)),
+    await ev(() => [...document.querySelectorAll('#dlg .seg button')].map(b => b.textContent + ':' + Math.round(b.getBoundingClientRect().height)).join()));
   await P.tap('#dlg [data-act="fs"][data-v="xl"]'); await P.tap('#dlg [data-act="theme"][data-v="ink"]'); await wait(200);
   check('size and theme apply at once', (await ev(() => getComputedStyle(document.documentElement).getPropertyValue('--fs').trim())) === '21px' && (await ev(() => document.documentElement.dataset.theme)) === 'ink' && (await ev(() => document.querySelector('#dlg [data-v="xl"]').getAttribute('aria-pressed'))) === 'true');
   await P.keyboard.press('Escape'); await wait(200);

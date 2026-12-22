@@ -71,24 +71,27 @@ async page => {
   check('both devices end up the same', (await titles(A)) === (await titles(B)), await titles(A));
 
   // ---------- Trash travels ----------
-  await A.evaluate(i => trashNote(i), aid); await syncNow(A); await syncNow(B);
-  check('a note trashed on one device is in Trash on the other', await B.evaluate(i => D.notes[i].del > 0 && !live().some(n => n.id === i), aid));
+  await A.evaluate(i => trashNote(i), aid); await A.waitForTimeout(400);   // the row folds away first, then the note goes to Trash
+  await syncNow(A); await syncNow(B);
+  check('a note trashed on one device is in Trash on the other', await B.evaluate(i => D.notes[i].del > 0 && !live().some(n => n.id === i) && (document.querySelector('.side-foot a[href="#/trash"] .n') || {}).textContent === '1', aid));
 
   // ---------- folders and habits travel; ticks from both devices are kept ----------
   await A.evaluate(() => { const f = addFolder('System design'); const t = Date.now(); D.habits = { list: [{ id: 'h1', name: 'Solve', by: '', where: '', min: '', auto: 0, from: today() }, { id: 'h2', name: 'Write', by: '', where: '', min: '', auto: 0, from: today() }], start: today(), base: { r: 0, b: 0 }, m21: '', u: t }; persist(); renderAll(); });
   await syncNow(A); await syncNow(B);
-  check('folders and the habit list reach the other device', await B.evaluate(() => folders().map(f => f.name).join() === 'System design' && D.habits.list.length === 2 && document.querySelector('#strip .s-n').textContent === '0 of 2'));
+  const bOnToday = await B.evaluate(() => document.body.dataset.screen);   // habits that arrive open Today, which needs no habit pill in the header
+  await B.evaluate(() => { location.hash = '#/'; }); await B.waitForTimeout(300);
+  check('folders and the habit list reach the other device', bOnToday === 'today' && await B.evaluate(() => folders().map(f => f.name).join() === 'System design' && D.habits.list.length === 2 && (document.querySelector('#strip .s-n') || {}).textContent === '0 of 2 done'), bOnToday);
   await A.evaluate(() => { const f = folders()[0], t = Date.now(); f.c = 14; f.u = t; D.tagc.resume = { c: '#112233', u: t }; persist(); });
   await syncNow(A); await syncNow(B);
   check('a folder colour and a tag colour reach the other device', await B.evaluate(() => fcOf(folders()[0]) === '#4F7A84' && tagCol('resume') === '#112233'));
   await A.evaluate(() => tick('h1')); await B.evaluate(() => tick('h2'));
   await syncNow(A); await syncNow(B); await syncNow(A);
-  check('a tick on each device: both devices show the day complete', await A.evaluate(() => complete(today())) && await B.evaluate(() => complete(today())) && (await A.evaluate(() => document.querySelector('#strip .s-n').textContent)) === '2 of 2 · day complete');
+  check('a tick on each device: both devices show the day complete', await A.evaluate(() => complete(today())) && await B.evaluate(() => complete(today())) && (await A.evaluate(() => document.querySelector('#strip .s-n').textContent)) === 'All done');
   await A.waitForTimeout(20); await A.evaluate(() => tick('h1')); await syncNow(A); await syncNow(B);
   check('a later untick also travels', (await B.evaluate(() => ticked(today(), 'h1'))) === false && await B.evaluate(() => ticked(today(), 'h2')));
 
   // ---------- images: one file each, fetched when the other device needs it ----------
-  await A.keyboard.press('Alt+KeyN'); await A.waitForTimeout(300); await A.keyboard.type('Pic'); await A.keyboard.press('Enter');
+  await A.keyboard.press('Alt+Shift+KeyN'); await A.waitForTimeout(300); await A.keyboard.type('Pic'); await A.keyboard.press('Enter');
   await A.evaluate(async () => { const c = document.createElement('canvas'); c.width = 30; c.height = 10; c.getContext('2d').fillRect(0, 0, 30, 10); const blob = await new Promise(r => c.toBlob(r, 'image/png')); await addImage(new File([blob], 's.png', { type: 'image/png' })); });
   await A.waitForTimeout(700); await syncNow(A);
   const img = Object.keys(remote.files).filter(k => k.startsWith('notes-img/'));
@@ -109,7 +112,11 @@ async page => {
 
   // ---------- a refused token: nothing lost, said plainly ----------
   remote.fail = 401; await A.keyboard.type(' more'); await A.waitForTimeout(600); await syncNow(A);
-  check('a failed save says so and keeps the note here', (await status(A)) === 'Sync failed · saved on this device' && (await A.evaluate(() => D.notes[cur].body)).includes('more') && (await A.evaluate(() => document.querySelector('#strip .s-sync').title)) === 'GitHub says the token is wrong or expired.');
+  const failSt = await status(A), failBody = await A.evaluate(() => D.notes[cur].body);
+  await A.click('#strip .s-sync'); await A.waitForTimeout(200);   // the pill opens a popover that gives the reason
+  const failWhy = await A.evaluate(() => { const e = document.querySelector('#pop:not([hidden]) #spAt .sp-err'); return e ? e.textContent : ''; });
+  await A.keyboard.press('Escape'); await A.waitForTimeout(100);
+  check('a failed save says so and keeps the note here', failSt === 'Sync failed · saved on this device' && failBody.includes('more') && failWhy === 'GitHub says the token is wrong or expired.', failSt + ' / ' + failWhy);
   remote.fail = 0; await syncNow(A);
   check('the next try goes through', (await status(A)) === 'Synced' && file().notes[pid].body.includes('more'));
 
@@ -132,11 +139,12 @@ async page => {
   // ---------- connecting a new device ----------
   const c = await mk(false), C = c.P;
   check('a device that is not connected says Sync off', (await status(C)) === 'Sync off');
-  await C.keyboard.press('Meta+Backslash'); await C.waitForTimeout(150);   // a new note hides the status; bring the full strip back
-  await C.click('#strip .s-sync'); await C.waitForTimeout(200);
+  await C.click('#strip .s-sync'); await C.waitForTimeout(200);   // the pill opens a popover; its "Set up sync" opens the dialog
+  check('the Sync off popover offers to set up sync', await C.evaluate(() => !document.querySelector('#pop').hidden && document.querySelector('#pop [data-pop="setup"]').textContent === 'Set up sync'));
+  await C.click('#pop [data-pop="setup"]'); await C.waitForTimeout(200);
   check('the dialog asks for a repo name and a token, pre-filled', await C.evaluate(() => document.querySelector('#dlg').open && document.querySelector('#ghRepo').value === 'prep-tracker-data' && document.querySelector('#ghTok').type === 'password'));
-  await C.fill('#ghRepo', 'data'); await C.click('#ghGo');
-  check('an empty token is refused', (await C.textContent('#ghErr')) === 'Paste the token first.');
+  await C.fill('#ghRepo', 'data');
+  check('an empty token is refused: Connect stays off until a token is pasted', await C.evaluate(() => document.querySelector('#ghGo').disabled));
   await C.fill('#ghTok', 'ghp_classic'); await C.click('#ghGo'); await C.waitForTimeout(200);
   check('a classic token is refused before any request', (await C.textContent('#ghErr')).startsWith('That is a classic token') && await C.evaluate(() => document.querySelector('#dlg').open));
   remote.repoPrivate = false; await C.fill('#ghTok', 'github_pat_new'); await C.click('#ghGo'); await C.waitForTimeout(400);

@@ -15,13 +15,13 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta name="app-build" content="2026-12-17-v6-reference-2">
+<meta name="app-build" content="2026-12-22-night-tabs">
 <style>
 /* ---------- tokens: the exact values of the V6 design reference (light and dark) ---------- */
 :root{
   --surface-0:#F9F9F9; --surface-1:#FFFFFF; --surface-2:#FFFFFF;
   --text-primary:#1A1A1A; --text-secondary:#666666; --text-muted:#878787;
-  --border:rgba(11,11,11,.1); --border-strong:rgba(11,11,11,.2); --border-stronger:rgba(11,11,11,.4);
+  --border:rgba(11,11,11,.1); --border-strong:rgba(11,11,11,.2); --border-stronger:rgba(11,11,11,.48);   /* was .4 (2.7:1 on white, 2.6:1 on Sand); checkbox edges need 3:1 */
   --fill-primary:#191919; --on-primary:#FFFFFF; --fill-ghost-hover:rgba(0,0,0,.05); --fill-ghost-selected:rgba(0,0,0,.1); --bg-neutral:rgba(11,11,11,.05);
   --bg-success:#DEF2E0; --text-success:#006C10; --fill-success:#10A122; --on-success:#FFFFFF; --border-success:#A9DDAF;
   --bg-warning:#FFF6E3; --text-warning:#895902;
@@ -34,10 +34,10 @@
   --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
 /* Sand: a warm paper ground, asked for by the owner; it is what Auto gives a light system. Parchment and Paper keep the reference's white. */
-html[data-theme="sand"]{--surface-0:#E3D9CF; --surface-1:#E8DFD6; --surface-2:#EFE8E0; --text-secondary:#5C554E; --text-muted:#6B635B}
+html[data-theme="sand"]{--surface-0:#E3D9CF; --surface-1:#E8DFD6; --surface-2:#EFE8E0; --text-secondary:#5C554E; --text-muted:#615951}   /* muted was #6B635B (4.2:1 on the ground) */
 html[data-theme="ink"]{
   --surface-0:#0B0B0B; --surface-1:#191919; --surface-2:#1F1F1F;
-  --text-primary:#EFEFEF; --text-secondary:#9C9C9C; --text-muted:#878787;
+  --text-primary:#EFEFEF; --text-secondary:#BCBCBC; --text-muted:#ADADAD;   /* were #9C9C9C and #878787: under 4.5:1 on the 15% selected wash (WCAG AA, asked for by the owner) */
   --border:rgba(255,255,255,.1); --border-strong:rgba(255,255,255,.2); --border-stronger:rgba(255,255,255,.4);
   --fill-primary:#EFEFEF; --on-primary:#191919; --fill-ghost-hover:rgba(255,255,255,.075); --fill-ghost-selected:rgba(255,255,255,.15); --bg-neutral:rgba(255,255,255,.05);
   --bg-success:#18291A; --text-success:#53C556; --border-success:#16441C;
@@ -46,6 +46,20 @@ html[data-theme="ink"]{
   --bg-accent:#1A2531; --text-accent:#6AABF1;
 }
 html[data-theme="paper"]{--note-font:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+/* Night: asked for by the owner, values taken from a screenshot of the Claude app's dark look: slate ground, darker chrome,
+   soft grey text, serif note text, code on the darker chrome colour. It is what Auto gives a dark system. */
+html[data-theme="night"]{
+  --surface-0:#1D2125; --surface-1:#1D2125; --surface-2:#242A2F;
+  --text-primary:#D3D7DC; --text-secondary:#B5B8BE; --text-muted:#A5ABB0;   /* muted was #959BA0: 3.9:1 on a selected row; now 4.7:1 or more everywhere (WCAG AA, asked for by the owner) */
+  --border:rgba(255,255,255,.07); --border-strong:rgba(255,255,255,.12); --border-stronger:rgba(255,255,255,.42);   /* was .3 (2.7:1); checkboxes and swatch rings need 3:1 */
+  --fill-primary:#D3D7DC; --on-primary:#1D2125; --fill-ghost-hover:rgba(255,255,255,.05); --fill-ghost-selected:rgba(255,255,255,.09); --bg-neutral:rgba(255,255,255,.07);
+  --bg-success:#18291A; --text-success:#53C556; --border-success:#16441C;
+  --bg-warning:#2B2519; --text-warning:#E49C06;
+  --bg-danger:#402020; --text-danger:#F49090; --border-danger:#632627; --fill-danger:#DC3C3D;
+  --bg-accent:#2C3746; --text-accent:#8FB0D6;
+  --note-font:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+html[data-theme="night"] .prose pre{background:var(--surface-1);border:.5px solid var(--border-strong)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--surface-2);color:var(--text-primary);font:13px var(--font-sans);-webkit-text-size-adjust:100%;overscroll-behavior:none}
@@ -73,59 +87,221 @@ kbd{font:12px var(--font-mono);color:var(--text-muted)}
 .icb:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
 
 /* ---------- shell ---------- */
-#app{height:100dvh;display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-#strip{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;padding-top:calc(8px + var(--safe-t));border-bottom:.5px solid var(--border);background:var(--surface-1);font-size:13px}
-#side{overflow:auto;border-right:.5px solid var(--border);padding:10px 8px;background:var(--surface-1)}
+#app{position:relative;height:100dvh;display:grid;grid-template-columns:var(--sidew,190px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+#strip{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + var(--safe-t));border-bottom:.5px solid var(--border);background:var(--surface-1);font-size:13px}
+#side{overflow:auto;border-right:.5px solid var(--border);padding:14px 10px;background:var(--surface-1)}
 #main{overflow:hidden;position:relative;background:var(--surface-2)}
 #main>section{position:absolute;inset:0;overflow:auto}
-#main.aa>section{right:230px}
+/* ---------- note tabs (wide screen): every note opened gets a tab; asked for by the owner ---------- */
+/* the bar's bottom hairline is a 0.5px line inside the bar (::before; no shadow), painted under the tabs, so the open
+   tab, on the note's own ground and without a bottom edge, covers it and joins the page below with no seam. The line
+   takes no room (negative margins) and sticks to the bar's left edge, so it spans the bar however far the tabs scroll
+   sideways (smoothly, with no scrollbar). */
+#tabs{position:absolute;top:0;left:0;right:0;height:37px;display:flex;align-items:flex-end;gap:2px;padding:0 8px;background:var(--surface-1);overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;z-index:4}
+#tabs::before{content:"";position:sticky;left:0;flex:none;align-self:flex-end;width:calc(100% + 16px);height:.5px;margin:0 calc(-100% - 10px) 0 -8px;background:var(--border);pointer-events:none}
+#tabs::-webkit-scrollbar{display:none}
+#main.tabbed>section,#main.tabbed>#aaDock{top:37px}
+.tab{flex:0 1 200px;min-width:96px;height:28px;margin-bottom:4px;display:flex;align-items:center;border-radius:var(--radius);border:.5px solid transparent;color:var(--text-secondary)}
+.tab:hover{background:var(--fill-ghost-hover);color:var(--text-secondary)}
+.tab.on,.tab.on:hover{height:33px;margin-bottom:0;padding-bottom:4px;border-radius:var(--radius) var(--radius) 0 0;background:var(--surface-2);border-color:var(--border-strong);border-bottom:0;color:var(--text-primary)}
+.tab-a{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:6px;padding:0 4px 0 10px}
+.tab-a .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab-x{flex:none;width:20px;height:20px;margin-right:4px;border-radius:4px;display:grid;place-items:center;color:inherit;opacity:0;transition:opacity .12s}
+.tab:hover .tab-x,.tab.on .tab-x,.tab-x:focus-visible{opacity:1}
+.tab-x:hover{background:var(--fill-ghost-selected)}
+.tab-x .ic{width:14px;height:14px}
+.tab-new{flex:none;margin-bottom:6px}
 #strip{grid-row:1}
 #side{grid-row:2;grid-column:1}
 #main{grid-row:2;grid-column:2}
-body.focus #main,body[data-screen="today"] #main,body[data-screen="setup"] #main{grid-column:1}
+body[data-screen="today"] #main,body[data-screen="setup"] #main{grid-column:1}
 #bar,#fmt{display:none}
-body.focus #side,body[data-screen="today"] #side,body[data-screen="setup"] #side,body[data-screen="today"] #strip,body[data-screen="setup"] #strip{display:none}
-body.focus #app,body[data-screen="today"] #app,body[data-screen="setup"] #app{grid-template-columns:minmax(0,1fr)}
+body[data-screen="today"] #side,body[data-screen="setup"] #side,body[data-screen="setup"] #strip{display:none}
+/* Today keeps the top strip (asked for by the owner) but has no list to hide, and its page already says what is late */
+body[data-screen="today"] .s-side,body[data-screen="today"] .s-kbd,body[data-screen="today"] .s-late,body[data-screen="today"] .s-tick{display:none}
+body[data-screen="today"] #app,body[data-screen="setup"] #app{grid-template-columns:minmax(0,1fr)}
+/* hiding the list (⌘\ or the button top left) slides it away instead of cutting it */
+@media (min-width:700px){
+  #app{transition:grid-template-columns .24s cubic-bezier(.2,.7,.2,1),grid-template-rows .24s cubic-bezier(.2,.7,.2,1)}
+  #side{transition:opacity .18s,padding .24s cubic-bezier(.2,.7,.2,1),border-color .24s}
+  body.focus #app{grid-template-columns:0px minmax(0,1fr)}
+  body.focus #side{opacity:0;padding-left:0;padding-right:0;overflow:hidden;border-right-color:transparent;pointer-events:none;visibility:hidden;transition:opacity .14s,padding .24s,border-color .24s,visibility 0s .24s}
+  .col{transition:max-width .24s cubic-bezier(.2,.7,.2,1)}
+  /* a hidden list peeks out as a floating panel when the pointer reaches the left edge or the list button (asked for by the owner) */
+  #peek{position:fixed;left:0;top:0;bottom:0;width:10px;z-index:30;display:none}
+  body.focus:not([data-screen="today"]):not([data-screen="setup"]) #peek{display:block}
+  body.focus.peek:not([data-screen="today"]):not([data-screen="setup"]) #side{position:fixed;left:8px;top:calc(48px + var(--safe-t));bottom:8px;width:max(240px,var(--sidew,190px));z-index:31;display:flex;visibility:visible;opacity:1;pointer-events:auto;overflow:auto;padding:14px 10px;background:var(--surface-1);border:.5px solid var(--border-strong);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);animation:peekIn .2s cubic-bezier(.2,.7,.2,1);transition:none}
+  /* the list's right edge drags to resize it (asked for by the owner): a blue line shows on hover and while dragging;
+     double-click goes back to 190px; dragging far left hides the list */
+  /* a hidden header: its row closes; the top edge brings it back as a floating bar (shadow allowed, like the list's peek) */
+  body.nohead #app{grid-template-rows:0px minmax(0,1fr)}
+  body.nohead:not(.hpeek) #strip{height:0;min-height:0;padding-top:0;padding-bottom:0;border-bottom-width:0;overflow:hidden;visibility:hidden;opacity:0}
+  #hpeek{position:fixed;left:0;right:0;top:0;height:8px;z-index:30;display:none}
+  body.nohead #hpeek{display:block}
+  body.nohead.hpeek #strip{position:fixed;left:0;right:0;top:0;z-index:32;box-shadow:0 8px 24px rgba(0,0,0,.18);animation:hpeekIn .16s cubic-bezier(.2,.7,.2,1)}
+  @keyframes hpeekIn{from{opacity:0;transform:translateY(-8px)}}
+  body.nohead.focus.peek:not([data-screen="today"]):not([data-screen="setup"]) #side{top:8px}
+  /* the two hide buttons show only on hover (asked for by the owner): the header's while the header is hovered,
+     the list's while the tab bar is hovered; keyboard focus shows them too */
+  #strip{position:relative}
+  .s-hide{position:absolute;left:50%;bottom:-15px;z-index:8;width:36px;height:15px;transform:translateX(-50%);display:grid;place-items:center;padding:0;border:.5px solid var(--border);border-top:0;border-radius:0 0 8px 8px;background:var(--surface-1);color:var(--text-muted);cursor:pointer}
+  .s-hide .ic{width:14px;height:14px}
+  .s-hide:hover{color:var(--text-primary);box-shadow:inset 0 0 0 40px var(--fill-ghost-hover)}   /* a wash over the solid ground, so the tabs never show through */
+  #strip .s-hide,.tab-side{transition:opacity .14s,background-color .14s,color .14s}
+  #strip:not(:hover):not(:has(:focus-visible)) .s-hide{opacity:0}
+  #tabs:not(:hover) .tab-side:not(:focus-visible){opacity:0}
+  #sideGrip{position:absolute;top:0;bottom:0;left:calc(var(--sidew,190px) - 3px);width:7px;z-index:6;cursor:col-resize;touch-action:none}
+  #sideGrip::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;margin-left:-.5px;background:var(--text-accent);opacity:0;transition:opacity .12s .1s}
+  #sideGrip:hover::after,#sideGrip:focus-visible::after,body.resizing #sideGrip::after{opacity:1}
+  #sideGrip:focus-visible{outline:none}
+  body.focus #sideGrip,body[data-screen="today"] #sideGrip,body[data-screen="setup"] #sideGrip{display:none}
+  body.resizing,body.resizing *{cursor:col-resize!important;user-select:none}
+  body.resizing #app{transition:none}
+  @keyframes peekIn{from{opacity:0;transform:translateX(-12px)}}
+}
 
 /* ---------- top strip ---------- */
-.s-side{color:var(--text-muted);display:none;width:24px;height:24px;margin:-4px;place-items:center;border-radius:6px}
+.s-side{color:var(--text-muted);display:inline-grid;width:24px;height:24px;margin:-4px;place-items:center;border-radius:6px}   /* always there: hides or shows the list */
+.s-side:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+/* the app's name, top left beside the list button; click to rename (asked for by the owner) */
+.s-name{font-weight:500;font-size:13px;padding:2px 8px;border-radius:6px;min-height:24px;margin:-4px 0;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s-name:hover{background:var(--fill-ghost-hover)}
+.s-name-in{font:500 13px var(--font-sans);width:180px;padding:2px 8px;margin:-4px 0;border:.5px solid var(--text-accent);border-radius:6px;background:var(--surface-2);color:var(--text-primary)}
 .s-kbd{display:none}
-body.focus .s-side{display:inline-grid}
 body.focus .s-kbd{display:inline}
-.s-day{font-weight:500;min-height:24px;margin:-4px 0}
-.s-day:hover{text-decoration:underline}
+/* the day and its count are one pill that opens Today; on Today it is marked as the page you are on (asked for by the owner) */
+/* the habit marks sit inside the same pill (asked for by the owner); buttons can't nest, so the pill is a box holding the day button and the marks */
+.s-pill{display:inline-flex;align-items:center;margin:-4px 0;border-radius:12px;background:var(--bg-neutral);border:.5px solid var(--border);transition:background-color .14s,border-color .14s}
+.s-pill:hover{border-color:var(--border-strong)}
+.s-pill.on{background:var(--fill-ghost-selected);border-color:var(--border-stronger)}
+.s-day{display:inline-flex;align-items:center;gap:8px;min-height:24px;padding:0 10px 0 12px;border-radius:12px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background-color .14s}
+.s-day:last-child{padding-right:12px}
+.s-day:hover{background:var(--fill-ghost-hover)}
+.s-d{font-weight:500}
 .s-n::before{content:"·";margin-right:8px;color:var(--text-muted)}
+.s-n{color:var(--text-secondary)}
 .s-n.ok{color:var(--text-success)}
-.s-h{width:24px;height:24px;margin:-4px;display:inline-grid;place-items:center;border-radius:50%}
+.s-h{width:24px;height:24px;display:inline-grid;place-items:center;border-radius:50%;transition:background-color .14s}
+.s-h:first-child{margin-left:2px}
+.s-h:last-child{margin-right:2px}
+body.focus .s-day+.s-h{margin-left:2px}
 .s-h:hover{background:var(--fill-ghost-hover)}
 .s-h.ok{color:var(--text-success)}
 .s-h.late{color:var(--text-warning)}
 .s-late{padding:2px 10px;border-radius:var(--radius);background:var(--bg-warning);color:var(--text-warning);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .s-tick{padding:3px 12px;border:.5px solid var(--border-strong);border-radius:var(--radius);font-size:13px}
 .s-tick:hover,.s-aa:hover{background:var(--fill-ghost-hover)}
-.s-gap{flex:1}
-.s-sync{font-size:12px;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-height:24px;margin:-4px 0}
+/* the habit status sits in the middle of the strip; the list button on the left, sync and Aa on the right (asked for by the owner) */
+.s-l,.s-mid,.s-r{display:flex;align-items:center;gap:8px;min-width:0}
+.s-mid{justify-content:center}
+.s-r{justify-content:flex-end}
+.s-r>.s-set,.s-r>.icb{flex:none}   /* a long sync status ("Offline · saved on this device") must not squeeze the gear */
+/* sync status: a pill that opens a small popover about where the notes are kept */
+.s-sync{font-size:12px;color:var(--text-secondary);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;min-height:22px;padding:0 9px 0 7px;margin:-2px 0;border:.5px solid var(--border-strong);border-radius:999px;position:relative}
+.s-sync::after{content:"";position:absolute;inset:-3px 0}
+.s-sync .ic{width:14px;height:14px}
+.s-sync:hover,.s-sync[aria-expanded="true"]{background:var(--fill-ghost-hover);color:var(--text-primary)}
+#pop .sp{width:280px;padding:14px 16px 12px}
+#pop .sp h2{font-size:13px;font-weight:500;margin:0 0 6px}
+#pop .sp p{margin:0 0 8px;color:var(--text-secondary);line-height:1.55}
+#pop .sp .acts{display:flex;gap:8px}
+#pop .sp .acts .btn{flex:1;padding:6px 10px}
+.sp .sp-at{font-size:12px;color:var(--text-muted);margin-bottom:12px}
+.sp .sp-err{color:var(--text-warning)}
 .s-sync[data-s="offline"],.s-sync[data-s="error"]{color:var(--text-warning)}
 .s-sync[data-s="syncing"] .ic{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .s-aa{padding:2px 8px;border:.5px solid var(--border-strong);border-radius:var(--radius);font-size:12px;position:relative}
+.s-aa[aria-expanded="true"]{background:var(--fill-ghost-selected);border-color:var(--border-stronger)}
 .s-aa::after{content:"";position:absolute;inset:-3px}   /* the box is the reference's 21px; the clickable area is 27px */
-/* a new note: only the list button, the three habit marks and Aa stay */
-body.focus .s-day,body.focus .s-n,body.focus .s-late,body.focus .s-tick,body.focus .s-sync{display:none}
-body.focus .s-gap{order:1}
-body.focus .s-h{order:2}
-body.focus .s-aa{order:3}
+/* the list hidden (⌘\): only the list button, the three habit marks and Aa stay */
+@media (max-width:699px){body.focus .s-day,body.focus .s-n,body.focus .s-late,body.focus .s-tick,body.focus .s-sync{display:none}}
+/* the header (asked for by the owner): everything always shows; at rest the sync pill and the gear sit calm in grey,
+   hovering the header brings them up, and the item under the pointer takes its own colour. ⌘\ stays a hover hint. */
+@media (min-width:700px) and (hover:hover){
+  #strip :is(.s-sync,.s-set,.s-kbd){transition:opacity .16s ease,background-color .14s,border-color .14s,color .14s}
+  #strip:not(:hover):not(:has(:focus-visible)) :is(.s-sync:not([data-s="offline"],[data-s="error"],[aria-expanded="true"]),.s-set:not([aria-expanded="true"])){color:var(--text-secondary);border-color:var(--border)}
+  #strip:not(:hover):not(:has(:focus-visible)) .s-kbd{opacity:0;pointer-events:none}
+}
 
 /* ---------- sidebar and lists ---------- */
-.newnote{width:100%;min-height:32px;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border:.5px solid var(--border-strong);border-radius:var(--radius);font-size:13px}
-.newnote:hover{background:var(--fill-ghost-hover)}
-.newnote span{display:inline-flex;align-items:center;gap:4px}
-.cap{font-size:12px;color:var(--text-muted);padding:10px 8px 4px;border-radius:var(--radius)}
+/* New note: a quiet bordered button with its key as a small keycap; Search under it looks like a field and opens ⌘K */
+.side-top{position:relative;display:flex;gap:6px}
+.newnote,.find{width:100%;min-height:32px;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 10px;border-radius:var(--radius);font-size:13px;text-align:left}
+.newnote{background:var(--fill-ghost-hover);border:.5px solid var(--border-stronger);color:var(--text-primary)}
+.newnote:hover{background:var(--fill-ghost-selected)}
+.find{flex:none;width:32px;padding:0;justify-content:center;border:.5px solid var(--border-strong);color:var(--text-secondary)}
+.find[aria-expanded="true"]{visibility:hidden}
+/* search: a field that opens from the search button across the New note row; results take the list's place */
+.sq{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 4px 0 10px;background:var(--surface-1);border:.5px solid var(--text-accent);border-radius:var(--radius)}
+.sq-ic{display:flex;color:var(--text-muted)}
+#sideQ{flex:1;min-width:0;border:0;background:none;color:var(--text-primary);font-size:13px;outline:none;padding:0}
+.sq-x{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:4px;color:var(--text-muted)}
+.sq-x:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+.sq-x .ic{width:14px;height:14px}
+.s-res{margin-top:10px}
+.sr-cap{font-size:12px;color:var(--text-muted);padding:4px 8px 6px}
+.row.hit{align-items:flex-start}
+.row.hit>.ic{margin-top:2px}
+.hb2{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.hb2 .t,.hs{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs{font-size:12px;color:var(--text-muted)}
+.row.hit.cur{background:var(--fill-ghost-hover);outline:.5px solid var(--border-stronger);outline-offset:-.5px}
+.s-res mark{background:color-mix(in srgb,var(--text-accent) 28%,transparent);color:inherit;border-radius:2px}
+/* a theme change cross-fades instead of flashing */
+html.theming,html.theming *{transition:background-color .3s ease,color .3s ease,border-color .3s ease!important}
+.find:hover{border-color:var(--border-strong);color:var(--text-primary)}
+.newnote .t,.find .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.newnote kbd,.find kbd{flex:none;font:12px/16px var(--font-mono);color:var(--text-muted);padding:0 4px;border:.5px solid var(--border-strong);border-radius:4px}
+/* sidebar sections: a hairline between them, captions that fold */
+.sdiv{border-top:.5px solid var(--border);margin:10px 8px 4px}
+/* a caption's count ends on the same right edge as folder and tag counts (8px in); its sort button sits over the
+   count's place and shows on hover, as a folder's ⋯ does, so it never pushes the count left */
+.cap-row{display:flex;align-items:center;position:relative}
+.cap-row .cap{flex:1;min-width:0}
+.cap-x{position:absolute;right:4px;bottom:2px;width:24px;height:24px;opacity:0;z-index:1}   /* 24px: the wide-screen target size */
+.cap-row:hover .cap-x,.cap-x:focus-visible{opacity:1}
+/* New folder: always shown beside the Folders label, quiet until hovered, then blue like every add button */
+.cap-x.cap-add{opacity:1;color:var(--text-muted)}
+#side .cap-x.cap-add:hover{background:var(--bg-accent);color:var(--text-accent)}
+.cap-row:has(.cap-x):hover .cap .n,.cap-row:has(.cap-x:focus-visible) .cap .n{visibility:hidden}
+.cap-x .ic{width:14px;height:14px}
+.side-empty{font-size:12px;color:var(--text-muted);padding:4px 8px 6px}
+.m-info{font-size:12px;color:var(--text-muted);padding:8px 10px;border-bottom:.5px solid var(--border);line-height:1.5}
+@media (max-width:699px){#sideGrip{display:none}.sdiv,.cap-x{display:none}.m-info{font-size:calc(12*var(--u));padding:calc(8*var(--u)) 0}}
+/* where a dragged tab or folder will land */
+.tab{position:relative}
+/* the item being dragged fades; a blue line with a dot marks where it will land */
+.dragging{opacity:.35}
+.ins-a::after,.ins-b::after,.ins-a::before,.ins-b::before{content:"";position:absolute;background:var(--text-accent);pointer-events:none;z-index:2}
+.ins-a::after,.ins-b::after{border-radius:2px}
+.ins-a::before,.ins-b::before{width:8px;height:8px;border-radius:50%}
+.fold.ins-b::after{left:6px;right:4px;top:-2px;height:3px}
+.fold.ins-a::after{left:6px;right:4px;bottom:-2px;height:3px}
+.fold.ins-b::before{left:2px;top:-4.5px}
+.fold.ins-a::before{left:2px;bottom:-4.5px}
+.tab.ins-b::after{top:2px;bottom:2px;left:-4px;width:3px}
+.tab.ins-a::after{top:2px;bottom:2px;right:-4px;width:3px}
+.tab.ins-b::before{left:-6.5px;top:-4px}
+.tab.ins-a::before{right:-6.5px;top:-4px}
+/* ⌘K find and the keys list */
+dialog.qo{width:min(520px,calc(100vw - 32px));margin:14vh auto auto;padding:10px 10px 8px}
+.qo input{width:100%;font-size:15px;padding:8px 10px;border:0;border-bottom:.5px solid var(--border);background:none;color:var(--text-primary);margin:0 0 6px}
+.qo input:focus-visible{outline:none}
+.qo input::placeholder{color:var(--text-muted);opacity:1}
+#qoList{max-height:50vh;overflow:auto;margin:0}
+#qoList .row .n{font-size:12px;color:var(--text-muted)}
+#qoList .row.cur{background:var(--fill-ghost-selected);color:var(--text-primary)}
+#qoList .empty{padding:10px}
+.qo-k{font-size:12px!important;color:var(--text-muted)!important;margin:6px 10px 0!important}
+.keys{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center;margin:4px 0 16px;font-size:13px;color:var(--text-secondary)}
+.keys kbd{font-size:12px;color:var(--text-primary);padding:2px 6px;border:.5px solid var(--border-strong);border-radius:4px;justify-self:start}
+.cap{font-size:12px;color:var(--text-muted);padding:14px 8px 6px;border-radius:var(--radius)}
 button.cap{display:flex;align-items:center;gap:4px;width:100%;text-align:left}
 button.cap .ic{width:12px;height:12px}
 button.cap .n{margin-left:auto}
 button.cap:hover{color:var(--text-primary)}
-.row{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:var(--radius);font-size:13px;color:var(--text-secondary);width:100%;text-align:left;position:relative}
+.row{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:var(--radius);font-size:13px;color:var(--text-secondary);width:100%;text-align:left;position:relative}
 .row:hover{background:var(--fill-ghost-hover)}
 .row.sel{background:var(--fill-ghost-selected);color:var(--text-primary)}
 .row.in{padding-left:calc(28px + var(--d,0)*14px)}
@@ -143,41 +319,68 @@ button.cap:hover{color:var(--text-primary)}
 /* a phone shows the path as plain words: the header's back button is the way out */
 @media (max-width:699px){.n-path{font-size:calc(12*var(--u));margin:0 0 calc(2*var(--u))}}
 .n-path a:hover{color:var(--text-primary);background:var(--fill-ghost-hover)}
-/* A folder and all it holds sit on one block of the folder's colour (--fc): a soft tint, so the list does not pull the eye
-   from the note. Only the block you are in shows the colour in full, with text that reads on it (--ft).
-   A folder inside with a colour of its own is a block within the block. */
-.fg{border-radius:var(--radius);margin-top:2px}
-.fg.own{background:color-mix(in srgb,var(--fc) 40%,var(--surface-1));color:var(--text-primary)}
-.fg.own.cur{background:var(--fc);color:var(--ft)}
-.fg .fg.own{margin-top:2px;margin-bottom:2px;margin-right:4px}
-.fg .row,.fg .row .n,.fg .row .more{color:inherit}
-.fg .row .n{opacity:.75}
-.fg .row:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
-.fg .row.sel{background:color-mix(in srgb,currentColor 20%,transparent);color:inherit;font-weight:500}
+/* A folder's colour (--fc) fills its folder icon (asked for by the owner), with an outline in a deeper shade of the same
+   colour so a pale colour still shows on a light ground. One thing looks selected at a time, the open note's row or the open folder
+   view's row (the usual grey wash). A folder lights up otherwise only on hover or as a drop target. */
+.fg{margin-top:1px}
+.fold-b .fi{display:inline-flex}
+.fold-b .fi svg{fill:var(--fc);color:color-mix(in srgb,var(--fc) 45%,var(--text-primary))}
 .fg-in{position:relative;padding-bottom:2px}
-.fg-in::before{content:"";position:absolute;left:calc(15px + var(--d,0)*14px);top:1px;bottom:4px;border-left:.5px solid color-mix(in srgb,currentColor 40%,transparent);pointer-events:none}
+.fg-in::before{content:"";position:absolute;left:calc(15px + var(--d,0)*14px);top:1px;bottom:4px;border-left:.5px solid var(--border-stronger);pointer-events:none}
+/* Trash: a footer of its own under a 1px line (asked for by the owner) */
+.side-foot{flex:none}   /* Trash and Settings: the list above shrinks and scrolls by section, so these always fit below it */
 /* the actions button shows in place of the count, so a folder's name keeps the room */
-.fold .more{position:absolute;right:4px;top:50%;margin:-12px 0 0;z-index:1}
-.fold:hover .n,.fold:focus-within .n{visibility:hidden}
+.fold .more,.tagrow .more{position:absolute;right:4px;top:50%;margin:-12px 0 0;z-index:1}
+.fold .more.add{right:30px}   /* + new note in the folder, beside its ⋯ */
+/* the very bottom: Settings, and the button that hides the list (asked for by the owner) */
+.side-bar{display:flex;align-items:center;gap:4px}
+/* a long Inbox, Folders or Tags list scrolls inside its own section with a thin bar, so the others stay in reach (asked for by the owner) */
 @media (min-width:700px){
-  #side{display:flex;flex-direction:column}
+  #side .sec-b>*{scroll-snap-align:start}   /* a scrolled section stops on whole rows, not half of one */
+  #side .sec-b{overflow-y:auto;scroll-snap-type:y proximity;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-stronger) transparent}
+  #side .sec-b[data-sec="inbox"],#side .sec-b[data-sec="folders"]{max-height:32vh}
+  #side .sec-b[data-sec="pin"],#side .sec-b[data-sec="tags"]{max-height:20vh}
+  #side .sec-b::-webkit-scrollbar{width:6px}
+  #side .sec-b::-webkit-scrollbar-thumb{background:var(--border-stronger);border-radius:3px}
+  #side .sec-b::-webkit-scrollbar-track{background:transparent}
+}
+/* Trash turns red on hover, as the place things go to be deleted (asked for by the owner) */
+.side-foot a[href="#/trash"]:hover,.side-foot a[href="#/trash"].drop{color:var(--text-danger);background:var(--bg-danger)}
+/* with the list showing, its own bottom button hides it; the header's list button is only there to bring it back */
+@media (min-width:700px){#strip .s-side,#strip .s-kbd{display:none}}   /* the list button lives only at the list's bottom; a hidden list peeks out from the left edge */
+/* the count and colour dot step aside for the hover buttons; only keyboard focus does the same, so a clicked (opened) folder keeps its colour */
+.fold:hover .n,.fold:has(:focus-visible) .n,.tagrow:hover .n,.tagrow:has(:focus-visible) .n{visibility:hidden}
+.tagrow{padding:0}
+.tag-a{flex:1;min-width:0;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:var(--radius)}
+.tagrow .n{margin-right:8px}
+@media (min-width:700px){
+  #side{display:flex;flex-direction:column;overflow:hidden}
   #side>*{flex:none}
+  /* the sections give up room (and scroll inside) when the window is short, so nothing is cut and the footer never covers a row */
+  #side>.sec-b,.side-end>.sec-b,#side>.s-res{flex:0 1 auto;min-height:0}
+  #side>.s-res{overflow-y:auto}
+  .side-end{display:flex;flex-direction:column;flex:0 1 auto;min-height:0}
+  .side-end>*{flex:none}
   .side-end{margin-top:auto;padding-top:10px}
 }
 
-.fold-b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:5px 0 5px calc(8px + var(--d,0)*14px);border-radius:var(--radius)}
+.fold-b{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:7px 0 7px calc(8px + var(--d,0)*14px);border-radius:var(--radius)}
 .fold .n{margin-right:8px}
-.drop{outline:1px dashed var(--border-success);outline-offset:-1px;background:var(--bg-success)!important;color:var(--text-success)!important}
+.drop{outline:1.5px dashed var(--text-success);outline-offset:-1px;background:var(--bg-success)!important;color:var(--text-success)!important}
 .side-in{width:100%;font-size:13px;padding:5px 10px;border:.5px solid var(--text-accent);border-radius:var(--radius);background:var(--surface-2)}
 .m-head,.m-only{display:none}
 
 /* ---------- note ---------- */
-.col{padding:24px 28px 45vh;max-width:680px;margin:0 auto;min-height:100%;cursor:text}
-body.focus .col{max-width:min(680px,66vw)}
-.nhead{position:absolute;top:22px;right:28px;z-index:3;display:flex;align-items:center;gap:8px}
+/* the note reads as one centred page: a wider column, room above the title, and its menu on the column's right edge
+   instead of the far corner (asked for by the owner: the page felt one-sided, top left) */
+.col{--colw:680px;padding:56px 28px 45vh;max-width:var(--colw);margin:0 auto;min-height:100%;cursor:text}
+body.focus .col{max-width:min(var(--colw),70vw)}
+.nhead{position:absolute;top:54px;right:max(28px,calc((100% - 680px) / 2 + 28px));z-index:3;display:flex;align-items:center;gap:8px}
+body.focus .nhead{right:max(28px,calc((100% - min(680px,70vw)) / 2 + 28px))}
 .nhead .back,.nhead .n-state{display:none}
+.nhead .icb{width:32px;height:32px;border-radius:var(--radius)}   /* the note menu: a full 32px hover target */
 #nTitle,#nTake{display:block;width:100%;resize:none;overflow:hidden;border:0;background:none;color:var(--text-primary)}
-#nTitle{font:500 calc(var(--fs) + 6px) var(--note-font);padding:0 36px 0 0;margin:0 0 8px}
+#nTitle{font:500 calc(var(--fs) + 10px)/1.3 var(--note-font);padding:0 40px 0 0;margin:0 0 10px}
 #nTake{font:calc(var(--fs) - 2px) var(--note-font);color:var(--text-secondary);border-left:2px solid var(--border-strong);padding:2px 12px;margin:0 0 14px}
 #nTake:not(:placeholder-shown){border-left-color:var(--fill-success)}
 /* an empty note keeps the takeaway line's room but not its words, until the body has text or the line is focused */
@@ -186,12 +389,21 @@ body.take-off #nTake:not(:focus)::placeholder{color:transparent}
 #nTitle::placeholder,#nTake::placeholder{color:var(--text-muted);opacity:1}
 #nTags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}
 .chip{font-size:12px;padding:2px 10px;border-radius:999px;background:var(--bg-accent);color:var(--text-accent);display:inline-flex;align-items:center;gap:2px}
-.chip.add{background:var(--bg-neutral);color:var(--text-secondary)}
+/* "+ tag" is a dashed ghost button, unlike the filled tags already on the note */
+.chip.add{background:transparent;border:1px dashed var(--border-stronger);padding:1px 9px;color:var(--text-muted)}
+.chip.add:hover,.chip.add:focus-visible{background:var(--fill-ghost-hover);color:var(--text-secondary)}
 .chip a{display:inline-flex;align-items:center}
 .chip .x{width:0;overflow:hidden;height:14px;display:inline-grid;place-items:center;border-radius:50%;opacity:0}
 .chip:hover .x,.chip .x:focus-visible{width:16px;margin-right:-6px;opacity:1}
 .chip .x .ic{width:10px;height:10px}
 .chip-in{font-size:12px;padding:2px 10px;width:110px;border:.5px solid var(--text-accent);border-radius:999px;background:var(--surface-2)}
+/* the tag suggestions: the app's own menu, not the browser's */
+.tag-new{position:relative;display:inline-flex}
+.tag-sug{position:absolute;top:calc(100% + 6px);left:0;z-index:10;min-width:200px;max-height:280px;overflow:auto;background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);padding:4px;display:flex;flex-direction:column}
+.tag-sug[hidden]{display:none}
+.tag-sug .row{padding:5px 6px;border-radius:6px;cursor:pointer;color:var(--text-secondary)}
+.tag-sug .row.cur{background:var(--fill-ghost-selected);color:var(--text-primary)}
+.tag-sug .row .ic{width:14px;height:14px}
 .n-state{font-size:12px;color:var(--text-muted)}
 #nTags .n-state{margin-left:auto}
 body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
@@ -203,26 +415,89 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 #ed:focus-within+.ed-hint{display:block}
 
 /* ---------- editor ---------- */
-.prose{outline:none;font:var(--fs)/1.7 var(--note-font);min-height:4em;word-break:break-word;caret-color:var(--text-accent)}
-.prose p{margin:0 0 10px}
-.prose h1,.prose h2,.prose h3,.prose h4{font-weight:500;line-height:1.3;margin:16px 0 6px}
-.prose h1{font-size:1.375em}.prose h2{font-size:1.125em}.prose h3,.prose h4{font-size:1em}
+.prose{outline:none;font:var(--fs)/1.75 var(--note-font);min-height:4em;word-break:break-word;caret-color:var(--text-accent)}
+.prose p{margin:0 0 14px}
+.prose li+li{margin-top:4px}
+/* one clear scale: title (text + 10px) > h1 1.5em > h2 1.25em > h3 1.08em > text; all 500, more room above than below */
+.prose h1,.prose h2,.prose h3,.prose h4{font-weight:500;line-height:1.3;margin:1.1em 0 .4em}
+.prose h1{font-size:1.5em;margin-top:1.2em}.prose h2{font-size:1.25em}.prose h3{font-size:1.08em}.prose h4{font-size:1em}
 .prose>*:first-child{margin-top:0}
-.prose ul,.prose ol{margin:0 0 10px;padding-left:1.5em}
+/* bullets, numbers and to-dos share one layout: a 1.5em marker column (dot, number or box centred on the first line),
+   the words starting at the same x, the same 4px between items and 14px after a list */
+.prose ul,.prose ol{margin:0 0 14px;padding-left:1.5em}
+.prose li>ul,.prose li>ol,.prose li>div>ul,.prose li>div>ol{margin:4px 0 0}
 .prose li>p,.prose ul[data-type="taskList"] li>div>p{margin:0}
+.prose ul:not([data-type="taskList"])>li{list-style:none;position:relative}
+.prose ul:not([data-type="taskList"])>li::before{content:"";position:absolute;left:calc(-.75em - 3px);top:calc(.5lh - 3px);width:6px;height:6px;border-radius:50%;background:currentColor;box-sizing:border-box}
+.prose ul ul:not([data-type="taskList"])>li::before{background:none;border:1px solid currentColor}
 .prose ul[data-type="taskList"]{list-style:none;padding-left:0}
-.prose ul[data-type="taskList"] li{display:flex;gap:.3em;align-items:flex-start}
-.prose ul[data-type="taskList"] li>label{flex:none;width:24px;height:1.7em;display:grid;place-items:center}
+.prose ul[data-type="taskList"] li{display:flex;align-items:flex-start}
+.prose ul[data-type="taskList"] li>label{flex:none;width:1.5em;height:1lh;display:grid;place-items:center}
 .prose ul[data-type="taskList"] li>div{flex:1;min-width:0}
-.prose ul[data-type="taskList"] input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.prose ul[data-type="taskList"] input{appearance:none;-webkit-appearance:none;width:100%;height:100%;margin:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
 .prose ul[data-type="taskList"] input::before,.prose ul[data-type="taskList"] input::after{content:"";grid-area:1/1}
 .prose ul[data-type="taskList"] input::before{width:16px;height:16px;border:.5px solid var(--border-stronger);border-radius:4px;box-sizing:border-box}
 .prose ul[data-type="taskList"] input:checked::before{background:var(--fill-success);border-color:var(--fill-success)}
 .prose ul[data-type="taskList"] input:checked::after{width:10px;height:10px;background:var(--on-success);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center/contain no-repeat}
 .prose ul[data-type="taskList"] li[data-checked="true"]>div{color:var(--text-muted)}
-.prose code{font:.82em var(--font-mono);background:var(--bg-neutral);border-radius:4px;padding:.1em .35em}
+.prose ul[data-type="taskList"] li[data-checked="true"]>div>p{text-decoration:line-through}   /* the item's own words only, not a list inside it */
+.prose code{font:.85em var(--font-mono);background:var(--bg-neutral);border:.5px solid var(--border);color:var(--text-primary);border-radius:4px;padding:.12em .38em}
 .prose pre{font:13px/1.5 var(--font-mono);background:var(--bg-neutral);border-radius:var(--radius);padding:10px 12px;overflow:auto;margin:0 0 12px;white-space:pre}
-.prose pre code{background:none;padding:0;font:inherit}
+.prose pre code{background:none;border:0;padding:0;font:inherit;color:inherit}
+/* sketch blocks: a drawing between paragraphs; a click opens its dark toolbar (as in the owner's reference) at the top */
+.prose .sk{position:relative;margin:4px 0 14px;border:.5px solid var(--border-strong);border-radius:var(--radius);background:var(--surface-1);cursor:pointer;user-select:none;-webkit-user-select:none;outline:none}
+.prose .sk:hover{border-color:var(--border-stronger)}
+.prose .sk.on{border-color:var(--text-accent);cursor:crosshair}
+.prose .sk.on[data-tool="sel"]{cursor:default}
+.prose .sk.on[data-tool="text"]{cursor:text}
+.prose .sk.picked{outline:2px solid var(--text-accent);outline-offset:2px}
+.sk-svg{display:block;width:100%;height:auto}
+.sk.on .sk-svg{touch-action:none}
+.sk-hit{fill:none;stroke:transparent;stroke-width:14;pointer-events:none}
+.sk.on[data-tool="sel"] .sk-hit{pointer-events:stroke;cursor:move}
+.sk.on[data-tool="sel"] .sk-txt{cursor:move}
+.sk-txt,.sk-lbl{font-size:16px;font-family:var(--font-sans);pointer-events:none}
+.sk.on[data-tool="sel"] .sk-txt{pointer-events:auto}
+.sk.on[data-tool="erase"] .sk-hit{pointer-events:stroke}
+.sk.on[data-tool="erase"] .sk-txt{pointer-events:auto}
+.sk.on[data-tool="erase"]{cursor:cell}
+.sk-gone{opacity:.25}
+.sk-bar button:disabled{opacity:.35;cursor:default;background:none}
+.sk-selbox{fill:none;stroke:var(--text-accent);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
+.sk-bar{position:absolute;left:50%;top:8px;z-index:2;transform:translateX(-50%);display:none;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--text-primary);color:var(--surface-2)}
+.sk.on .sk-bar{display:flex}
+.sk-bar button{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:inherit;transition:background-color .12s}
+.sk-bar button .ic{width:16px;height:16px}
+.sk-bar button:hover{background:color-mix(in srgb,var(--surface-2) 16%,transparent)}
+.sk-bar button[aria-pressed="true"]{background:color-mix(in srgb,var(--surface-2) 26%,transparent)}
+.sk-bar button[data-sk="del"]:hover{background:var(--fill-danger,var(--text-danger));color:#fff}
+.sk-bar .sk-c::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--surface-2)}
+.sk-bar .sk-c[aria-pressed="true"]::before{box-shadow:0 0 0 1.5px var(--text-primary),0 0 0 3px var(--surface-2)}
+.sk-sep{width:.5px;height:18px;margin:0 4px;background:color-mix(in srgb,var(--surface-2) 35%,transparent)}
+.sk-grip{position:absolute;left:50%;bottom:-6px;width:44px;height:12px;transform:translateX(-50%);cursor:ns-resize;display:none;touch-action:none}
+.sk-grip::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:4px;border-radius:2px;background:var(--text-accent)}
+.sk.on .sk-grip{display:block}
+.sk-hint{position:absolute;right:10px;bottom:8px;font:12px var(--font-sans);color:var(--text-muted);opacity:0;transition:opacity .14s;pointer-events:none}
+.sk:not(.on):hover .sk-hint,.sk.bad .sk-hint{opacity:1}
+.sk-in{position:absolute;z-index:3;min-width:120px;padding:0 3px;border:0;outline:1px dashed var(--text-accent);border-radius:3px;background:var(--surface-2);font-family:var(--font-sans);line-height:1.5}
+@media (max-width:699px){.sk-bar button{width:36px;height:36px}.sk-grip{height:24px;bottom:-12px}}
+/* code blocks: the language and a Copy button sit on a zero-height bar just before each block (an editor decoration,
+   not part of the note); Copy shows on hover. Word colours are the theme's own text colours, so every theme stays readable. */
+.cb-bar{position:relative;height:0;z-index:1;user-select:none;-webkit-user-select:none}
+.cb-tools{position:absolute;top:6px;right:8px;display:flex;align-items:center;gap:8px;font:12px/1 var(--font-sans)}
+.cb-lang{color:var(--text-muted)}
+.cb-copy{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:4px;border:.5px solid var(--border-strong);background:var(--surface-2);color:var(--text-secondary);opacity:0;transition:opacity .12s}
+.cb-copy .ic{width:14px;height:14px}
+.cb-copy:hover{color:var(--text-primary);border-color:var(--border-stronger)}
+.cb-copy.done{color:var(--text-success)}
+.cb-bar:hover .cb-copy,.cb-bar:has(+pre:hover) .cb-copy,.cb-copy:focus-visible,.cb-copy.done{opacity:1}
+@media (hover:none){.cb-copy{opacity:1}}
+.prose pre .tk-kw,.prose pre .tk-tag{color:var(--text-accent)}
+.prose pre .tk-str{color:var(--text-success)}
+.prose pre .tk-num{color:color-mix(in srgb,var(--text-warning) 85%,var(--text-primary))}
+.prose pre .tk-com{color:var(--text-secondary);font-style:italic}
+.prose pre .tk-fn{color:color-mix(in srgb,var(--text-accent) 55%,var(--text-danger))}
+.prose pre .tk-key{color:var(--text-danger)}
 .prose blockquote{margin:0 0 10px;padding:0 0 0 12px;border-left:2px solid var(--border-strong);color:var(--text-secondary)}
 .prose hr{border:0;border-top:.5px solid var(--border-strong);margin:16px 0}
 .prose a{color:var(--text-accent);text-decoration:underline;cursor:pointer}
@@ -249,21 +524,28 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 .lp .back{display:none}
 
 /* ---------- Today and setup: straight on the page, no card ---------- */
-.tp{padding:20px 28px 96px;max-width:616px;margin:0 auto}
-.t-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+/* Today and setup sit in the upper middle of the page with room between their parts (asked for by the owner) */
+.tp{padding:12vh 28px 96px;max-width:640px;margin:0 auto}
+.t-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px}
 .t-head h1{font-size:22px;font-weight:500;margin:0}
 .t-head .go{font-size:13px;color:var(--text-success)}
 .t-head .meta{margin-left:auto;font-size:13px;color:var(--text-muted)}
-.chain{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}
-.chain i{width:22px;height:22px;border-radius:4px;border:.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font:11px var(--font-sans);font-style:normal;color:var(--text-muted)}
-.chain i.done{background:var(--fill-success);border-color:var(--fill-success);color:var(--on-success)}
-.chain i.miss{background:var(--bg-danger);border-color:var(--border-danger);color:var(--text-danger)}
-.chain i.today{border:2px solid var(--text-success);color:var(--text-success);font-weight:500}
-.note-b{font-size:13px;padding:8px 12px;border-radius:var(--radius);margin:0 0 8px}
+/* the chain spans the column: 21 a row on a wide screen, a week a row on a narrow one (asked for by the owner) */
+.chain{display:grid;grid-template-columns:repeat(var(--cols,21),minmax(0,1fr));gap:4px;margin:0 0 24px}
+.chain i{min-height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:11px var(--font-sans);font-style:normal;font-variant-numeric:tabular-nums;background:var(--bg-neutral);color:var(--text-muted)}   /* ahead: recessed */
+.chain i.done{background:var(--fill-success);color:var(--on-success);font-weight:500}
+.chain i.miss{background:var(--bg-danger);color:var(--text-danger);font-size:13px}
+.chain i.today{background:var(--bg-accent);color:var(--text-accent);font-weight:500}
+.chain i[data-t]{outline:2px solid var(--text-accent);outline-offset:1px}   /* today: a ring, kept on the green once the day is done */.note-b{font-size:13px;padding:8px 12px;border-radius:var(--radius);margin:0 0 8px}
 .note-b.red{background:var(--bg-danger);color:var(--text-danger)}
-.note-b.ok{background:var(--bg-success);color:var(--text-success)}
+/* the day done: a soft mint band with a check (asked for by the owner) */
+.note-b.ok{display:flex;align-items:center;gap:8px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);color:var(--text-success)}
+.note-b.ok .ic{flex:none;width:16px;height:16px}
+html[data-theme="ink"] .note-b.ok,html[data-theme="night"] .note-b.ok{color:#dcfce7}
 .t-say{font-size:14px;line-height:1.6;color:var(--text-secondary);margin:0 0 12px}
-.hb{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border);font-size:14px;width:100%;text-align:left}
+/* the whole row ticks; padded and rounded so its hover reads as one button */
+.hb{display:flex;align-items:center;gap:10px;padding:12px 10px;margin:0 -10px;width:calc(100% + 20px);min-height:44px;border-bottom:.5px solid var(--border);border-radius:var(--radius);font-size:14px;text-align:left;transition:background-color .14s}
+.hb:hover{background:var(--fill-ghost-hover)}
 .hb.last{border-bottom:0}
 .hb .bx{width:16px;height:16px;flex:none;border-radius:4px;border:.5px solid var(--border-stronger);display:inline-flex;align-items:center;justify-content:center;color:transparent}
 .hb .bx .ic{width:12px;height:12px}
@@ -271,34 +553,48 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 .hb.ok{color:var(--text-muted)}
 .hb.ok .nm b{text-decoration:line-through}
 .hb.late .bx{border-color:var(--text-warning)}
-.hb .nm{min-width:0}
+.hb .nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .hb .nm b{font-weight:400;display:block}
 .hb .nm span{font-size:12px;color:var(--text-muted);display:block}
-.hb .mt{margin-left:auto;font-size:12px;color:var(--text-muted);text-align:right}
+.hb .mt{flex:none;max-width:50%;margin-left:auto;font-size:12px;color:var(--text-muted);text-align:right;font-variant-numeric:tabular-nums}
 .hb.late .mt{color:var(--text-warning)}
-.hb.next{gap:12px;padding:12px 14px;border:.5px solid var(--border-strong);border-radius:var(--radius);margin:0 0 4px}
+.hb.next{gap:12px;padding:16px 18px;border:.5px solid var(--border-strong);border-radius:var(--radius);margin:0 0 8px;width:100%}
 .hb.next .bx{width:24px;height:24px;border-radius:6px;border-width:1px}
 .hb.next .bx .ic{width:16px;height:16px}
 .hb.next .nm b{font-size:18px;font-weight:500}
 .hb.next .nm span{line-height:18px}
-.t-foot{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.t-foot{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
 .t-foot.two{gap:8px;margin:0}
 .t-foot .r{margin-left:auto;font-size:12px;color:var(--text-muted);display:inline-flex;align-items:center;gap:4px;min-height:24px}
 .t-foot .r:hover{color:var(--text-primary)}
+/* "Go to notes" above the heading: a quiet back link with its key */
+.t-back{display:inline-flex;align-items:center;gap:6px;min-height:28px;margin:0 0 12px -8px;padding:0 8px;border-radius:var(--radius);font-size:13px;color:var(--text-secondary)}
+.t-back .ic{width:14px;height:14px}
+.t-back:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+.t-back kbd{font-size:11px;line-height:16px;padding:0 5px;border:.5px solid var(--border-strong);border-radius:4px;background:var(--bg-neutral);color:var(--text-muted)}
+.t-head .sub{font-variant-numeric:tabular-nums}
+.t-roll{cursor:help}
+/* a quiet way back to the notes, under the habits */
+.t-cont{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:12px -8px 0;font-size:12px;color:var(--text-muted)}
+.t-c{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 8px;border-radius:var(--radius);min-width:0;max-width:100%}
+.t-c:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+.t-c .ic{flex:none;width:14px;height:14px}
+.t-ct{color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.t-c:hover .t-ct{color:var(--text-primary)}
 .t-21{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);margin:0 0 14px}
 .t-21 .btn{color:var(--text-primary)}
 .t-21 .t-new{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:24px}
 .t-21 .t-new small{font-size:inherit}
 .t-21 .t-new:hover{color:var(--text-primary)}
-.su h1{font-size:16px;font-weight:500;margin:0}
-.su-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.su-grid{display:grid;grid-template-columns:minmax(0,1.3fr) 64px minmax(0,.8fr) minmax(0,1.2fr);gap:8px;align-items:center}
+.su h1{font-size:22px;font-weight:500;margin:0}
+.su-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 20px}
+.su-grid{display:grid;grid-template-columns:minmax(0,1.3fr) 64px minmax(0,.8fr) minmax(0,1.2fr);gap:12px;align-items:center}
 .su-grid .hd{font-size:12px;color:var(--text-muted)}
-.su-row{margin-top:8px}
-.su-grid input[type="text"]{font-size:13px;padding:5px 10px;border:.5px solid var(--border-strong);border-radius:var(--radius);background:none;min-width:0;width:100%}
+.su-row{margin-top:12px}
+.su-grid input[type="text"]{font-size:13px;padding:8px 12px;border:.5px solid var(--border-strong);border-radius:var(--radius);background:none;min-width:0;width:100%}
 .su-grid input::placeholder{color:var(--text-muted);opacity:1}
 .su-grid input:focus{border-color:var(--text-accent)}
-.su-foot{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.su-foot{display:flex;align-items:center;gap:10px;margin-top:24px;flex-wrap:wrap}
 .su-foot .r{margin-left:auto;font-size:12px;color:var(--text-muted);text-decoration:underline;min-height:24px}
 .err{color:var(--text-danger);font-size:13px;margin-top:8px}
 .err:empty{display:none}
@@ -306,13 +602,22 @@ body.note-blank #nTags,body.note-blank .nhead .icb{display:none}
 #wait{display:none;position:fixed;inset:0;z-index:50;place-items:center;background:var(--surface-2);color:var(--text-muted);font-size:13px}
 body.waiting #wait{display:grid}
 /* ---------- Aa panel, dialog, menu, toast ---------- */
-#aaDock{position:absolute;top:0;right:0;bottom:0;width:230px;border-left:.5px solid var(--border);background:var(--surface-1);padding:14px;overflow:auto}
-.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
-.seg button{font-size:13px;padding:5px 10px;border:.5px solid var(--border-strong);border-radius:var(--radius)}
+/* Aa: a small popover right under the Aa button (wide screen); a phone shows the same content as a sheet.
+   The owner asked for a subtle shadow here, the one place with one. */
+#aaDock{position:fixed;z-index:31;width:264px;max-height:calc(100dvh - 16px);overflow:auto;padding:14px;background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13px;transform-origin:top right}
+html[data-theme="ink"] #aaDock,html[data-theme="night"] #aaDock{box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg:last-child{margin-bottom:0}
+.seg button{font-size:13px;padding:5px 10px;border:.5px solid var(--border-strong);border-radius:var(--radius);min-width:0}
 .seg button:hover{background:var(--fill-ghost-hover)}
-.seg button[aria-pressed="true"]{border:1.5px solid var(--text-success);color:var(--text-success)}
+.seg button[aria-pressed="true"]{background:var(--fill-ghost-selected);border-color:var(--border-stronger);color:var(--text-primary)}
+.seg.two button{display:flex;align-items:center;gap:8px;text-align:left;white-space:nowrap}
+/* each theme's own ground with a dot of its text colour; Auto is split light and dark */
+.aa-sw{flex:none;position:relative;width:12px;height:12px;border-radius:50%;background:var(--g);border:.5px solid var(--border-strong);overflow:hidden}
+.aa-sw::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--t)}
+.aa-sw.split::before{inset:0 0 0 50%;border-radius:0;background:var(--g2)}
 .aa-l{font-size:12px;color:var(--text-muted);margin:0 0 6px}
-.aa-f{font-size:12px;color:var(--text-muted);margin:-2px 0 0}
 dialog:focus{outline:none}
 dialog{border:.5px solid var(--border);border-radius:12px;padding:20px 24px;background:var(--surface-2);color:var(--text-primary);width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
 dialog::backdrop{background:var(--surface-0)}
@@ -328,12 +633,68 @@ dialog label input{display:block;width:100%;margin-top:4px;font-size:13px;paddin
 dialog label input:focus{border-color:var(--text-accent)}
 dialog ol{margin:0 0 12px;padding-left:18px;color:var(--text-secondary);font-size:13px;line-height:1.7}
 dialog ol a{color:var(--text-accent);text-decoration:underline}
+/* sync setup: heading, steps, fields, buttons and footer share one left edge; the step numbers sit on it */
+dialog.sy-d{width:min(400px,calc(100vw - 32px))}
+.sy-hd{display:flex;align-items:flex-start;gap:12px;margin:0 0 6px}
+.sy-hd h2{flex:1;margin:0;line-height:24px}
+.sy-x{flex:none;width:24px;height:24px;margin:0 -4px 0 0;display:grid;place-items:center;border-radius:6px;color:var(--text-muted)}
+.sy-x:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+.sy .sy-in{margin:0 0 20px;text-wrap:pretty}
+.sy .sy-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:22px;color:var(--text-primary)}
+.sy-step{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+.sy-n{width:20px;height:20px;display:grid;place-items:center;border:.5px solid var(--border-strong);border-radius:4px;font-size:12px;font-weight:500;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.sy .sy-t{margin:0;align-self:center;font-size:13px;line-height:20px;color:var(--text-primary);text-wrap:pretty}
+.sy-step>.sy-f,.sy-step>.sy-pw,.sy-step>.sy-h{grid-column:1/-1}
+.sy-f{display:block;width:100%;min-height:32px;font-size:13px;padding:6px 10px;border:.5px solid var(--border-strong);border-radius:var(--radius);background:none;color:var(--text-primary)}
+.sy-f:focus{border-color:var(--text-accent)}
+.sy-f::placeholder{color:var(--text-secondary);opacity:1}   /* --text-muted is under 4.5:1 on white (Parchment) */
+.sy-pw{position:relative}
+.sy-pw .sy-f{padding-right:36px}
+.sy-eye{position:absolute;top:50%;right:2px;translate:0 -50%;width:28px;height:28px;display:grid;place-items:center;border-radius:6px;color:var(--text-muted)}
+.sy-eye:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+.sy .sy-h{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0;font-size:12px;line-height:1.5;color:var(--text-muted);text-wrap:pretty}
+.sy .sy-a{display:inline-flex;align-items:center;gap:4px;color:var(--text-accent);text-decoration:underline;text-underline-offset:2px}
+.sy-a .ic{width:12px;height:12px}
+.sy-nw{white-space:nowrap}
+.sy .sy-err{margin:16px 0 0;line-height:1.5}
+.sy .sy-acts{margin-top:20px}
+.sy-acts .btn:disabled{opacity:.45;cursor:default}
+.sy-acts .btn.pri:disabled:hover{opacity:.45}
+.sy-busy{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sy-acts .btn.sy-busy:disabled{opacity:.7}
+.sy-busy .ic{animation:spin .8s linear infinite}
+.sy-ft{margin:20px 0 0;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:16px}
+@media (max-width:699px){
+  .sy-hd{margin-bottom:calc(6*var(--u))}
+  .sy-x{width:44px;height:44px;margin:-10px -12px -10px 0}
+  .sy .sy-in{margin-bottom:calc(16*var(--u))}
+  .sy .sy-steps{gap:calc(18*var(--u))}
+  .sy-step{grid-template-columns:calc(18*var(--u)) minmax(0,1fr);gap:calc(6*var(--u))}
+  .sy-n{width:calc(18*var(--u));height:calc(18*var(--u));font-size:calc(11*var(--u))}
+  .sy .sy-t{font-size:calc(13*var(--u));line-height:calc(18*var(--u))}
+  .sy-f{font-size:16px;min-height:44px}
+  .sy-pw .sy-f{padding-right:48px}
+  .sy-eye{right:0;width:44px;height:44px}
+  .sy .sy-h{font-size:calc(12*var(--u));gap:0 calc(10*var(--u))}
+  .sy .sy-a{min-height:44px}
+  .sy .sy-acts{margin-top:calc(16*var(--u))}
+  .sy-ft{margin-top:calc(14*var(--u));padding-top:0}
+}
 .d-rows{display:flex;flex-direction:column;margin:6px -8px 0}
 .d-rows .row.on{color:var(--text-success)}
 .d-rows .row.dng{color:var(--text-danger)}
 #pop,#slash{position:fixed;z-index:30;min-width:150px;background:var(--surface-2);border:.5px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;font-size:13px}
 #pop .row,#slash .row{border-radius:0}
 #pop .row.dng{color:var(--text-danger)}
+/* rows that keep a choice inside the menu: › opens more, a field in place, a second click to confirm, a tick on the current one */
+#pop{max-width:300px;max-height:min(70vh,520px);overflow-y:auto}
+#pop .row[data-sub]>.ic:last-child{margin-left:auto;color:var(--text-muted)}
+#pop .row.on>.ic:last-child{margin-left:auto}
+#pop .row.on{color:var(--text-primary);font-weight:500}
+#pop .row.dng.sure{background:var(--bg-danger);font-weight:500}
+#pop .m-inp{gap:8px;cursor:text}
+#pop .m-inp input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text-primary);font:inherit;padding:0}
+#pop .m-inp:focus-within{background:var(--fill-ghost-hover)}
 /* colour swatches inside a menu */
 .fc-pick{display:grid;grid-template-columns:repeat(9,18px);gap:6px;padding:10px 10px 6px}
 .fc-sw{width:18px;height:18px;border-radius:50%;background:var(--fc);border:.5px solid var(--border-stronger);cursor:pointer;display:block}
@@ -345,7 +706,7 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 .fc-line:last-child{display:none}
 .chip.fc{background:var(--fc);color:var(--ft)}
 /* a coloured folder or tag in a list: its icon sits on the same soft tint as a folder block */
-.row.fc>.ic:first-child{--tint:color-mix(in srgb,var(--fc) 40%,var(--surface-2));background:var(--tint);border-radius:4px;box-shadow:0 0 0 3px var(--tint)}
+.row.fc>.ic:first-child,.tagrow.fc .tag-a>.ic:first-child{--tint:color-mix(in srgb,var(--fc) 40%,var(--surface-2));background:var(--tint);border-radius:4px;box-shadow:0 0 0 3px var(--tint)}
 @media (min-width:700px){
   .lp .row.sub{padding:8px 0;font-size:14px;color:var(--text-primary);border-bottom:.5px solid var(--border);border-radius:0;gap:10px}
   .lp .row.sub .n{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text-muted);font-size:12px}
@@ -369,7 +730,7 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
   .ic{width:calc(18*var(--u));height:calc(18*var(--u))}
   .sub{font-size:calc(12*var(--u))}
   #app{display:flex;flex-direction:column}
-  #strip{display:none!important}
+  #strip,#tabs{display:none!important}
   #side,#main{flex:1;min-height:0}
   #side{border:0;padding:calc(14*var(--u)) calc(12*var(--u)) 0;padding-top:calc(14*var(--u) + var(--safe-t));display:none;background:var(--surface-2)}
   #main{display:none}
@@ -378,7 +739,9 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
   .m-only{display:inline-flex;align-items:center}
   .m-head{display:flex;align-items:baseline;gap:8px}
   .m-head h1{font-size:calc(18*var(--u));font-weight:500;margin:0;flex:1}
-  .m-head .s-sync{font-size:calc(12*var(--u));min-height:44px;margin:-12px 0}
+  .m-head .s-sync{font-size:calc(12*var(--u));min-height:calc(24*var(--u));margin:0;padding:0 calc(10*var(--u)) 0 calc(8*var(--u))}
+  .m-head .s-sync::after{inset:-8px 0}   /* the pill is 31px with a 1px border; 29 + 16 = a 45px tap area */
+  .sp .sp-at{font-size:calc(12*var(--u))}
   .m-head .s-sync .ic{width:calc(14*var(--u));height:calc(14*var(--u))}
   .newnote{display:none}
   .cap{font-size:calc(12*var(--u));padding:0;margin:calc(8*var(--u)) 0 0}
@@ -445,14 +808,15 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
   .t-head .sub{display:none}
   .t-head .meta{font-size:calc(12*var(--u))}
   .t-head .go{flex-basis:100%;font-size:calc(13*var(--u));order:3}
-  .chain{gap:calc(4*var(--u));margin:calc(8*var(--u)) 0}
-  .chain i{width:calc(12*var(--u));height:calc(12*var(--u));border-radius:3px;border:0;background:var(--border-strong);font-size:0}
-  .chain i.done{background:var(--fill-success)}
-  .chain i.miss{background:var(--fill-danger)}
-  .chain i.today{background:transparent;border:2px solid var(--text-success)}
+  .chain{grid-template-columns:repeat(7,minmax(0,1fr));gap:calc(4*var(--u));margin:calc(8*var(--u)) 0 calc(12*var(--u))}   /* a week a row */
+  .chain i{min-height:calc(24*var(--u));font-size:calc(11*var(--u))}
+  .chain i.miss{font-size:calc(13*var(--u))}
   .note-b{font-size:calc(12*var(--u));padding:calc(6*var(--u)) calc(8*var(--u));margin:0 0 calc(8*var(--u));line-height:1.3}
   .t-say{font-size:calc(13*var(--u));line-height:1.5;margin:calc(4*var(--u)) 0 calc(12*var(--u))}
-  .hb{font-size:calc(13*var(--u));padding:calc(9*var(--u)) 0;gap:calc(8*var(--u));min-height:44px}
+  .hb{font-size:calc(13*var(--u));padding:calc(9*var(--u)) 0;margin:0;width:100%;border-radius:0;gap:calc(8*var(--u));min-height:44px}
+  .hb:hover{background:none}
+  .t-cont{font-size:calc(12*var(--u));margin:calc(4*var(--u)) -8px 0}
+  .t-c{min-height:44px}
   .hb .bx{width:calc(26*var(--u));height:calc(26*var(--u));border-radius:calc(7*var(--u))}
   .hb .bx .ic{width:calc(16*var(--u));height:calc(16*var(--u))}
   .hb .nm span{font-size:calc(12*var(--u))}
@@ -466,7 +830,7 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
   .hb.next .mt:empty{display:none}
   .btn{padding:calc(9*var(--u)) 14px;font-size:calc(13*var(--u))}
   .t-foot{margin-top:calc(8*var(--u))}
-  .t-foot kbd,.t-foot [data-act="notes"]{display:none}
+  .t-foot kbd,.t-foot [data-act="notes"],.t-back{display:none}
   .t-foot .r{font-size:calc(12*var(--u));min-height:44px}
   .t-foot.two{flex-direction:column;align-items:stretch;gap:calc(8*var(--u))}
   .t-21{flex-direction:column-reverse;align-items:stretch;gap:0;margin:0;flex:1}
@@ -504,15 +868,91 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
   .d-rows .row:last-child{border-bottom:0}
   .lnk{font-size:calc(12*var(--u));min-height:44px}
   .aa-l{font-size:calc(12*var(--u))}
-  .aa-f{font-size:calc(12*var(--u));margin-top:calc(-4*var(--u))}
   .seg{gap:calc(6*var(--u));margin:0 0 calc(12*var(--u))}
-  .seg button{flex:1;font-size:calc(13*var(--u));padding:calc(6*var(--u)) 0;min-height:44px}
-  .seg.two button{flex:1 1 calc(50% - 4*var(--u))}
+  .seg button{font-size:calc(13*var(--u));padding:calc(6*var(--u)) 0;min-height:44px}
+  .seg.two button{padding:calc(6*var(--u)) calc(10*var(--u))}
+  .aa-sw{width:calc(12*var(--u));height:calc(12*var(--u))}
+  .aa-sw::before{inset:calc(3*var(--u))}
   #toast{left:calc(12*var(--u));right:calc(12*var(--u));transform:none;bottom:calc(74*var(--u) + var(--safe-b));font-size:calc(12*var(--u));padding:0 calc(10*var(--u));max-width:none}
   #toast.on{display:flex}
   #toast button{margin:0 0 0 auto;min-height:44px;padding:0 4px}
 }
-/* ---------- motion: only on a screen change and on a tick, never while typing ---------- */
+/* the upcoming habit after the ticks: grey, amber when late, red after a missed day */
+.s-up{font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:min(260px,22vw);margin:0 10px 0 4px;padding-left:8px;border-left:.5px solid var(--border-strong);line-height:16px}
+/* a circle's tooltip: the habit's name and state, shown at once under it on hover or keyboard focus */
+.s-h{position:relative}
+.s-h[data-tip]::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);left:50%;transform:translate(-50%,-2px);padding:3px 8px;border-radius:6px;background:var(--text-primary);color:var(--surface-2);font-size:12px;line-height:16px;white-space:nowrap;pointer-events:none;opacity:0;z-index:40;transition:opacity .12s,transform .12s}
+.s-h[data-tip]:hover::after,.s-h[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.s-up.late,.s-up.miss{border-left:0;padding:1px 8px;margin-left:6px;border-radius:8px}
+.s-up.late{color:var(--text-warning);background:var(--bg-warning)}
+.s-up.miss{color:var(--text-danger);background:var(--bg-danger)}
+.s-set[aria-expanded="true"]{background:var(--fill-ghost-hover);color:var(--text-primary)}
+.side-bar>a.row{flex:1;min-width:0}
+/* the list button at the left end of the tab bar: sticky, so it stays while the tabs scroll sideways */
+.tab-side{position:sticky;left:-8px;z-index:3;flex:none;width:28px;height:28px;margin:0 4px 4px -4px;background:var(--surface-1);color:var(--text-muted)}
+.tab-side:hover{background:var(--fill-ghost-hover);color:var(--text-primary)}
+body.focus .tab-side{color:var(--text-secondary)}
+@media (max-width:699px){
+  .n-path a,.chip,.chip .x,.cb-copy{position:relative}
+  .n-path a::before,.chip::before,.chip .x::before,.cb-copy::before{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%)}
+}
+/* Today's hover colours: a habit row turns green (a click ticks it), amber while late, plain grey once done (a click unticks);
+   New note is blue like every add button; Continue, Go to notes and Edit habits stay grey */
+@media (min-width:700px) and (hover:hover){
+  .hb:hover{background:var(--bg-success)}
+  .hb:hover .bx{border-color:var(--text-success)}
+  .hb.late:hover{background:var(--bg-warning)}
+  .hb.late:hover .bx{border-color:var(--text-warning)}
+  .hb.ok:hover{background:var(--fill-ghost-hover)}
+  .t-c[data-act="new"]:hover{background:var(--bg-accent);color:var(--text-accent)}
+  .t-foot .r{padding:0 8px;margin-right:-8px;border-radius:var(--radius)}
+  .t-foot .r:hover{background:var(--fill-ghost-hover)}
+}
+/* ---------- hover colours by role (asked for by the owner): grey for plain rows and buttons, the folder's own colour on a folder,
+   blue on tags and on add buttons, green on the habit pill, red on Trash and on delete items ---------- */
+#side .fold:hover{background:color-mix(in srgb,var(--fc,var(--text-muted)) 16%,transparent)}
+#side .row:hover .n,#side .row.mut:hover,#side .row:hover .hs,#pop .row:hover .m-info{color:var(--text-secondary)}   /* grey captions on a hovered row step up a shade, so they stay readable (light themes were 3.2:1) */
+#side .tagrow:hover{background:var(--bg-accent)}
+#side .tagrow:hover .tag-a{color:var(--text-accent)}
+#side .tagrow.fc:hover{background:color-mix(in srgb,var(--fc) 18%,transparent)}
+#side .tagrow.fc:hover .tag-a{color:var(--text-primary)}
+#side .more.add:hover{background:var(--bg-accent);color:var(--text-accent)}
+#side .more:not(.add):hover,#side .cap-x:hover{background:var(--fill-ghost-selected);color:var(--text-primary)}
+.newnote:hover{border-color:var(--text-primary)}
+.find:hover{background:var(--fill-ghost-hover)}
+.s-day:hover{background:var(--fill-ghost-selected);color:var(--text-primary)}
+.s-day:hover .s-n:not(.ok){color:var(--text-primary)}
+#strip .s-h:not(.ok):hover{background:var(--bg-success);color:var(--text-success)}
+#strip .s-h.late:hover{background:var(--bg-warning);color:var(--text-warning)}
+#strip .s-h.ok:hover{background:var(--fill-ghost-selected);color:var(--text-primary)}
+#strip .s-h:active{transform:scale(.88)}
+#strip .s-h{transition:background-color .14s,color .14s,transform .1s}
+.s-sync:hover{background:var(--bg-accent);color:var(--text-accent);border-color:transparent}
+#pop .row:hover,#pop .row:focus-visible{background:var(--fill-ghost-hover);color:var(--text-primary)}
+#pop .row.dng:hover,#pop .row.dng:focus-visible{background:var(--bg-danger);color:var(--text-danger)}
+#pop .row[data-sub]:hover>.ic:last-child{color:var(--text-primary)}
+#pop .fc-sw:hover{transform:scale(1.12)}
+.tab-new:hover{background:var(--bg-accent);color:var(--text-accent)}
+.chip.add:hover,.chip.add:focus-visible{border-color:var(--text-accent);color:var(--text-accent);background:var(--bg-accent)}
+
+/* ---------- motion: on a screen change, a tick, folding, closing and leaving; never while typing ---------- */
+.row,.tab,.btn,.icb,.newnote,.find,.chip,.cap,.s-name,.s-side,.tab-x,.more,.cap-x{transition:background-color .14s,color .14s,opacity .14s,border-color .14s}
+[aria-expanded="true"]>.ic:first-child{transform:rotate(90deg)}
+.cap .ic,.fold-b .ic{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;translate:0 8px}}   /* "translate", so the toast keeps its own centring transform */
+@keyframes popIn{from{opacity:0;transform:scale(.96) translateY(-4px)}}
+@keyframes dlgIn{from{opacity:0;transform:scale(.97) translateY(6px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+#toast.on{animation:rise .2s cubic-bezier(.2,.7,.2,1)}
+#toast.out{opacity:0;transition:opacity .18s}
+dialog[open]{animation:dlgIn .18s cubic-bezier(.2,.7,.2,1)}
+dialog[open]::backdrop{animation:fadeIn .18s ease}
+dialog.sheet[open]{animation:sheetUp .22s cubic-bezier(.2,.7,.2,1)}
+#pop:not([hidden]),#slash:not([hidden]),.tag-sug:not([hidden]){animation:popIn .14s cubic-bezier(.2,.7,.2,1);transform-origin:top right}
+#aaDock:not([hidden]){animation:popIn .14s cubic-bezier(.2,.7,.2,1)}
+.prose ul[data-type="taskList"] input::before,.prose ul[data-type="taskList"] input::after{transition:background-color .14s,border-color .14s}
+.prose ul[data-type="taskList"] li>div{transition:color .2s}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}}
 @keyframes pop{50%{transform:scale(1.18)}}
 .enter{animation:enter .14s ease}
@@ -525,14 +965,16 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 <div id="app">
   <header id="strip"></header>
   <div id="side" role="complementary" aria-label="Notes"></div>
+  <div id="sideGrip" role="separator" aria-orientation="vertical" aria-label="Resize the list" aria-valuemin="160" aria-valuemax="420" tabindex="0" title="Drag to resize · double-click to reset"></div>
   <main id="main">
+    <nav id="tabs" aria-label="Open notes" hidden></nav>
     <section id="noteP" hidden>
       <h1 class="sr">Note</h1>
       <div class="nhead">
         <button class="back" data-act="home" type="button" aria-label="Back to notes"></button>
         <span id="nState" class="n-state" role="status"></span>
         <button class="s-aa m-only" data-act="aa" type="button" aria-label="Text size and theme">Aa</button>
-        <button class="icb" data-act="note-menu" type="button" aria-label="Note actions" id="nMenu"></button>
+        <button class="icb" data-act="note-menu" type="button" aria-label="Note actions" title="Note actions" id="nMenu"></button>
       </div>
       <div class="col">
         <nav id="nPath" class="n-path" aria-label="Folder"></nav>
@@ -547,13 +989,12 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
           <button type="button" data-act="tbl" data-c="deleteTable">Delete table</button>
         </div>
         <div id="ed"></div>
-        <p class="ed-hint"><code>##</code> heading · <code>-</code> list · <code>```</code> code · <code>/</code> table · paste image</p>
+        <p class="ed-hint"><code>##</code> heading · <code>-</code> list · <code>[ ]</code> to-do · <code>```</code> code · <code>/</code> table · paste image</p>
       </div>
     </section>
     <section id="listP" hidden></section>
     <section id="todayP" hidden></section>
     <section id="setupP" hidden></section>
-    <aside id="aaDock" aria-label="Text size and theme" hidden></aside>
   </main>
   <nav id="bar" aria-label="Sections"></nav>
 </div>
@@ -567,9 +1008,10 @@ dialog ol a{color:var(--text-accent);text-decoration:underline}
 <div id="wait" role="status">Getting your notes and habits…</div>
 <dialog id="dlg"></dialog>
 <div id="pop" role="dialog" aria-label="Actions" hidden></div>
+<div id="aaDock" role="dialog" aria-label="Text size and theme" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
 <script src="vendor/editor.js?v=3.35.2"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
